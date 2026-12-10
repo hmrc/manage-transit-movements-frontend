@@ -32,19 +32,19 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class ReviewDepartureErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  view: ReviewDepartureErrorsView,
-  functionalErrorsService: FunctionalErrorsService,
-  paginationConfig: PaginationAppConfig
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    view: ReviewDepartureErrorsView,
+    functionalErrorsService: FunctionalErrorsService,
+    paginationConfig: PaginationAppConfig
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(page: Option[Int], departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC056CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC056CType](departureId, messageId)).async {
       implicit request =>
         val messageSender       = request.messageData.messageSequence1.messageSender
         val functionalErrorsSeq = request.messageData.FunctionalError.map(FunctionalErrorType(_))
@@ -52,19 +52,19 @@ class ReviewDepartureErrorsController @Inject() (
         val functionalErrorsF =
           functionalErrorsService.convertErrorsWithSectionAndSender(functionalErrorsSeq, messageSender)
 
-        functionalErrorsF.map {
-          functionalErrors =>
-            val viewModel = ReviewDepartureErrorsViewModel(
-              functionalErrors = functionalErrors,
-              lrn = request.referenceNumbers.localReferenceNumber,
-              businessRejectionType = DepartureBusinessRejectionType(request.messageData),
-              currentPage = page,
-              numberOfErrorsPerPage = paginationConfig.numberOfErrorsPerPage,
-              departureId = departureId,
-              messageId = messageId
-            )
+        functionalErrorsF.map { functionalErrors =>
+          val viewModel = ReviewDepartureErrorsViewModel(
+            functionalErrors = functionalErrors,
+            lrn = request.referenceNumbers.localReferenceNumber,
+            businessRejectionType = DepartureBusinessRejectionType(request.messageData),
+            currentPage = page,
+            numberOfErrorsPerPage = paginationConfig.numberOfErrorsPerPage,
+            departureId = departureId,
+            messageId = messageId
+          )
 
-            Ok(view(viewModel, departureId, request.referenceNumbers.movementReferenceNumber))
+          Ok(view(viewModel, departureId, request.referenceNumbers.movementReferenceNumber))
         }
     }
+
 }

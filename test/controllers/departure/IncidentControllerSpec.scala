@@ -35,14 +35,20 @@ import views.html.departure.IncidentView
 
 import scala.concurrent.Future
 
-class IncidentControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockReferenceDataService      = mock[ReferenceDataService]
   private val mockIncidentViewModelProvider = mock[IncidentViewModelProvider]
   private val mockDepartureMessageService   = mock[DepartureMessageService]
 
-  lazy val controller: String = controllers.departure.routes.IncidentController.onPageLoad(departureIdP5, incidentIndex, messageId).url
-  private val sections        = arbitrary[Seq[Section]].sample.value
+  lazy val controller: String =
+    controllers.departure.routes.IncidentController.onPageLoad(departureIdP5, incidentIndex, messageId).url
+
+  private val sections = arbitrary[Seq[Section]].sample.value
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -60,35 +66,34 @@ class IncidentControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
 
   "IncidentController" - {
 
-    val incidentsViewModel = new IncidentViewModel(lrn.toString, fakeCustomsOffice, isMultipleIncidents = true, sections, incidentIndex)
+    val incidentsViewModel =
+      new IncidentViewModel(lrn.toString, fakeCustomsOffice, isMultipleIncidents = true, sections, incidentIndex)
 
-    "must return OK and the correct view for a GET" in {
-      forAll(arbitrary[CC182CType]) {
-        message =>
-          when(mockDepartureMessageService.getMessage[CC182CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
+    "must return OK and the correct view for a GET" in
+      forAll(arbitrary[CC182CType]) { message =>
+        when(mockDepartureMessageService.getMessage[CC182CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(departureReferenceNumbers))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(departureReferenceNumbers))
 
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-            .thenReturn(Future.successful(fakeCustomsOffice))
+        when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+          .thenReturn(Future.successful(fakeCustomsOffice))
 
-          when(mockIncidentViewModelProvider.apply(any(), any(), any(), any(), any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(incidentsViewModel))
+        when(mockIncidentViewModelProvider.apply(any(), any(), any(), any(), any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(incidentsViewModel))
 
-          val request = FakeRequest(GET, controller)
+        val request = FakeRequest(GET, controller)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          val view = injector.instanceOf[IncidentView]
+        val view = injector.instanceOf[IncidentView]
 
-          contentAsString(result) mustEqual
-            view(incidentsViewModel, departureIdP5, messageId)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(incidentsViewModel, departureIdP5, messageId)(request, messages).toString
       }
-    }
 
     "must redirect back to IncidentsDuringTransitController for a POST" in {
       val request = FakeRequest(POST, controller)
@@ -97,7 +102,9 @@ class IncidentControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
 
       status(result) mustEqual SEE_OTHER
 
-      redirectLocation(result).value mustEqual routes.IncidentsDuringTransitController.onPageLoad(departureIdP5, messageId).url
+      redirectLocation(result).value mustEqual routes.IncidentsDuringTransitController
+        .onPageLoad(departureIdP5, messageId)
+        .url
     }
   }
 

@@ -31,23 +31,24 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class UnloadingRemarkWithFunctionalErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  view: UnloadingRemarkWithFunctionalErrorsView,
-  config: FrontendAppConfig,
-  functionalErrorsService: FunctionalErrorsService
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    view: UnloadingRemarkWithFunctionalErrorsView,
+    config: FrontendAppConfig,
+    functionalErrorsService: FunctionalErrorsService
 )(implicit val executionContext: ExecutionContext, paginationConfig: PaginationAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(page: Option[Int], arrivalId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC057CType](arrivalId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC057CType](arrivalId, messageId)).async {
       implicit request =>
         if (request.messageData.FunctionalError.nonEmpty) {
-          functionalErrorsService.convertErrorsWithoutSection(request.messageData.FunctionalError.map(FunctionalErrorType(_))).map {
-            functionalErrors =>
+          functionalErrorsService
+            .convertErrorsWithoutSection(request.messageData.FunctionalError.map(FunctionalErrorType(_)))
+            .map { functionalErrors =>
               val viewModel = UnloadingRemarkWithFunctionalErrorsViewModel(
                 functionalErrors = functionalErrors,
                 mrn = request.messageData.TransitOperation.MRN,
@@ -58,15 +59,15 @@ class UnloadingRemarkWithFunctionalErrorsController @Inject() (
               )
 
               Ok(view(viewModel, arrivalId, messageId))
-          }
+            }
         } else {
           Future.successful(Redirect(controllers.routes.ErrorController.technicalDifficulties()))
         }
     }
 
   def onSubmit(arrivalId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC057CType](arrivalId, messageId)) {
-      _ => Redirect(config.unloadingStart(arrivalId, messageId))
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC057CType](arrivalId, messageId)) { _ =>
+      Redirect(config.unloadingStart(arrivalId, messageId))
     }
 
 }

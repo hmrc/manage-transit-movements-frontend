@@ -33,22 +33,24 @@ class UnloadingRemarkWithoutFunctionalErrorsViewSpec extends ViewBehaviours {
 
   override val prefix: String = "arrival.notification.unloading.errors.message"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithCaption("MRN: AB123")
+  behave.like(pageWithCaption("MRN: AB123"))
 
-  behave like pageWithContent("p", "There are one or more errors with the unloading remarks for this notification.")
+  behave.like(pageWithContent("p", "There are one or more errors with the unloading remarks for this notification."))
 
-  behave like pageWithSubmitButton("Make unloading remarks")
+  behave.like(pageWithSubmitButton("Make unloading remarks"))
 
-  behave like pageWithLink(
-    id = "arrival-link",
-    expectedText = "View arrival notifications",
-    expectedHref = controllers.arrival.routes.ViewAllArrivalsController.onPageLoad(None, None).url
+  behave.like(
+    pageWithLink(
+      id = "arrival-link",
+      expectedText = "View arrival notifications",
+      expectedHref = controllers.arrival.routes.ViewAllArrivalsController.onPageLoad(None, None).url
+    )
   )
 
 }

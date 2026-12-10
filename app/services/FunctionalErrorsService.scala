@@ -27,95 +27,84 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class FunctionalErrorsService @Inject() (
-  departureCacheConnector: DepartureCacheConnector,
-  referenceDataService: ReferenceDataService
+    departureCacheConnector: DepartureCacheConnector,
+    referenceDataService: ReferenceDataService
 ) {
 
   def convertErrorsWithSection(
-    functionalErrors: Seq[FunctionalErrorType]
+      functionalErrors: Seq[FunctionalErrorType]
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[FunctionalErrorsWithSection] =
     departureCacheConnector
       .convertErrors(functionalErrors)
-      .flatMap {
-        errors =>
-          Future
-            .sequence {
-              errors.value.map {
-                error =>
-                  referenceDataService.getFunctionalError(error.error).map {
-                    value => error.copy(error = value.toString)
-                  }
-              }
+      .flatMap { errors =>
+        Future
+          .sequence {
+            errors.value.map { error =>
+              referenceDataService.getFunctionalError(error.error).map(value => error.copy(error = value.toString))
             }
-            .map(FunctionalErrorsWithSection.apply)
+          }
+          .map(FunctionalErrorsWithSection.apply)
       }
 
   def convertErrorsWithSectionAndSender(
-    functionalErrors: Seq[FunctionalErrorType],
-    messageSender: String
+      functionalErrors: Seq[FunctionalErrorType],
+      messageSender: String
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[FunctionalErrorsWithSection] =
     departureCacheConnector
       .convertErrors(functionalErrors)
-      .flatMap {
-        errors =>
-          Future
-            .sequence {
-              errors.value.map {
-                error =>
-                  referenceDataService.getFunctionalErrorForSender(error.error, messageSender).map {
-                    value => error.copy(error = value.toString)
-                  }
+      .flatMap { errors =>
+        Future
+          .sequence {
+            errors.value.map { error =>
+              referenceDataService.getFunctionalErrorForSender(error.error, messageSender).map { value =>
+                error.copy(error = value.toString)
               }
             }
-            .map(FunctionalErrorsWithSection.apply)
+          }
+          .map(FunctionalErrorsWithSection.apply)
       }
 
   def convertErrorsWithoutSection(
-    functionalErrors: Seq[FunctionalErrorType]
+      functionalErrors: Seq[FunctionalErrorType]
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[FunctionalErrorsWithoutSection] =
     Future
       .sequence {
-        functionalErrors.map(FunctionalErrorWithoutSection.apply).map {
-          error =>
-            referenceDataService.getFunctionalError(error.error).map {
-              value => error.copy(error = value.toString)
-            }
+        functionalErrors.map(FunctionalErrorWithoutSection.apply).map { error =>
+          referenceDataService.getFunctionalError(error.error).map(value => error.copy(error = value.toString))
         }
       }
       .map(FunctionalErrorsWithoutSection.apply)
 
   def convertErrorsWithoutSectionAndWithSender(
-    functionalErrors: Seq[FunctionalErrorType],
-    messageSender: String
+      functionalErrors: Seq[FunctionalErrorType],
+      messageSender: String
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[FunctionalErrorsWithoutSection] =
     Future
       .sequence {
-        functionalErrors.map(FunctionalErrorWithoutSection.apply).map {
-          error =>
-            referenceDataService.getFunctionalErrorForSender(error.error, messageSender).map {
-              value => error.copy(error = value.toString)
-            }
+        functionalErrors.map(FunctionalErrorWithoutSection.apply).map { error =>
+          referenceDataService.getFunctionalErrorForSender(error.error, messageSender).map { value =>
+            error.copy(error = value.toString)
+          }
         }
       }
       .map(FunctionalErrorsWithoutSection.apply)
 
   def convertGuaranteeReferences(
-    guaranteeReferences: Seq[GuaranteeReferenceType07]
+      guaranteeReferences: Seq[GuaranteeReferenceType07]
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Seq[GuaranteeReference]] =
     Future
       .sequence {
-        guaranteeReferences.map {
-          guaranteeReference =>
-            Future
-              .sequence {
-                guaranteeReference.InvalidGuaranteeReason.map {
-                  invalidGuaranteeReason =>
-                    referenceDataService.getInvalidGuaranteeReason(invalidGuaranteeReason.code).map {
-                      value => InvalidGuaranteeReason(value.toString, invalidGuaranteeReason.text)
-                    }
+        guaranteeReferences.map { guaranteeReference =>
+          Future
+            .sequence {
+              guaranteeReference.InvalidGuaranteeReason.map { invalidGuaranteeReason =>
+                referenceDataService.getInvalidGuaranteeReason(invalidGuaranteeReason.code).map { value =>
+                  InvalidGuaranteeReason(value.toString, invalidGuaranteeReason.text)
                 }
               }
-              .map(GuaranteeReference.apply(guaranteeReference.GRN, _))
+            }
+            .map(GuaranteeReference.apply(guaranteeReference.GRN, _))
         }
       }
+
 }

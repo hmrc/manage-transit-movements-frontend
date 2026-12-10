@@ -40,4 +40,5 @@ class CountrySpec extends SpecBase {
       country.toString mustEqual "United Kingdom - UK"
     }
   }
+
 }

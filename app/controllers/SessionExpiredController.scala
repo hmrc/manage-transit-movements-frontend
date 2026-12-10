@@ -24,19 +24,14 @@ import views.html.SessionExpiredView
 import javax.inject.Inject
 
 class SessionExpiredController @Inject() (
-  cc: MessagesControllerComponents,
-  view: SessionExpiredView
+    cc: MessagesControllerComponents,
+    view: SessionExpiredView
 ) extends FrontendController(cc)
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = Action {
-    implicit request =>
-      Ok(view())
-  }
+  def onPageLoad(): Action[AnyContent] = Action(implicit request => Ok(view()))
 
-  def onSubmit(): Action[AnyContent] = Action {
-    _ =>
-      Redirect(routes.WhatDoYouWantToDoController.onPageLoad()).withNewSession
-  }
+  def onSubmit(): Action[AnyContent] =
+    Action(_ => Redirect(routes.WhatDoYouWantToDoController.onPageLoad()).withNewSession)
 
 }

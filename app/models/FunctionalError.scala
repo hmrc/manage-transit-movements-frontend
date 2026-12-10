@@ -32,11 +32,11 @@ sealed trait FunctionalError {
 object FunctionalError {
 
   case class FunctionalErrorWithSection(
-    error: String,
-    businessRuleId: Option[String],
-    section: Option[String],
-    invalidDataItem: Option[InvalidDataItem],
-    invalidAnswer: Option[String]
+      error: String,
+      businessRuleId: Option[String],
+      section: Option[String],
+      invalidDataItem: Option[InvalidDataItem],
+      invalidAnswer: Option[String]
   ) extends FunctionalError {
 
     override def toTableRow: Seq[TableRow] = Seq(
@@ -46,6 +46,7 @@ object FunctionalError {
       TableRow(Text(invalidDataItem.map(_.value).getOrElse("N/A"))),
       TableRow(Text(invalidAnswer.getOrElse("N/A")))
     )
+
   }
 
   object FunctionalErrorWithSection {
@@ -54,10 +55,10 @@ object FunctionalError {
   }
 
   case class FunctionalErrorWithoutSection(
-    error: String,
-    businessRuleId: Option[String],
-    invalidDataItem: Option[InvalidDataItem],
-    invalidAnswer: Option[String]
+      error: String,
+      businessRuleId: Option[String],
+      invalidDataItem: Option[InvalidDataItem],
+      invalidAnswer: Option[String]
   ) extends FunctionalError {
 
     override def toTableRow: Seq[TableRow] = Seq(
@@ -66,6 +67,7 @@ object FunctionalError {
       TableRow(Text(invalidDataItem.map(_.value).getOrElse("N/A"))),
       TableRow(Text(invalidAnswer.getOrElse("N/A")))
     )
+
   }
 
   object FunctionalErrorWithoutSection {
@@ -77,5 +79,7 @@ object FunctionalError {
         invalidDataItem = error.errorPointer.map(InvalidDataItem.apply),
         invalidAnswer = error.originalAttributeValue
       )
+
   }
+
 }

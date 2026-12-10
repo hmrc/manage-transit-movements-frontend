@@ -30,18 +30,18 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC022CTypeFormat
 
 class AmendDeclarationErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  viewModelProvider: AmendDeclarationErrorsViewModelProvider,
-  view: AmendDeclarationErrorsView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    viewModelProvider: AmendDeclarationErrorsViewModelProvider,
+    view: AmendDeclarationErrorsView
 )(implicit val executionContext: ExecutionContext, config: FrontendAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC022CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC022CType](departureId, messageId)) {
       implicit request =>
         if (request.messageData.FunctionalError.isEmpty) {
           Ok(

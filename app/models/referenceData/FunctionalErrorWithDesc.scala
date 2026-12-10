@@ -18,7 +18,7 @@ package models.referenceData
 
 import cats.Order
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 case class FunctionalErrorWithDesc(code: String, description: String) {
 
@@ -33,12 +33,10 @@ case class FunctionalErrorWithDesc(code: String, description: String) {
 object FunctionalErrorWithDesc {
 
   val reads: Reads[FunctionalErrorWithDesc] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(FunctionalErrorWithDesc.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(FunctionalErrorWithDesc.apply)
 
-  implicit val order: Order[FunctionalErrorWithDesc] = (x: FunctionalErrorWithDesc, y: FunctionalErrorWithDesc) => (x, y).compareBy(_.code)
+  implicit val order: Order[FunctionalErrorWithDesc] = (x: FunctionalErrorWithDesc, y: FunctionalErrorWithDesc) =>
+    (x, y).compareBy(_.code)
 
   def queryParams(code: String): Seq[(String, String)] =
     Seq("keys" -> code)

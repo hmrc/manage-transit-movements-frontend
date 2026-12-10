@@ -30,7 +30,11 @@ import services.{AmendmentService, DepartureMessageService}
 
 import scala.concurrent.Future
 
-class AmendmentControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class AmendmentControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService = mock[DepartureMessageService]
   private val mockAmendmentService        = mock[AmendmentService]

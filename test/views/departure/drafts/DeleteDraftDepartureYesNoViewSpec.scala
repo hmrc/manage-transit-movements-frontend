@@ -31,17 +31,17 @@ class DeleteDraftDepartureYesNoViewSpec extends YesNoViewBehaviours with ScalaCh
 
   override val prefix: String = "departure.drafts.deleteDraftDepartureYesNo"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "Once you delete it, you will not be able to retrieve it.")
+  behave.like(pageWithContent("p", "Once you delete it, you will not be able to retrieve it."))
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Confirm")
+  behave.like(pageWithSubmitButton("Confirm"))
 
   "must display table with local reference number label and correct LRN" in {
     def elementWithVisibleText(element: Element, text: String): Unit =
@@ -49,7 +49,7 @@ class DeleteDraftDepartureYesNoViewSpec extends YesNoViewBehaviours with ScalaCh
 
     val lrnLabel = doc.getElementsByClass("govuk-inset-text").head
 
-    behave like elementWithVisibleText(lrnLabel, s"Local Reference Number (LRN) ${lrn.toString}")
+    behave.like(elementWithVisibleText(lrnLabel, s"Local Reference Number (LRN) ${lrn.toString}"))
   }
 
 }

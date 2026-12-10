@@ -23,14 +23,11 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.UnauthorisedWithGroupAccessView
 
 class UnauthorisedWithGroupAccessController @Inject() (
-  val controllerComponents: MessagesControllerComponents,
-  view: UnauthorisedWithGroupAccessView
+    val controllerComponents: MessagesControllerComponents,
+    view: UnauthorisedWithGroupAccessView
 ) extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = Action {
-    implicit request =>
-      Unauthorized(view())
-  }
+  def onPageLoad(): Action[AnyContent] = Action(implicit request => Unauthorized(view()))
 
 }

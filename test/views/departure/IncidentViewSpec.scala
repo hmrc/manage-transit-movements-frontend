@@ -27,9 +27,11 @@ class IncidentViewSpec extends DetailsListViewBehaviours with Generators {
   override val prefix: String = "departure.notification.incident.index"
 
   def applyView(
-    isMultipleIncidents: Boolean
+      isMultipleIncidents: Boolean
   ): HtmlFormat.Appendable =
-    injector.instanceOf[IncidentView].apply(viewModel(isMultipleIncidents), departureId.toString, messageId)(fakeRequest, messages)
+    injector
+      .instanceOf[IncidentView]
+      .apply(viewModel(isMultipleIncidents), departureId.toString, messageId)(fakeRequest, messages)
 
   override def view: HtmlFormat.Appendable =
     injector.instanceOf[IncidentView].apply(viewModel(false), departureId.toString, messageId)(fakeRequest, messages)
@@ -37,39 +39,38 @@ class IncidentViewSpec extends DetailsListViewBehaviours with Generators {
   private def viewModel(isMultipleIncidents: Boolean): IncidentViewModel =
     new IncidentViewModel(lrn.toString, fakeCustomsOffice, isMultipleIncidents, sections, incidentIndex)
 
-  behave like pageWithTitle(incidentIndex.display)
+  behave.like(pageWithTitle(incidentIndex.display))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithCaption(s"LRN: ${lrn.toString}")
+  behave.like(pageWithCaption(s"LRN: ${lrn.toString}"))
 
-  behave like pageWithHeading(incidentIndex.display)
+  behave.like(pageWithHeading(incidentIndex.display))
 
-  behave like pageWithSubmitButton("Back to summary")
+  behave.like(pageWithSubmitButton("Back to summary"))
 
-  behave like pageWithContent(
-    "p",
-    "An incident has been reported by the customs office of incident. Review the incident details and contact the carrier for more information."
+  behave.like(
+    pageWithContent(
+      "p",
+      "An incident has been reported by the customs office of incident. Review the incident details and contact the carrier for more information."
+    )
   )
 
-  behave like pageWithSections()
+  behave.like(pageWithSections())
 
   "when isMultipleIncidents is true" - {
     val doc = parseView(applyView(isMultipleIncidents = true))
-    "must render correct paragraph" - {
-      behave like pageWithContent(
-        doc,
-        "p",
-        "Multiple incidents have been reported by the customs office of incident. Review the incident details and contact the carrier for more information."
+    "must render correct paragraph" -
+      behave.like(
+        pageWithContent(
+          doc,
+          "p",
+          "Multiple incidents have been reported by the customs office of incident. Review the incident details and contact the carrier for more information."
+        )
       )
-    }
   }
 
-  "must render section titles when rows are non-empty" - {
-    sections.foreach(_.sectionTitle.map {
-      sectionTitle =>
-        behave like pageWithContent("span", sectionTitle)
-    })
-  }
+  "must render section titles when rows are non-empty" -
+    sections.foreach(_.sectionTitle.map(sectionTitle => behave.like(pageWithContent("span", sectionTitle))))
 
 }

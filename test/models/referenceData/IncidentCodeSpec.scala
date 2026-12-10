@@ -27,11 +27,11 @@ class IncidentCodeSpec extends SpecBase {
     "deserialize from JSON correctly" in {
       val json = Json.parse(
         """
-                |{
-                |  "key": "IC001",
-                |  "value": "Accident"
-                |}
-                |""".stripMargin
+          |{
+          |  "key": "IC001",
+          |  "value": "Accident"
+          |}
+          |""".stripMargin
       )
 
       val expectedIncidentCode = IncidentCode(
@@ -76,4 +76,5 @@ class IncidentCodeSpec extends SpecBase {
       result.mustEqual(orderedIncidents)
     }
   }
+
 }

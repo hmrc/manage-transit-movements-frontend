@@ -27,17 +27,17 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class PreLodgedDeclarationErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  view: PreLodgedDeclarationErrorsView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    view: PreLodgedDeclarationErrorsView
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC056CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC056CType](departureId, messageId)) {
       implicit request =>
         val lrn = request.referenceNumbers.localReferenceNumber
         Ok(view(departureId, lrn))

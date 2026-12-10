@@ -19,7 +19,7 @@ package models.departure
 import uk.gov.hmrc.govukfrontend.views.viewmodels.table.Table
 
 case class GuaranteeReferenceTable(
-  title: String,
-  grn: String,
-  table: Table
+    title: String,
+    grn: String,
+    table: Table
 )

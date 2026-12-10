@@ -28,22 +28,21 @@ import viewModels.sections.Section.StaticSection
 import scala.concurrent.{ExecutionContext, Future}
 
 class IncidentP5Helper(
-  data: IncidentType02,
-  refDataService: ReferenceDataService
+    data: IncidentType02,
+    refDataService: ReferenceDataService
 )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier)
     extends DeparturesP5MessageHelper
     with Logging {
 
   def incidentCodeRow: Future[Option[SummaryListRow]] =
-    refDataService.getIncidentCode(data.code).map {
-      incidentCode =>
-        buildRowFromAnswer[String](
-          answer = Some(incidentCode.toString),
-          formatAnswer = formatAsText,
-          prefix = "departure.notification.incident.index.code",
-          id = None,
-          call = None
-        )
+    refDataService.getIncidentCode(data.code).map { incidentCode =>
+      buildRowFromAnswer[String](
+        answer = Some(incidentCode.toString),
+        formatAnswer = formatAsText,
+        prefix = "departure.notification.incident.index.code",
+        id = None,
+        call = None
+      )
     }
 
   def incidentDescriptionRow: Option[SummaryListRow] = buildRowFromAnswer[String](
@@ -57,29 +56,27 @@ class IncidentP5Helper(
   def countryRow: Future[Option[SummaryListRow]] =
     refDataService
       .getCountry(data.Location.country)
-      .map {
-        country =>
-          buildRowFromAnswer[String](
-            answer = Some(country.toString),
-            formatAnswer = formatAsText,
-            prefix = "departure.notification.incident.index.country",
-            id = None,
-            call = None
-          )
+      .map { country =>
+        buildRowFromAnswer[String](
+          answer = Some(country.toString),
+          formatAnswer = formatAsText,
+          prefix = "departure.notification.incident.index.country",
+          id = None,
+          call = None
+        )
       }
 
   def identifierTypeRow: Future[Option[SummaryListRow]] =
     refDataService
       .getQualifierOfIdentification(data.Location.qualifierOfIdentification)
-      .map {
-        qualifierOfIdentification =>
-          buildRowFromAnswer[String](
-            answer = Some(qualifierOfIdentification.description),
-            formatAnswer = formatAsText,
-            prefix = "departure.notification.incident.index.identifierType",
-            id = None,
-            call = None
-          )
+      .map { qualifierOfIdentification =>
+        buildRowFromAnswer[String](
+          answer = Some(qualifierOfIdentification.description),
+          formatAnswer = formatAsText,
+          prefix = "departure.notification.incident.index.identifierType",
+          id = None,
+          call = None
+        )
       }
 
   def coordinatesRow: Option[SummaryListRow] =
@@ -92,15 +89,14 @@ class IncidentP5Helper(
     )
 
   def addressRow: Option[SummaryListRow] =
-    data.Location.Address.flatMap {
-      address =>
-        buildRowFromAnswer[DynamicAddress](
-          answer = Some(address.toDynamicAddress),
-          formatAnswer = formatAsDynamicAddress,
-          prefix = "departure.notification.incident.index.address",
-          id = None,
-          call = None
-        )
+    data.Location.Address.flatMap { address =>
+      buildRowFromAnswer[DynamicAddress](
+        answer = Some(address.toDynamicAddress),
+        formatAnswer = formatAsDynamicAddress,
+        prefix = "departure.notification.incident.index.address",
+        id = None,
+        call = None
+      )
     }
 
   def unLocodeRow: Option[SummaryListRow] = buildRowFromAnswer[String](
@@ -130,10 +126,9 @@ class IncidentP5Helper(
     )
 
   def transportEquipmentsSection: StaticSection = {
-    val transportEquipmentsSections = data.TransportEquipment.map {
-      transportEquipment =>
-        val helper = new IncidentP5TransportEquipmentHelper(transportEquipment)
-        helper.transportEquipmentSection
+    val transportEquipmentsSections = data.TransportEquipment.map { transportEquipment =>
+      val helper = new IncidentP5TransportEquipmentHelper(transportEquipment)
+      helper.transportEquipmentSection
     }
 
     StaticSection(

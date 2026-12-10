@@ -27,7 +27,11 @@ import viewModels.ViewMovementAction
 
 import java.time.LocalDateTime
 
-class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with Generators with ScalaCheckPropertyChecks {
+class ArrivalStatusViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with Generators
+    with ScalaCheckPropertyChecks {
 
   private val dateTimeNow = LocalDateTime.now()
 
@@ -35,7 +39,10 @@ class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixture
 
     "must return correct ArrivalStatusViewModel" - {
 
-      def movementAndMessagesOther(headMessage: ArrivalMessageType, status: MessageStatus = MessageStatus.Success): ArrivalMovementAndMessage =
+      def movementAndMessagesOther(
+          headMessage: ArrivalMessageType,
+          status: MessageStatus = MessageStatus.Success
+      ): ArrivalMovementAndMessage =
         OtherMovementAndMessage(
           ArrivalMovement(
             "arrivalID",
@@ -138,7 +145,10 @@ class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixture
               "mrn",
               LocalDateTime.now()
             ),
-            LatestArrivalMessage(ArrivalMessage(messageId, dateTimeNow, GoodsReleasedNotification, MessageStatus.Success), arrivalIdP5),
+            LatestArrivalMessage(
+              ArrivalMessage(messageId, dateTimeNow, GoodsReleasedNotification, MessageStatus.Success),
+              arrivalIdP5
+            ),
             goodsReleased
           )
         "when goods are released" in {
@@ -174,14 +184,19 @@ class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixture
                 mrn,
                 LocalDateTime.now()
               ),
-              LatestArrivalMessage(ArrivalMessage(messageId, dateTimeNow, headMessage, MessageStatus.Success), arrivalIdP5),
+              LatestArrivalMessage(
+                ArrivalMessage(messageId, dateTimeNow, headMessage, MessageStatus.Success),
+                arrivalIdP5
+              ),
               functionalErrorCount = 0,
               "044"
             )
 
-          val result = ArrivalStatusViewModel(movementAndMessagesRejectedZero(ArrivalMessageType.RejectionFromOfficeOfDestination))
+          val result =
+            ArrivalStatusViewModel(movementAndMessagesRejectedZero(ArrivalMessageType.RejectionFromOfficeOfDestination))
 
-          val href = controllers.arrival.routes.UnloadingRemarkWithoutFunctionalErrorsController.onPageLoad(arrivalIdP5, messageId)
+          val href = controllers.arrival.routes.UnloadingRemarkWithoutFunctionalErrorsController
+            .onPageLoad(arrivalIdP5, messageId)
 
           val expectedResult = ArrivalStatusViewModel(
             "movement.status.rejectionFromOfficeOfDestinationReceived.unloading",
@@ -216,7 +231,8 @@ class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixture
 
           val result = ArrivalStatusViewModel(movementAndMessagesRejectedMultiple)
 
-          val href = controllers.arrival.routes.UnloadingRemarkWithFunctionalErrorsController.onPageLoad(None, "arrivalID", messageId)
+          val href = controllers.arrival.routes.UnloadingRemarkWithFunctionalErrorsController
+            .onPageLoad(None, "arrivalID", messageId)
 
           val expectedResult = ArrivalStatusViewModel(
             "movement.status.rejectionFromOfficeOfDestinationReceived.unloading",
@@ -253,7 +269,8 @@ class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixture
             )
 
           val result = ArrivalStatusViewModel(movementAndMessagesRejectedMultiple)
-          val href   = controllers.arrival.routes.ArrivalNotificationWithFunctionalErrorsController.onPageLoad(None, "arrivalID", messageId)
+          val href = controllers.arrival.routes.ArrivalNotificationWithFunctionalErrorsController
+            .onPageLoad(None, "arrivalID", messageId)
 
           val expectedResult = ArrivalStatusViewModel(
             "movement.status.rejectionFromOfficeOfDestinationReceived.arrival",
@@ -273,7 +290,10 @@ class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixture
                 "mrn",
                 LocalDateTime.now()
               ),
-              LatestArrivalMessage(ArrivalMessage(messageId, dateTimeNow, headMessage, MessageStatus.Success), arrivalIdP5),
+              LatestArrivalMessage(
+                ArrivalMessage(messageId, dateTimeNow, headMessage, MessageStatus.Success),
+                arrivalIdP5
+              ),
               functionalErrorCount = 0,
               "007"
             )
@@ -281,7 +301,8 @@ class ArrivalStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixture
 
           val result = ArrivalStatusViewModel(movementAndMessage)
 
-          val href = controllers.arrival.routes.ArrivalNotificationWithoutFunctionalErrorsController.onPageLoad(arrivalIdP5, messageId)
+          val href = controllers.arrival.routes.ArrivalNotificationWithoutFunctionalErrorsController
+            .onPageLoad(arrivalIdP5, messageId)
 
           val expectedResult = ArrivalStatusViewModel(
             "movement.status.rejectionFromOfficeOfDestinationReceived.arrival",

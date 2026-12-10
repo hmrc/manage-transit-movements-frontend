@@ -68,4 +68,5 @@ class ArrivalMessagesSpec extends SpecBase {
       json.validate[ArrivalMessages] mustBe JsSuccess(expectedMessages)
     }
   }
+
 }

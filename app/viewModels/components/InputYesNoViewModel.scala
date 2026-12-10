@@ -23,19 +23,19 @@ sealed trait InputYesNoViewModel
 object InputYesNoViewModel {
 
   case class OrdinaryYesNo(
-    heading: String,
-    caption: Option[String] = None
+      heading: String,
+      caption: Option[String] = None
   ) extends InputYesNoViewModel
 
   case class YesNoWithAdditionalHtml(
-    heading: String,
-    caption: Option[String] = None,
-    additionalHtml: Html
+      heading: String,
+      caption: Option[String] = None,
+      additionalHtml: Html
   ) extends InputYesNoViewModel
       with AdditionalHtmlViewModel
 
   case class YesNoWithLegend(
-    legend: String
+      legend: String
   ) extends InputYesNoViewModel
 
 }

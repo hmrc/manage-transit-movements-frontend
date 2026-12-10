@@ -33,7 +33,11 @@ import viewModels.departure.IncidentsDuringTransitViewModel.IncidentsDuringTrans
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IncidentsDuringTransitViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentsDuringTransitViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
@@ -66,37 +70,35 @@ class IncidentsDuringTransitViewModelSpec extends SpecBase with AppWithDefaultMo
     val cc128Data = Arbitrary.arbitrary[CC182CType].sample.value
 
     def viewModel(
-      cc128Data: CC182CType = cc128Data,
-      customsOffice: CustomsOffice = fakeCustomsOffice,
-      isMultipleIncidents: Boolean = true
+        cc128Data: CC182CType = cc128Data,
+        customsOffice: CustomsOffice = fakeCustomsOffice,
+        isMultipleIncidents: Boolean = true
     ): IncidentsDuringTransitViewModel =
       viewModelProvider
         .apply(departureIdP5, messageId, cc128Data, departureReferenceNumbers, customsOffice, isMultipleIncidents)
         .futureValue
 
-    "viewModel must have correct sections" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, text) =>
-          val updatedIncident = arbitraryIncidentType02.arbitrary.sample.value.copy(
-            code = code,
-            text = text
-          )
+    "viewModel must have correct sections" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, text) =>
+        val updatedIncident = arbitraryIncidentType02.arbitrary.sample.value.copy(
+          code = code,
+          text = text
+        )
 
-          val updatedConsignment = cc128Data.Consignment.copy(
-            Incident = Seq(updatedIncident, updatedIncident)
-          )
+        val updatedConsignment = cc128Data.Consignment.copy(
+          Incident = Seq(updatedIncident, updatedIncident)
+        )
 
-          val modifiedCC182CType = cc128Data.copy(
-            Consignment = updatedConsignment
-          )
+        val modifiedCC182CType = cc128Data.copy(
+          Consignment = updatedConsignment
+        )
 
-          val modifiedViewModel = viewModel(modifiedCC182CType)
+        val modifiedViewModel = viewModel(modifiedCC182CType)
 
-          val sections = modifiedViewModel.sections
+        val sections = modifiedViewModel.sections
 
-          sections.length mustEqual 2
+        sections.length mustEqual 2
       }
-    }
 
     "when multiple incident" - {
       "title" - {
@@ -192,7 +194,9 @@ class IncidentsDuringTransitViewModelSpec extends SpecBase with AppWithDefaultMo
         "must return correct message" in {
           val customsOfficeName = "custName"
           val telephoneNo       = Some("123")
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)
+          ).customsOfficeContent
 
           result mustEqual s"For further help, contact the carrier or Customs at $customsOfficeName on ${telephoneNo.get}."
         }
@@ -201,7 +205,9 @@ class IncidentsDuringTransitViewModelSpec extends SpecBase with AppWithDefaultMo
       "when customs office found with name and no telephone number" - {
         "must return correct message" in {
           val customsOfficeName = "custName"
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, None, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, None, None)
+          ).customsOfficeContent
 
           result mustEqual s"For further help, contact Customs at $customsOfficeName."
         }
@@ -211,7 +217,9 @@ class IncidentsDuringTransitViewModelSpec extends SpecBase with AppWithDefaultMo
         "must return correct message" in {
           val customsOfficeName = ""
           val telephoneNo       = Some("123")
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)
+          ).customsOfficeContent
 
           result mustEqual s"For further help, contact Customs office $customsReferenceId on ${telephoneNo.get}."
         }
@@ -220,7 +228,9 @@ class IncidentsDuringTransitViewModelSpec extends SpecBase with AppWithDefaultMo
       "when customs office found with no telephone number and empty name" - {
         "must return correct message" in {
           val customsOfficeName = ""
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, None, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, None, None)
+          ).customsOfficeContent
 
           result mustEqual s"For further help, contact Customs office $customsReferenceId."
         }

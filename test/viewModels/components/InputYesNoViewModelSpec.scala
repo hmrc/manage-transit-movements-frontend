@@ -69,4 +69,5 @@ class InputYesNoViewModelSpec extends SpecBase {
     }
 
   }
+
 }

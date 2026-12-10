@@ -33,7 +33,11 @@ import views.html.departure.PreLodgedDeclarationErrorsView
 
 import scala.concurrent.Future
 
-class PreLodgedDeclarationErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class PreLodgedDeclarationErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService = mock[DepartureMessageService]
 
@@ -52,30 +56,30 @@ class PreLodgedDeclarationErrorsControllerSpec extends SpecBase with AppWithDefa
 
   "PreLodgedDeclarationErrorsController" - {
 
-    "must return OK and the correct view for a GET" in {
-      forAll(arbitrary[CC056CType]) {
-        message =>
-          beforeEach()
+    "must return OK and the correct view for a GET" in
+      forAll(arbitrary[CC056CType]) { message =>
+        beforeEach()
 
-          when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-          val request = FakeRequest(GET, controllerRoute)
+        val request = FakeRequest(GET, controllerRoute)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          val view = injector.instanceOf[PreLodgedDeclarationErrorsView]
+        val view = injector.instanceOf[PreLodgedDeclarationErrorsView]
 
-          contentAsString(result) mustEqual
-            view(departureIdP5, lrn.value)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(departureIdP5, lrn.value)(request, messages).toString
 
-          verify(mockDepartureMessageService).getMessage[CC056CType](eqTo(departureIdP5), eqTo(messageId))(any(), any(), any())
+        verify(mockDepartureMessageService)
+          .getMessage[CC056CType](eqTo(departureIdP5), eqTo(messageId))(any(), any(), any())
       }
-    }
   }
+
 }

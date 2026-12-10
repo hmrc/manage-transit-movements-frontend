@@ -36,7 +36,11 @@ import viewModels.sections.Section.{AccordionSection, StaticSection}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IncidentP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentP5HelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val refDataService: ReferenceDataService = mock[ReferenceDataService]
 
@@ -52,43 +56,39 @@ class IncidentP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with
     "rows" - {
 
       "incidentCodeRow" - {
-        "must return a row" in {
-          forAll(Gen.alphaNumStr) {
-            value =>
-              val incidentCode = IncidentCode(
-                "1",
-                "The carrier is obliged to deviate from the itinerary prescribed in accordance with Article 298 of UCC/IA Regulation due to circumstances beyond his control."
-              )
+        "must return a row" in
+          forAll(Gen.alphaNumStr) { value =>
+            val incidentCode = IncidentCode(
+              "1",
+              "The carrier is obliged to deviate from the itinerary prescribed in accordance with Article 298 of UCC/IA Regulation due to circumstances beyond his control."
+            )
 
-              val incidentType = IncidentType02.copy(code = value)
+            val incidentType = IncidentType02.copy(code = value)
 
-              when(refDataService.getIncidentCode(any())(any(), any()))
-                .thenReturn(Future.successful(incidentCode))
+            when(refDataService.getIncidentCode(any())(any(), any()))
+              .thenReturn(Future.successful(incidentCode))
 
-              val helper = new IncidentP5Helper(incidentType, refDataService)
-              val result = helper.incidentCodeRow.futureValue.value
+            val helper = new IncidentP5Helper(incidentType, refDataService)
+            val result = helper.incidentCodeRow.futureValue.value
 
-              result.key.value mustEqual "Incident code"
-              result.value.value mustEqual "1 - The carrier is obliged to deviate from the itinerary prescribed in accordance with Article 298 of UCC/IA Regulation due to circumstances beyond his control."
-              result.actions must not be defined
+            result.key.value mustEqual "Incident code"
+            result.value.value mustEqual "1 - The carrier is obliged to deviate from the itinerary prescribed in accordance with Article 298 of UCC/IA Regulation due to circumstances beyond his control."
+            result.actions must not be defined
           }
-        }
       }
 
       "incidentDescriptionRow" - {
-        "must return a row" in {
-          forAll(Gen.alphaNumStr) {
-            value =>
-              val incidentType = IncidentType02.copy(text = value)
+        "must return a row" in
+          forAll(Gen.alphaNumStr) { value =>
+            val incidentType = IncidentType02.copy(text = value)
 
-              val helper = new IncidentP5Helper(incidentType, refDataService)
-              val result = helper.incidentDescriptionRow.value
+            val helper = new IncidentP5Helper(incidentType, refDataService)
+            val result = helper.incidentDescriptionRow.value
 
-              result.key.value mustEqual "Description"
-              result.value.value mustEqual value
-              result.actions must not be defined
+            result.key.value mustEqual "Description"
+            result.value.value mustEqual value
+            result.actions must not be defined
           }
-        }
       }
 
       "countryRow" - {
@@ -115,9 +115,7 @@ class IncidentP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with
 
           val helper = new IncidentP5Helper(IncidentType02, refDataService)
 
-          whenReady(helper.countryRow.failed) {
-            result => result mustBe a[NoReferenceDataFoundException]
-          }
+          whenReady(helper.countryRow.failed)(result => result mustBe a[NoReferenceDataFoundException])
         }
       }
 
@@ -145,9 +143,7 @@ class IncidentP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with
 
           val helper = new IncidentP5Helper(IncidentType02, refDataService)
 
-          whenReady(helper.identifierTypeRow.failed) {
-            result => result mustBe a[NoReferenceDataFoundException]
-          }
+          whenReady(helper.identifierTypeRow.failed)(result => result mustBe a[NoReferenceDataFoundException])
         }
       }
 
@@ -165,18 +161,17 @@ class IncidentP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with
       }
 
       "addressRow" - {
-        "must return a row" in {
-          forAll(arbitrary[AddressType21]) {
-            address =>
-              val modifiedIncidentType02 = IncidentType02.copy(Location = IncidentType02.Location.copy(Address = Some(address)))
-              val helper                 = new IncidentP5Helper(modifiedIncidentType02, refDataService)
-              val result                 = helper.addressRow.value
+        "must return a row" in
+          forAll(arbitrary[AddressType21]) { address =>
+            val modifiedIncidentType02 =
+              IncidentType02.copy(Location = IncidentType02.Location.copy(Address = Some(address)))
+            val helper = new IncidentP5Helper(modifiedIncidentType02, refDataService)
+            val result = helper.addressRow.value
 
-              result.key.value mustEqual "Address"
-              result.value.value mustEqual address.toDynamicAddress.toString
-              result.actions must not be defined
+            result.key.value mustEqual "Address"
+            result.value.value mustEqual address.toDynamicAddress.toString
+            result.actions must not be defined
           }
-        }
       }
 
       "unLocodeRow" - {
@@ -230,8 +225,9 @@ class IncidentP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with
           val transportEquipment1 = arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(sequenceNumber = 1)
           val transportEquipment2 = arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(sequenceNumber = 2)
           val transportEquipments = Seq(transportEquipment1, transportEquipment2)
-          val helper              = new IncidentP5Helper(IncidentType02.copy(TransportEquipment = transportEquipments), refDataService)
-          val result              = helper.transportEquipmentsSection
+          val helper =
+            new IncidentP5Helper(IncidentType02.copy(TransportEquipment = transportEquipments), refDataService)
+          val result = helper.transportEquipmentsSection
 
           result mustBe a[StaticSection]
           result.rows.size mustEqual 0
@@ -248,4 +244,5 @@ class IncidentP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with
       }
     }
   }
+
 }

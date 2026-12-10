@@ -25,7 +25,11 @@ import uk.gov.hmrc.govukfrontend.views.Aliases.{Table, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.table.{HeadCell, TableRow}
 import viewModels.departure.GuaranteeRejectedNotAmendableViewModel.GuaranteeRejectedNotAmendableViewModelProvider
 
-class GuaranteeRejectedNotAmendableViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GuaranteeRejectedNotAmendableViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "GuaranteeRejectedP5ViewModel" - {
 
@@ -244,4 +248,5 @@ class GuaranteeRejectedNotAmendableViewModelSpec extends SpecBase with AppWithDe
       }
     }
   }
+
 }

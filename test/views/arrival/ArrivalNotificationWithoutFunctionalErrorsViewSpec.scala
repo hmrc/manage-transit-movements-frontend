@@ -36,39 +36,49 @@ class ArrivalNotificationWithoutFunctionalErrorsViewSpec extends CheckYourAnswer
       .instanceOf[ArrivalNotificationWithoutFunctionalErrorsView]
       .apply(arrivalNotificationErrorViewModel)(fakeRequest, messages, frontendAppConfig)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithCaption(s"MRN: $mrnString")
+  behave.like(pageWithCaption(s"MRN: $mrnString"))
 
-  behave like pageWithSpecificContent(
-    "paragraph-1",
-    "There are one or more errors in this notification that cannot be amended. Make a new notification with the right information."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph-1",
+      "There are one or more errors in this notification that cannot be amended. Make a new notification with the right information."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph-2",
-    "We will keep your previous answers for 30 days - so if you use the same MRN within this time, your answers will be pre-populated."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph-2",
+      "We will keep your previous answers for 30 days - so if you use the same MRN within this time, your answers will be pre-populated."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "create-another-arrival-notification",
-    "Make another arrival notification"
+  behave.like(
+    pageWithSpecificContent(
+      "create-another-arrival-notification",
+      "Make another arrival notification"
+    )
   )
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    "Contact the New Computerised Transit System helpdesk for help understanding the errors (opens in a new tab)",
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      "Contact the New Computerised Transit System helpdesk for help understanding the errors (opens in a new tab)",
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    "arrival-link",
-    "Make another arrival notification",
-    frontendAppConfig.arrival
+  behave.like(
+    pageWithLink(
+      "arrival-link",
+      "Make another arrival notification",
+      frontendAppConfig.arrival
+    )
   )
 
 }

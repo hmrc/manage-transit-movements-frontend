@@ -42,10 +42,7 @@ class DraftDepartureServiceSpec extends SpecBase {
         val lrn   = "lrn"
         val limit = Limit(1)
 
-        whenReady(service.getLRNs(lrn, limit)) {
-          result =>
-            result must be(Some(mockDeparturesSummary))
-        }
+        whenReady(service.getLRNs(lrn, limit))(result => result must be(Some(mockDeparturesSummary)))
 
         verify(mockConnector).lrnFuzzySearch(lrn, limit)(hc)
       }
@@ -59,10 +56,7 @@ class DraftDepartureServiceSpec extends SpecBase {
         when(mockConnector.deleteDraftDeparture(any[String])(any[HeaderCarrier]))
           .thenReturn(Future.successful(mockResponse))
 
-        whenReady(service.deleteDraftDeparture(lrn)) {
-          result =>
-            result must be(mockResponse)
-        }
+        whenReady(service.deleteDraftDeparture(lrn))(result => result must be(mockResponse))
 
         verify(mockConnector).deleteDraftDeparture(lrn)(hc)
       }
@@ -76,13 +70,11 @@ class DraftDepartureServiceSpec extends SpecBase {
         when(mockConnector.checkLock(any[String])(any[HeaderCarrier]))
           .thenReturn(Future.successful(mockLockCheck))
 
-        whenReady(service.checkLock(lrn)) {
-          result =>
-            result must be(mockLockCheck)
-        }
+        whenReady(service.checkLock(lrn))(result => result must be(mockLockCheck))
 
         verify(mockConnector).checkLock(lrn)(hc)
       }
     }
   }
+
 }

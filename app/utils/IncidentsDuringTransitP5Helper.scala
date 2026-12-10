@@ -28,9 +28,9 @@ import javax.xml.datatype.XMLGregorianCalendar
 import scala.concurrent.{ExecutionContext, Future}
 
 class IncidentsDuringTransitP5Helper(
-  data: CC182CType,
-  isMultipleIncidents: Boolean,
-  referenceDataService: ReferenceDataService
+    data: CC182CType,
+    isMultipleIncidents: Boolean,
+    referenceDataService: ReferenceDataService
 )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier)
     extends DeparturesP5MessageHelper {
 
@@ -46,36 +46,35 @@ class IncidentsDuringTransitP5Helper(
     answer = Some(data.TransitOperation.incidentNotificationDateAndTime),
     formatAnswer = formatAsIncidentDateTime,
     prefix =
-      if (isMultipleIncidents) "departure.notification.incidents.label.dateAndTime.plural" else "departure.notification.incidents.label.dateAndTime.singular",
+      if (isMultipleIncidents) "departure.notification.incidents.label.dateAndTime.plural"
+      else "departure.notification.incidents.label.dateAndTime.singular",
     id = None,
     call = None
   )
 
   def customsOfficeOfIncidentRow: Future[Option[SummaryListRow]] = {
     val referenceNumber = data.CustomsOfficeOfIncidentRegistration.referenceNumber
-    referenceDataService.getCustomsOffice(referenceNumber).map {
-      customsOffice =>
-        buildRowFromAnswer[String](
-          answer = Some(customsOffice.toString),
-          formatAnswer = formatAsText,
-          prefix = "departure.notification.incidents.label.officeOfIncident",
-          id = None,
-          call = None
-        )
+    referenceDataService.getCustomsOffice(referenceNumber).map { customsOffice =>
+      buildRowFromAnswer[String](
+        answer = Some(customsOffice.toString),
+        formatAnswer = formatAsText,
+        prefix = "departure.notification.incidents.label.officeOfIncident",
+        id = None,
+        call = None
+      )
     }
   }
 
   def officeOfDepartureRow: Future[Option[SummaryListRow]] = {
     val referenceNumber = data.CustomsOfficeOfDeparture.referenceNumber
-    referenceDataService.getCustomsOffice(referenceNumber).map {
-      customsOffice =>
-        buildRowFromAnswer[String](
-          answer = Some(customsOffice.toString),
-          formatAnswer = formatAsText,
-          prefix = "departure.notification.incidents.label.officeOfDeparture",
-          id = None,
-          call = None
-        )
+    referenceDataService.getCustomsOffice(referenceNumber).map { customsOffice =>
+      buildRowFromAnswer[String](
+        answer = Some(customsOffice.toString),
+        formatAnswer = formatAsText,
+        prefix = "departure.notification.incidents.label.officeOfDeparture",
+        id = None,
+        call = None
+      )
     }
   }
 
@@ -94,36 +93,36 @@ class IncidentsDuringTransitP5Helper(
       case (_, index) => incidentSection(departureId, Index(index), messageId)
     }
 
-    Future.sequence(incidentSections).map {
-      sections =>
-        AccordionSection(
-          sectionTitle = Some(messages("departure.notification.incidents.heading.incident")),
-          children = sections,
-          isOpen = true
-        )
+    Future.sequence(incidentSections).map { sections =>
+      AccordionSection(
+        sectionTitle = Some(messages("departure.notification.incidents.heading.incident")),
+        children = sections,
+        isOpen = true
+      )
     }
   }
 
   def incidentSection(departureId: String, incidentIndex: Index, messageId: String): Future[AccordionSection] = {
     val incidentHelper = new IncidentP5Helper(data.Consignment.Incident(incidentIndex.position), referenceDataService)
-    incidentHelper.incidentCodeRow.map {
-      incidentCode =>
-        AccordionSection(
-          sectionTitle = messages("departure.notification.incidents.subheading.incident", incidentIndex.display),
-          rows = Seq(
-            incidentCode,
-            incidentHelper.incidentDescriptionRow
-          ).flatten,
-          isOpen = incidentIndex.position == 0,
-          viewLinks = Seq(
-            Link(
-              id = s"more-details-incident-${incidentIndex.display}",
-              text = messages("departure.notification.incidents.link"),
-              href = controllers.departure.routes.IncidentController.onPageLoad(departureId, incidentIndex, messageId).url,
-              visuallyHidden = Some(messages("departure.notification.incidents.link.hidden", incidentIndex.display))
-            )
+    incidentHelper.incidentCodeRow.map { incidentCode =>
+      AccordionSection(
+        sectionTitle = messages("departure.notification.incidents.subheading.incident", incidentIndex.display),
+        rows = Seq(
+          incidentCode,
+          incidentHelper.incidentDescriptionRow
+        ).flatten,
+        isOpen = incidentIndex.position == 0,
+        viewLinks = Seq(
+          Link(
+            id = s"more-details-incident-${incidentIndex.display}",
+            text = messages("departure.notification.incidents.link"),
+            href =
+              controllers.departure.routes.IncidentController.onPageLoad(departureId, incidentIndex, messageId).url,
+            visuallyHidden = Some(messages("departure.notification.incidents.link.hidden", incidentIndex.display))
           )
         )
+      )
     }
   }
+
 }

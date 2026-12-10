@@ -27,7 +27,8 @@ class IncidentsDuringTransitViewSpec extends DetailsListViewBehaviours with Gene
 
   private val isMultipleIncidents = arbitrary[Boolean].sample.value
 
-  override val prefix: String = if (isMultipleIncidents) "departure.notification.incidents" else "departure.notification.incident"
+  override val prefix: String =
+    if (isMultipleIncidents) "departure.notification.incidents" else "departure.notification.incident"
 
   override def view: HtmlFormat.Appendable =
     injector.instanceOf[IncidentsDuringTransitView].apply(viewModel(isMultipleIncidents))(fakeRequest, messages)
@@ -35,47 +36,51 @@ class IncidentsDuringTransitViewSpec extends DetailsListViewBehaviours with Gene
   private def viewModel(isMultipleIncidents: Boolean): IncidentsDuringTransitViewModel =
     new IncidentsDuringTransitViewModel(lrn.toString, fakeCustomsOffice, isMultipleIncidents, sections)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithCaption(s"LRN: ${lrn.toString}")
+  behave.like(pageWithCaption(s"LRN: ${lrn.toString}"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    if (isMultipleIncidents) {
-      "Multiple incidents have been reported by the customs office of incident."
-    } else {
-      "An incident has been reported by the customs office of incident."
-    }
+  behave.like(
+    pageWithContent(
+      "p",
+      if (isMultipleIncidents) {
+        "Multiple incidents have been reported by the customs office of incident."
+      } else {
+        "An incident has been reported by the customs office of incident."
+      }
+    )
   )
 
-  behave like pageWithContent(
-    "p",
-    "If you have any questions, you can contact the carrier for more information."
+  behave.like(
+    pageWithContent(
+      "p",
+      "If you have any questions, you can contact the carrier for more information."
+    )
   )
 
-  behave like pageWithInsetText("This information is just for your reference - you do not need to take any further action.")
-
-  behave like pageWithContent("p", "Check your departure declarations for further updates.")
-
-  behave like pageWithContent("h2", "What happens next")
-
-  behave like pageWithLink(
-    "departures-link",
-    "Check your departure declarations",
-    controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url
+  behave.like(
+    pageWithInsetText("This information is just for your reference - you do not need to take any further action.")
   )
 
-  behave like pageWithSections()
+  behave.like(pageWithContent("p", "Check your departure declarations for further updates."))
 
-  "must render section titles when rows are non-empty" - {
-    sections.foreach(_.sectionTitle.map {
-      sectionTitle =>
-        behave like pageWithContent("span", sectionTitle)
-    })
-  }
+  behave.like(pageWithContent("h2", "What happens next"))
+
+  behave.like(
+    pageWithLink(
+      "departures-link",
+      "Check your departure declarations",
+      controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url
+    )
+  )
+
+  behave.like(pageWithSections())
+
+  "must render section titles when rows are non-empty" -
+    sections.foreach(_.sectionTitle.map(sectionTitle => behave.like(pageWithContent("span", sectionTitle))))
 
 }

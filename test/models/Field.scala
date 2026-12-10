@@ -27,4 +27,4 @@ object Field {
 
 sealed trait FieldErrorType
 case object Required extends FieldErrorType
-case object Invalid extends FieldErrorType
+case object Invalid  extends FieldErrorType

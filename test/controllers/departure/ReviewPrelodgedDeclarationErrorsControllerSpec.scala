@@ -37,13 +37,19 @@ import views.html.departure.ReviewPrelodgedDeclarationErrorsView
 
 import scala.concurrent.Future
 
-class ReviewPrelodgedDeclarationErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ReviewPrelodgedDeclarationErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService = mock[DepartureMessageService]
   private val mockFunctionalErrorsService = mock[FunctionalErrorsService]
 
   lazy val rejectionMessageController: String =
-    controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController.onPageLoad(None, departureIdP5, messageId).url
+    controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController
+      .onPageLoad(None, departureIdP5, messageId)
+      .url
 
   val sections: Seq[Section] = arbitrarySections.arbitrary.sample.value
   val tableRow: TableRow     = arbitraryTableRow.arbitrary.sample.value
@@ -64,39 +70,37 @@ class ReviewPrelodgedDeclarationErrorsControllerSpec extends SpecBase with AppWi
 
   "ReviewPrelodgedDeclarationErrorsController" - {
 
-    "must return OK and the correct view" in {
+    "must return OK and the correct view" in
+      forAll(arbitrary[CC056CType], arbitrary[FunctionalErrorsWithoutSection]) { (message, functionalErrors) =>
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-      forAll(arbitrary[CC056CType], arbitrary[FunctionalErrorsWithoutSection]) {
-        (message, functionalErrors) =>
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
-          when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
+        when(mockFunctionalErrorsService.convertErrorsWithoutSectionAndWithSender(any(), any())(any(), any()))
+          .thenReturn(Future.successful(functionalErrors))
 
-          when(mockFunctionalErrorsService.convertErrorsWithoutSectionAndWithSender(any(), any())(any(), any()))
-            .thenReturn(Future.successful(functionalErrors))
+        val viewModel = ReviewPrelodgedDeclarationErrorsViewModel(
+          functionalErrors = functionalErrors,
+          lrn = lrn.value,
+          currentPage = None,
+          numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
+          departureId = departureIdP5,
+          messageId = messageId
+        )
 
-          val viewModel = ReviewPrelodgedDeclarationErrorsViewModel(
-            functionalErrors = functionalErrors,
-            lrn = lrn.value,
-            currentPage = None,
-            numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
-            departureId = departureIdP5,
-            messageId = messageId
-          )
+        val request = FakeRequest(GET, rejectionMessageController)
 
-          val request = FakeRequest(GET, rejectionMessageController)
+        val result = route(app, request).value
 
-          val result = route(app, request).value
+        status(result) mustEqual OK
 
-          status(result) mustEqual OK
+        val view = injector.instanceOf[ReviewPrelodgedDeclarationErrorsView]
 
-          val view = injector.instanceOf[ReviewPrelodgedDeclarationErrorsView]
-
-          contentAsString(result) mustEqual
-            view(viewModel, departureIdP5)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(viewModel, departureIdP5)(request, messages).toString
       }
-    }
   }
+
 }

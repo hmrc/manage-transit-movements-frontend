@@ -35,9 +35,9 @@ class ViewAllDeparturesViewSpec
     arbitraryViewAllDepartureMovementsViewModel.arbitrary.sample.value
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): ViewAllDepartureMovementsViewModel =
     viewModel.copy(
       items = {
@@ -59,10 +59,10 @@ class ViewAllDeparturesViewSpec
     viewWithSpecificPagination(form, viewModel)
 
   override def viewWithSpecificSearchResults(
-    numberOfSearchResults: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int,
-    searchParam: Option[String]
+      numberOfSearchResults: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int,
+      searchParam: Option[String]
   ): HtmlFormat.Appendable =
     viewWithSpecificPagination(
       form.fill(searchParam),
@@ -79,8 +79,8 @@ class ViewAllDeparturesViewSpec
     )
 
   private def viewWithSpecificPagination(
-    form: Form[Option[String]],
-    viewModel: ViewAllDepartureMovementsViewModel
+      form: Form[Option[String]],
+      viewModel: ViewAllDepartureMovementsViewModel
   ): HtmlFormat.Appendable =
     applyView(form, viewModel)
 
@@ -88,42 +88,49 @@ class ViewAllDeparturesViewSpec
     applyView(form, viewModel)
 
   private def applyView(
-    form: Form[Option[String]],
-    viewModel: ViewAllDepartureMovementsViewModel
+      form: Form[Option[String]],
+      viewModel: ViewAllDepartureMovementsViewModel
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[ViewAllDeparturesView]
       .apply(form, viewModel)(fakeRequest, messages)
 
-  behave like pageWithFullWidth()
+  behave.like(pageWithFullWidth())
 
-  behave like pageWithTitle(viewModel.title)
+  behave.like(pageWithTitle(viewModel.title))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading(viewModel.heading)
+  behave.like(pageWithHeading(viewModel.heading))
 
-  behave like pageWithInsetText("Reload this page for the latest status updates.")
+  behave.like(pageWithInsetText("Reload this page for the latest status updates."))
 
-  behave like pageWithLink(
-    id = "make-departure-declaration",
-    expectedText = "Make a departure declaration",
-    expectedHref = frontendAppConfig.departure
+  behave.like(
+    pageWithLink(
+      id = "make-departure-declaration",
+      expectedText = "Make a departure declaration",
+      expectedHref = frontendAppConfig.departure
+    )
   )
 
-  behave like pageWithSearch(
-    "Search by Local Reference Number (LRN)",
-    "No results found",
-    viewModel.numberOfItemsPerPage
+  behave.like(
+    pageWithSearch(
+      "Search by Local Reference Number (LRN)",
+      "No results found",
+      viewModel.numberOfItemsPerPage
+    )
   )
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithMovementsData("Local Reference Number (LRN)")
+  behave.like(pageWithMovementsData("Local Reference Number (LRN)"))
 
-  behave like pageWithLink(
-    id = "go-to-manage-transit-movements",
-    expectedText = "Manage your transit movements",
-    expectedHref = controllers.routes.WhatDoYouWantToDoController.onPageLoad().url
+  behave.like(
+    pageWithLink(
+      id = "go-to-manage-transit-movements",
+      expectedText = "Manage your transit movements",
+      expectedHref = controllers.routes.WhatDoYouWantToDoController.onPageLoad().url
+    )
   )
+
 }

@@ -32,28 +32,35 @@ class DepartureNotCancelledViewSpec extends CheckYourAnswersViewBehaviours with 
       .instanceOf[DepartureNotCancelledView]
       .apply(DepartureNotCancelledViewModel(sections, departureIdP5, "AB123"))(fakeRequest, messages, frontendAppConfig)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithLink(
-    id = "try-again",
-    expectedText = "Try cancelling declaration again",
-    expectedHref = s"http://localhost:10122/manage-transit-movements/cancellation/$departureIdP5/index/AB123"
+  behave.like(
+    pageWithLink(
+      id = "try-again",
+      expectedText = "Try cancelling declaration again",
+      expectedHref = s"http://localhost:10122/manage-transit-movements/cancellation/$departureIdP5/index/AB123"
+    )
   )
 
-  behave like pageWithLink(
-    id = "helpdesk-link",
-    expectedText = "Contact the New Computerised Transit System helpdesk for help understanding the error (opens in a new tab)",
-    expectedHref = frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      id = "helpdesk-link",
+      expectedText =
+        "Contact the New Computerised Transit System helpdesk for help understanding the error (opens in a new tab)",
+      expectedHref = frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    id = "link",
-    expectedText = "Make another departure declaration",
-    expectedHref = frontendAppConfig.departure
+  behave.like(
+    pageWithLink(
+      id = "link",
+      expectedText = "Make another departure declaration",
+      expectedHref = frontendAppConfig.departure
+    )
   )
 
 }

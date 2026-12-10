@@ -123,7 +123,11 @@ class EnrolmentStoreConnectorSpec extends ItSpecBase with WireMockServerHandler 
       "return true when an NCTS enrolment is returned" in {
 
         server.stubFor(
-          get(urlEqualTo(s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"))
+          get(
+            urlEqualTo(
+              s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"
+            )
+          )
             .willReturn(okJson(withNCTSGrpEnrolment))
         )
 
@@ -134,7 +138,11 @@ class EnrolmentStoreConnectorSpec extends ItSpecBase with WireMockServerHandler 
 
       "return false when no NCTS enrolment is present" in {
         server.stubFor(
-          get(urlEqualTo(s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"))
+          get(
+            urlEqualTo(
+              s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"
+            )
+          )
             .willReturn(okJson(withOutGrpEnrolment))
         )
 
@@ -144,9 +152,15 @@ class EnrolmentStoreConnectorSpec extends ItSpecBase with WireMockServerHandler 
       }
 
       "return false when the API call returns a no content" in {
-        server.stubFor(get(urlEqualTo(s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey")) `willReturn` {
-          aResponse().withStatus(NO_CONTENT)
-        })
+        server.stubFor(
+          get(
+            urlEqualTo(
+              s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"
+            )
+          ).`willReturn` {
+            aResponse().withStatus(NO_CONTENT)
+          }
+        )
 
         val result: Future[Boolean] = connector.checkGroupEnrolments(groupId, "HMCE-NCTS-ORG")
 
@@ -154,9 +168,15 @@ class EnrolmentStoreConnectorSpec extends ItSpecBase with WireMockServerHandler 
       }
 
       "return false when the API call returns 404 NOT_FOUND" in {
-        server.stubFor(get(urlEqualTo(s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey")) `willReturn` {
-          aResponse().withStatus(NOT_FOUND)
-        })
+        server.stubFor(
+          get(
+            urlEqualTo(
+              s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"
+            )
+          ).`willReturn` {
+            aResponse().withStatus(NOT_FOUND)
+          }
+        )
 
         val result: Future[Boolean] = connector.checkGroupEnrolments(groupId, "HMCE-NCTS-ORG")
 
@@ -165,46 +185,60 @@ class EnrolmentStoreConnectorSpec extends ItSpecBase with WireMockServerHandler 
 
       "return false when the API call returns 400 BAD_REQUEST with message INVALID_GROUP_ID" in {
         val body = Json.parse("""
-            |{
-            |  "code": "INVALID_GROUP_ID",
-            |  "message": "Invalid group ID"
-            |}
-            |""".stripMargin)
+                                |{
+                                |  "code": "INVALID_GROUP_ID",
+                                |  "message": "Invalid group ID"
+                                |}
+                                |""".stripMargin)
 
-        server.stubFor(get(urlEqualTo(s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey")) `willReturn` {
-          aResponse().withStatus(BAD_REQUEST).withBody(Json.stringify(body))
-        })
+        server.stubFor(
+          get(
+            urlEqualTo(
+              s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"
+            )
+          ).`willReturn` {
+            aResponse().withStatus(BAD_REQUEST).withBody(Json.stringify(body))
+          }
+        )
 
         val result: Future[Boolean] = connector.checkGroupEnrolments(groupId, "HMCE-NCTS-ORG")
 
         await(result) mustEqual false
       }
 
-      "throw exception when the API call returns another 4xx/5xx" in {
-        forAll(Gen.choose(400, 599).retryUntil(_ != 404)) {
-          status =>
-            server.stubFor(
-              get(urlEqualTo(s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey")) `willReturn` {
-                aResponse().withStatus(status)
-              }
-            )
+      "throw exception when the API call returns another 4xx/5xx" in
+        forAll(Gen.choose(400, 599).retryUntil(_ != 404)) { status =>
+          server.stubFor(
+            get(
+              urlEqualTo(
+                s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"
+              )
+            ).`willReturn` {
+              aResponse().withStatus(status)
+            }
+          )
 
-            val result: Future[Boolean] = connector.checkGroupEnrolments(groupId, "HMCE-NCTS-ORG")
+          val result: Future[Boolean] = connector.checkGroupEnrolments(groupId, "HMCE-NCTS-ORG")
 
-            an[Exception] mustBe thrownBy(result.futureValue)
+          an[Exception] mustBe thrownBy(result.futureValue)
         }
-      }
 
       "throw exception when the API call returns 200 and invalid JSON" in {
-        server.stubFor(get(urlEqualTo(s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey")) `willReturn` {
-          val response = aResponse().withStatus(OK)
-          response.withBody("""
-                              | {
-                              |   invalid
-                              |}
-                              |""".stripMargin)
+        server.stubFor(
+          get(
+            urlEqualTo(
+              s"/enrolment-store-proxy/enrolment-store/groups/$groupId/enrolments?type=principal&service=$enrolmentKey"
+            )
+          ).`willReturn` {
+            val response = aResponse().withStatus(OK)
+            response.withBody("""
+                                | {
+                                |   invalid
+                                |}
+                                |""".stripMargin)
 
-        })
+          }
+        )
 
         val result: Future[Boolean] = connector.checkGroupEnrolments(groupId, "HMCE-NCTS-ORG")
 

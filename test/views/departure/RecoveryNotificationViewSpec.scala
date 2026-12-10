@@ -35,49 +35,51 @@ class RecoveryNotificationViewSpec extends CheckYourAnswersViewBehaviours with G
       .instanceOf[RecoveryNotificationView]
       .apply(recoveryNotificationViewModel, lrn.value)(fakeRequest, messages)
 
-  override def summaryLists: Seq[SummaryList] = sections.map(
-    section => SummaryList(section.rows)
+  override def summaryLists: Seq[SummaryList] = sections.map(section => SummaryList(section.rows))
+
+  behave.like(pageWithTitle())
+
+  behave.like(pageWithBackLink())
+
+  behave.like(pageWithCaption(s"LRN: $lrn"))
+
+  behave.like(pageWithHeading())
+
+  behave.like(pageWithSummaryLists())
+
+  behave.like(pageWithoutFormAction())
+
+  behave.like(pageWithoutSubmitButton())
+
+  "must render section titles when rows are non-empty" -
+    sections.foreach(_.sectionTitle.map(sectionTitle => behave.like(pageWithContent("h2", sectionTitle))))
+
+  behave.like(
+    pageWithSpecificContent(
+      "subheading",
+      "What happens next"
+    )
   )
 
-  behave like pageWithTitle()
-
-  behave like pageWithBackLink()
-
-  behave like pageWithCaption(s"LRN: $lrn")
-
-  behave like pageWithHeading()
-
-  behave like pageWithSummaryLists()
-
-  behave like pageWithoutFormAction()
-
-  behave like pageWithoutSubmitButton()
-
-  "must render section titles when rows are non-empty" - {
-    sections.foreach(_.sectionTitle.map {
-      sectionTitle =>
-        behave like pageWithContent("h2", sectionTitle)
-    })
-  }
-
-  behave like pageWithSpecificContent(
-    "subheading",
-    "What happens next"
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph1",
+      "There was an issue with this movement during its transit. The goods are now being recovered to a customs office by a local authority."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph1",
-    "There was an issue with this movement during its transit. The goods are now being recovered to a customs office by a local authority."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph2",
+      "Review the recovery information and wait for the customs office to contact you."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph2",
-    "Review the recovery information and wait for the customs office to contact you."
-  )
-
-  behave like pageWithSpecificContent(
-    "paragraph3",
-    "Customs will contact you to discuss the issue further."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph3",
+      "Customs will contact you to discuss the issue further."
+    )
   )
 
 }

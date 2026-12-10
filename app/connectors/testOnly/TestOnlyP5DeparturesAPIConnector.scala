@@ -30,15 +30,20 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.xml.NodeSeq
 
 class TestOnlyP5DeparturesAPIConnector @Inject() (
-  http: HttpClientV2,
-  override val config: FrontendAppConfig
+    http: HttpClientV2,
+    override val config: FrontendAppConfig
 )(implicit ec: ExecutionContext)
     extends ConnectorHelper {
 
-  def departureOutbound(requestData: NodeSeq, headers: Headers)(implicit headerCarrier: HeaderCarrier): Future[HttpResponse] = {
+  def departureOutbound(requestData: NodeSeq, headers: Headers)(
+      implicit headerCarrier: HeaderCarrier
+  ): Future[HttpResponse] = {
     val serviceUrl = url"${config.commonTransitConventionTradersUrl}movements/departures"
 
-    val headerSeq = headers.get("Authorization").map(authorizationHeader).foldLeft(Seq(xmlContentTypeHeader, jsonAcceptHeader))(_ :+ _)
+    val headerSeq = headers
+      .get("Authorization")
+      .map(authorizationHeader)
+      .foldLeft(Seq(xmlContentTypeHeader, jsonAcceptHeader))(_ :+ _)
 
     http
       .post(serviceUrl)
@@ -48,7 +53,9 @@ class TestOnlyP5DeparturesAPIConnector @Inject() (
 
   }
 
-  def departureInbound(requestData: NodeSeq, departureId: String, headers: Headers)(implicit headerCarrier: HeaderCarrier): Future[HttpResponse] = {
+  def departureInbound(requestData: NodeSeq, departureId: String, headers: Headers)(
+      implicit headerCarrier: HeaderCarrier
+  ): Future[HttpResponse] = {
 
     val serviceUrl = url"${config.transitMovementsUrl}transit-movements/traders/movements/$departureId/messages"
     val headerSeq =
@@ -64,7 +71,9 @@ class TestOnlyP5DeparturesAPIConnector @Inject() (
       .execute[HttpResponse]
   }
 
-  def departureAddMessage(requestData: NodeSeq, departureId: String, headers: Headers)(implicit headerCarrier: HeaderCarrier): Future[HttpResponse] = {
+  def departureAddMessage(requestData: NodeSeq, departureId: String, headers: Headers)(
+      implicit headerCarrier: HeaderCarrier
+  ): Future[HttpResponse] = {
 
     val serviceUrl = url"${config.commonTransitConventionTradersUrl}movements/departures/$departureId/messages"
     val headerSeq =
@@ -80,9 +89,12 @@ class TestOnlyP5DeparturesAPIConnector @Inject() (
       .execute[HttpResponse]
   }
 
-  def getMessage(departureId: String, messageId: String, headers: Headers)(implicit headerCarrier: HeaderCarrier): Future[JsValue] = {
+  def getMessage(departureId: String, messageId: String, headers: Headers)(
+      implicit headerCarrier: HeaderCarrier
+  ): Future[JsValue] = {
 
-    val serviceUrl = url"${config.commonTransitConventionTradersUrl}movements/departures/$departureId/messages/$messageId"
+    val serviceUrl =
+      url"${config.commonTransitConventionTradersUrl}movements/departures/$departureId/messages/$messageId"
     val headerSeq =
       headers
         .get("Authorization")

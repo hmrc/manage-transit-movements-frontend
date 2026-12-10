@@ -39,9 +39,9 @@ class DeclarationAmendmentRejectionMessageViewSpec
   override val tables: Seq[Table] = Seq(viewModel.table)
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): DeclarationAmendmentRejectionMessageViewModel =
     viewModel.copy(
       functionalErrors = {
@@ -57,40 +57,44 @@ class DeclarationAmendmentRejectionMessageViewSpec
 
   override def view: HtmlFormat.Appendable = applyView(viewModel, None)
 
-  override def viewWithSpecificPagination(viewModel: DeclarationAmendmentRejectionMessageViewModel): HtmlFormat.Appendable =
+  override def viewWithSpecificPagination(
+      viewModel: DeclarationAmendmentRejectionMessageViewModel
+  ): HtmlFormat.Appendable =
     applyView(viewModel, None)
 
   private def applyView(
-    viewModel: DeclarationAmendmentRejectionMessageViewModel,
-    mrn: Option[String]
+      viewModel: DeclarationAmendmentRejectionMessageViewModel,
+      mrn: Option[String]
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[DeclarationAmendmentRejectionMessageView]
       .apply(viewModel, departureIdP5, messageId, mrn)(fakeRequest, messages)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithoutFormAction()
+  behave.like(pageWithoutFormAction())
 
-  behave like pageWithCaption(viewModel.caption)
+  behave.like(pageWithCaption(viewModel.caption))
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithSpecificContent("paragraph-1", viewModel.paragraph1)
+  behave.like(pageWithSpecificContent("paragraph-1", viewModel.paragraph1))
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph2,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph2,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithSubmitButton("Amend errors")
+  behave.like(pageWithSubmitButton("Amend errors"))
 
   "when MRN is undefined" - {
     "must not render MRN" in {
@@ -119,10 +123,13 @@ class DeclarationAmendmentRejectionMessageViewSpec
 
       val doc = parseView(view)
 
-      behave like pageWithoutLink(
-        doc,
-        "helpdesk-link"
+      behave.like(
+        pageWithoutLink(
+          doc,
+          "helpdesk-link"
+        )
       )
     }
   }
+
 }

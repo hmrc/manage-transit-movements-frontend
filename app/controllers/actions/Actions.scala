@@ -19,7 +19,7 @@ package controllers.actions
 import javax.inject.Inject
 
 class Actions @Inject() (
-  identifierAction: IdentifierAction
+    identifierAction: IdentifierAction
 ) {
 
   def identify(): IdentifierAction = identifierAction

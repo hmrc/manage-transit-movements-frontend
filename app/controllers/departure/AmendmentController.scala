@@ -28,26 +28,25 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class AmendmentController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  departureRetrievalAction: DepartureRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  service: AmendmentService,
-  frontendAppConfig: FrontendAppConfig
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    departureRetrievalAction: DepartureRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    service: AmendmentService,
+    frontendAppConfig: FrontendAppConfig
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def prepareForAmendment(departureId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen departureRetrievalAction(departureId)).async {
-      implicit request =>
-        val lrn = request.referenceNumbers.localReferenceNumber
-        service.prepareForAmendment(lrn, departureId).map {
-          case response if is2xx(response.status) =>
-            Redirect(frontendAppConfig.departureFrontendTaskListUrl(lrn))
-          case _ =>
-            Redirect(controllers.routes.ErrorController.technicalDifficulties())
-        }
+    Action.andThen(actions.identify()).andThen(departureRetrievalAction(departureId)).async { implicit request =>
+      val lrn = request.referenceNumbers.localReferenceNumber
+      service.prepareForAmendment(lrn, departureId).map {
+        case response if is2xx(response.status) =>
+          Redirect(frontendAppConfig.departureFrontendTaskListUrl(lrn))
+        case _ =>
+          Redirect(controllers.routes.ErrorController.technicalDifficulties())
+      }
     }
 
 }

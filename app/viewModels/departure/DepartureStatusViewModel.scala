@@ -49,31 +49,31 @@ object DepartureStatusViewModel {
     }).getOrElse(DepartureStatusViewModel("", Seq.empty))
 
   private def rejectedStatus(
-    departureId: String,
-    messageId: String,
-    rejectionType: BusinessRejectionType,
-    isDeclarationAmendable: Boolean,
-    xPaths: Seq[String]
+      departureId: String,
+      messageId: String,
+      rejectionType: BusinessRejectionType,
+      isDeclarationAmendable: Boolean,
+      xPaths: Seq[String]
   ): PartialFunction[DepartureMessage, DepartureStatusViewModel] =
     Seq(
       rejectedByOfficeOfDeparture(departureId, messageId, rejectionType, isDeclarationAmendable, xPaths)
     ).reduce(_ orElse _)
 
   private def prelodgeRejectedStatus(
-    departureId: String,
-    messageId: String,
-    xPaths: Seq[String]
+      departureId: String,
+      messageId: String,
+      xPaths: Seq[String]
   ): PartialFunction[DepartureMessage, DepartureStatusViewModel] =
     Seq(
       prelodgeRejected(departureId, messageId, xPaths)
     ).reduce(_ orElse _)
 
   private def preLodgeStatus(
-    departureId: String,
-    messageId: String,
-    localReferenceNumber: String,
-    isPrelodge: Boolean,
-    messages: DepartureMovementMessages
+      departureId: String,
+      messageId: String,
+      localReferenceNumber: String,
+      isPrelodge: Boolean,
+      messages: DepartureMovementMessages
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] =
     Seq(
       declarationAmendmentAccepted(departureId, localReferenceNumber, isPrelodge),
@@ -82,18 +82,18 @@ object DepartureStatusViewModel {
     ).reduce(_ orElse _)
 
   private def declarationAmendmentRejectedStatus(
-    departureId: String,
-    messageId: String,
-    xPaths: Seq[Option[String]]
+      departureId: String,
+      messageId: String,
+      xPaths: Seq[Option[String]]
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] =
     Seq(
       declarationAmendmentRejected(departureId, messageId, xPaths)
     ).reduce(_ orElse _)
 
   private def currentStatus(
-    departureId: String,
-    messageId: String,
-    localReferenceNumber: String
+      departureId: String,
+      messageId: String,
+      localReferenceNumber: String
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] =
     Seq(
       departureNotification,
@@ -113,8 +113,8 @@ object DepartureStatusViewModel {
       movementEnded
     ).reduce(_ orElse _)
 
-  private def declarationAmendmentAccepted(departureId: String, lrn: String, prelodged: Boolean)(implicit
-    frontendAppConfig: FrontendAppConfig
+  private def declarationAmendmentAccepted(departureId: String, lrn: String, prelodged: Boolean)(
+      implicit frontendAppConfig: FrontendAppConfig
   ): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == DeclarationAmendmentAccepted =>
       val prelodgeAction = if (prelodged) {
@@ -144,8 +144,8 @@ object DepartureStatusViewModel {
   }
 
   private def allocatedMRN(
-    departureId: String,
-    lrn: String
+      departureId: String,
+      lrn: String
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == AllocatedMRN =>
       DepartureStatusViewModel(
@@ -163,7 +163,9 @@ object DepartureStatusViewModel {
       )
   }
 
-  private def departureNotification(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
+  private def departureNotification(
+      implicit frontendAppConfig: FrontendAppConfig
+  ): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == DepartureNotification =>
       if (message.status.failed) {
         DepartureStatusViewModel(
@@ -184,8 +186,8 @@ object DepartureStatusViewModel {
   }
 
   private def cancellationRequested(
-    departureId: String,
-    lrn: String
+      departureId: String,
+      lrn: String
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == CancellationRequested =>
       if (message.status.failed) {
@@ -206,7 +208,9 @@ object DepartureStatusViewModel {
       }
   }
 
-  private def amendmentSubmitted(lrn: String)(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
+  private def amendmentSubmitted(
+      lrn: String
+  )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == AmendmentSubmitted =>
       if (message.status.failed) {
         DepartureStatusViewModel(
@@ -227,7 +231,7 @@ object DepartureStatusViewModel {
   }
 
   private def prelodgedDeclarationSent(
-    departureId: String
+      departureId: String
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == PrelodgedDeclarationSent =>
       if (message.status.failed) {
@@ -265,15 +269,17 @@ object DepartureStatusViewModel {
   }
 
   private def cancellationDecision(
-    departureId: String,
-    messageId: String
+      departureId: String,
+      messageId: String
   ): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == CancellationDecision =>
       DepartureStatusViewModel(
         "movement.status.cancellationDecision",
         actions = Seq(
           ViewMovementAction(
-            controllers.departure.routes.IsDepartureCancelledController.isDeclarationCancelled(departureId, messageId).url,
+            controllers.departure.routes.IsDepartureCancelledController
+              .isDeclarationCancelled(departureId, messageId)
+              .url,
             "movement.status.action.cancellationDecision.viewCancellation"
           )
         )
@@ -294,14 +300,16 @@ object DepartureStatusViewModel {
   }
 
   private def releasedForTransit(
-    departureId: String
+      departureId: String
   ): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == ReleasedForTransit =>
       DepartureStatusViewModel(
         "movement.status.releasedForTransit",
         actions = Seq(
           ViewMovementAction(
-            controllers.departure.routes.TransitAccompanyingDocumentController.getTAD(departureId, message.messageId).url,
+            controllers.departure.routes.TransitAccompanyingDocumentController
+              .getTAD(departureId, message.messageId)
+              .url,
             "movement.status.action.releasedForTransit.viewAndPrintAccompanyingPDF"
           )
         )
@@ -314,7 +322,9 @@ object DepartureStatusViewModel {
         "movement.status.goodsNotReleased",
         actions = Seq(
           ViewMovementAction(
-            controllers.departure.routes.GoodsNotReleasedController.goodsNotReleased(departureId, message.messageId).url,
+            controllers.departure.routes.GoodsNotReleasedController
+              .goodsNotReleased(departureId, message.messageId)
+              .url,
             "movement.status.action.goodsNotReleased.viewDetails"
           )
         )
@@ -322,8 +332,8 @@ object DepartureStatusViewModel {
   }
 
   private def guaranteeRejected(
-    departureId: String,
-    lrn: String
+      departureId: String,
+      lrn: String
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == GuaranteeRejected =>
       DepartureStatusViewModel(
@@ -344,29 +354,44 @@ object DepartureStatusViewModel {
   // scalastyle:off cyclomatic.complexity
   // scalastyle:off method.length
   private def rejectedByOfficeOfDeparture(
-    departureId: String,
-    messageId: String,
-    rejectionType: BusinessRejectionType,
-    isDeclarationAmendable: Boolean,
-    xPaths: Seq[String]
+      departureId: String,
+      messageId: String,
+      rejectionType: BusinessRejectionType,
+      isDeclarationAmendable: Boolean,
+      xPaths: Seq[String]
   ): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
 
     case message if message.messageType == RejectedByOfficeOfDeparture =>
       val (key, href) = rejectionType match {
         case DeclarationRejection | AmendmentRejection if isDeclarationAmendable =>
-          ("amendDeclaration", controllers.departure.routes.RejectionMessageController.onPageLoad(None, departureId, messageId).url)
+          (
+            "amendDeclaration",
+            controllers.departure.routes.RejectionMessageController.onPageLoad(None, departureId, messageId).url
+          )
 
         case DeclarationRejection | AmendmentRejection if xPaths.isEmpty =>
-          (errorsActionText(xPaths), controllers.departure.routes.DepartureDeclarationErrorsController.onPageLoad(departureId, messageId).url)
+          (
+            errorsActionText(xPaths),
+            controllers.departure.routes.DepartureDeclarationErrorsController.onPageLoad(departureId, messageId).url
+          )
 
         case DeclarationRejection | AmendmentRejection =>
-          (errorsActionText(xPaths), controllers.departure.routes.ReviewDepartureErrorsController.onPageLoad(None, departureId, messageId).url)
+          (
+            errorsActionText(xPaths),
+            controllers.departure.routes.ReviewDepartureErrorsController.onPageLoad(None, departureId, messageId).url
+          )
 
         case InvalidationRejection if xPaths.isEmpty =>
-          (errorsActionText(xPaths), controllers.departure.routes.CancellationNotificationErrorsController.onPageLoad(departureId, messageId).url)
+          (
+            errorsActionText(xPaths),
+            controllers.departure.routes.CancellationNotificationErrorsController.onPageLoad(departureId, messageId).url
+          )
 
         case InvalidationRejection =>
-          (errorsActionText(xPaths), controllers.departure.routes.ReviewCancellationErrorsController.onPageLoad(None, departureId, messageId).url)
+          (
+            errorsActionText(xPaths),
+            controllers.departure.routes.ReviewCancellationErrorsController.onPageLoad(None, departureId, messageId).url
+          )
 
         case _ => ("", "")
       }
@@ -381,13 +406,15 @@ object DepartureStatusViewModel {
   // scalastyle:on cyclomatic.complexity
 
   private def declarationAmendmentRejected(
-    departureId: String,
-    messageId: String,
-    xPaths: Seq[Option[String]]
+      departureId: String,
+      messageId: String,
+      xPaths: Seq[Option[String]]
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == InvalidMRN =>
-      val key  = "movement.status.action.invalidMRN.amendDeclaration"
-      val href = controllers.departure.routes.DeclarationAmendmentRejectionMessageController.onPageLoad(None, departureId, messageId).url
+      val key = "movement.status.action.invalidMRN.amendDeclaration"
+      val href = controllers.departure.routes.DeclarationAmendmentRejectionMessageController
+        .onPageLoad(None, departureId, messageId)
+        .url
 
       val actions = Seq(ViewMovementAction(href, key))
       DepartureStatusViewModel(
@@ -397,16 +424,18 @@ object DepartureStatusViewModel {
   }
 
   private def prelodgeRejected(
-    departureId: String,
-    messageId: String,
-    xPaths: Seq[String]
+      departureId: String,
+      messageId: String,
+      xPaths: Seq[String]
   ): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == RejectedByOfficeOfDeparture =>
       val href = xPaths match {
         case Nil =>
           controllers.departure.routes.PreLodgedDeclarationErrorsController.onPageLoad(departureId, messageId).url
         case _ =>
-          controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController.onPageLoad(None, departureId, messageId).url
+          controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController
+            .onPageLoad(None, departureId, messageId)
+            .url
       }
 
       val key     = errorsActionText(xPaths)
@@ -418,11 +447,11 @@ object DepartureStatusViewModel {
   }
 
   private def goodsUnderControl(
-    departureId: String,
-    messageId: String,
-    lrn: String,
-    prelodged: Boolean,
-    messages: DepartureMovementMessages
+      departureId: String,
+      messageId: String,
+      lrn: String,
+      prelodged: Boolean,
+      messages: DepartureMovementMessages
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == GoodsUnderControl =>
       DepartureStatusViewModel(
@@ -455,9 +484,9 @@ object DepartureStatusViewModel {
   }
 
   private def incidentDuringTransit(
-    departureId: String,
-    messageId: String,
-    hasMultipleIncidents: Boolean
+      departureId: String,
+      messageId: String,
+      hasMultipleIncidents: Boolean
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == IncidentDuringTransit =>
       DepartureStatusViewModel(
@@ -480,9 +509,9 @@ object DepartureStatusViewModel {
   }
 
   private def declarationSent(
-    departureId: String,
-    lrn: String,
-    prelodged: Boolean
+      departureId: String,
+      lrn: String,
+      prelodged: Boolean
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == DeclarationSent =>
       DepartureStatusViewModel(
@@ -508,7 +537,10 @@ object DepartureStatusViewModel {
       )
   }
 
-  private def goodsBeingRecovered(departureId: String, messageId: String): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
+  private def goodsBeingRecovered(
+      departureId: String,
+      messageId: String
+  ): PartialFunction[DepartureMessage, DepartureStatusViewModel] = {
     case message if message.messageType == GoodsBeingRecovered =>
       DepartureStatusViewModel(
         "movement.status.goodsBeingRecovered",

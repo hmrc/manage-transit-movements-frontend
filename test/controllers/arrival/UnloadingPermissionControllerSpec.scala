@@ -33,10 +33,15 @@ import uk.gov.hmrc.http.HttpResponse
 
 import scala.concurrent.{Await, Future}
 
-class UnloadingPermissionControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class UnloadingPermissionControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
   private val mockManageDocumentsConnector = mock[ManageDocumentsConnector]
 
-  lazy val controller: String = controllers.arrival.routes.UnloadingPermissionController.getUnloadingPermissionDocument(arrivalIdP5, messageId).url
+  lazy val controller: String =
+    controllers.arrival.routes.UnloadingPermissionController.getUnloadingPermissionDocument(arrivalIdP5, messageId).url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -62,7 +67,8 @@ class UnloadingPermissionControllerSpec extends SpecBase with AppWithDefaultMock
 
   "UnloadingPermissionController" - {
     "must return OK when documents requested" in {
-      when(mockManageDocumentsConnector.getUnloadingPermission(any(), any())(any())).thenReturn(Future.successful(okResponse))
+      when(mockManageDocumentsConnector.getUnloadingPermission(any(), any())(any()))
+        .thenReturn(Future.successful(okResponse))
 
       val request = FakeRequest(GET, controller)
 
@@ -91,4 +97,5 @@ class UnloadingPermissionControllerSpec extends SpecBase with AppWithDefaultMock
       redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
     }
   }
+
 }

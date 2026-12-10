@@ -18,7 +18,7 @@ package connectors
 
 import config.FrontendAppConfig
 import play.api.Logging
-import uk.gov.hmrc.http.client.{readStreamHttpResponse, HttpClientV2}
+import uk.gov.hmrc.http.client.{HttpClientV2, readStreamHttpResponse}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps}
 
 import java.net.URL
@@ -26,8 +26,8 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ManageDocumentsConnector @Inject() (
-  override val config: FrontendAppConfig,
-  http: HttpClientV2
+    override val config: FrontendAppConfig,
+    http: HttpClientV2
 )(implicit ec: ExecutionContext)
     extends ConnectorHelper
     with Logging {

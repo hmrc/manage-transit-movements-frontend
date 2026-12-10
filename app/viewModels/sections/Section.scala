@@ -40,12 +40,12 @@ sealed trait Section {
 object Section {
 
   case class AccordionSection(
-    sectionTitle: Option[String] = None,
-    rows: Seq[SummaryListRow] = Nil,
-    children: Seq[Section] = Nil,
-    viewLinks: Seq[Link] = Nil,
-    id: Option[String] = None,
-    isOpen: Boolean = false
+      sectionTitle: Option[String] = None,
+      rows: Seq[SummaryListRow] = Nil,
+      children: Seq[Section] = Nil,
+      viewLinks: Seq[Link] = Nil,
+      id: Option[String] = None,
+      isOpen: Boolean = false
   ) extends Section {
 
     override def isEmpty: Boolean = false
@@ -59,21 +59,31 @@ object Section {
     def apply(sectionTitle: String, rows: Seq[SummaryListRow], isOpen: Boolean): AccordionSection =
       new AccordionSection(sectionTitle = Some(sectionTitle), rows = rows, isOpen = isOpen)
 
-    def apply(sectionTitle: String, rows: Seq[SummaryListRow], viewLinks: Seq[Link], isOpen: Boolean): AccordionSection =
+    def apply(
+        sectionTitle: String,
+        rows: Seq[SummaryListRow],
+        viewLinks: Seq[Link],
+        isOpen: Boolean
+    ): AccordionSection =
       new AccordionSection(Some(sectionTitle), rows = rows, viewLinks = viewLinks, isOpen = isOpen)
 
-    def apply(sectionTitle: String, rows: Seq[SummaryListRow], isOpen: Boolean, children: Seq[Section]): AccordionSection =
+    def apply(
+        sectionTitle: String,
+        rows: Seq[SummaryListRow],
+        isOpen: Boolean,
+        children: Seq[Section]
+    ): AccordionSection =
       new AccordionSection(sectionTitle = Some(sectionTitle), rows = rows, children = children, isOpen = isOpen)
 
   }
 
   case class StaticSection(
-    sectionTitle: Option[String] = None,
-    rows: Seq[SummaryListRow] = Nil,
-    viewLinks: Seq[Link] = Nil,
-    id: Option[String] = None,
-    children: Seq[Section] = Nil,
-    isOpen: Boolean = false
+      sectionTitle: Option[String] = None,
+      rows: Seq[SummaryListRow] = Nil,
+      viewLinks: Seq[Link] = Nil,
+      id: Option[String] = None,
+      children: Seq[Section] = Nil,
+      isOpen: Boolean = false
   ) extends Section {
 
     override def isEmpty: Boolean = rows.isEmpty && children.isEmpty
@@ -81,7 +91,8 @@ object Section {
 
   object StaticSection {
 
-    def apply(sectionTitle: String, rows: Seq[SummaryListRow]): StaticSection = new StaticSection(Some(sectionTitle), rows)
+    def apply(sectionTitle: String, rows: Seq[SummaryListRow]): StaticSection =
+      new StaticSection(Some(sectionTitle), rows)
 
     def apply(sectionTitle: String, rows: Seq[SummaryListRow], id: Option[String]): StaticSection =
       new StaticSection(Some(sectionTitle), rows, id = id)

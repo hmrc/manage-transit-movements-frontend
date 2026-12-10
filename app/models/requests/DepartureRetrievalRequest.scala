@@ -20,7 +20,7 @@ import models.departure.DepartureReferenceNumbers
 import play.api.mvc.{Request, WrappedRequest}
 
 case class DepartureRetrievalRequest[A](
-  request: Request[A],
-  eoriNumber: String,
-  referenceNumbers: DepartureReferenceNumbers
+    request: Request[A],
+    eoriNumber: String,
+    referenceNumbers: DepartureReferenceNumbers
 ) extends WrappedRequest[A](request)

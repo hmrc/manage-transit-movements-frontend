@@ -24,15 +24,19 @@ import play.api.mvc.Call
 import play.api.test.Helpers.GET
 import uk.gov.hmrc.govukfrontend.views.viewmodels.pagination.{PaginationItem, PaginationLink}
 
-class PaginationViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class PaginationViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private def intGen: Gen[Int] = Gen.choose(2, 10: Int)
 
   private class FakeViewModel(
-    override val items: Seq[String],
-    override val currentPage: Int,
-    override val numberOfItemsPerPage: Int,
-    override val searchParam: Option[String]
+      override val items: Seq[String],
+      override val currentPage: Int,
+      override val numberOfItemsPerPage: Int,
+      override val searchParam: Option[String]
   ) extends PaginationViewModel[String] {
 
     override val totalNumberOfItems: Int = items.length
@@ -222,35 +226,29 @@ class PaginationViewModelSpec extends SpecBase with AppWithDefaultMockFixtures w
               result mustEqual "Showing <b>1</b> result"
             }
 
-            "when 1 search result found" in {
-              forAll(nonEmptyString) {
-                search =>
-                  val items     = Seq("value")
-                  val viewModel = new FakeViewModel(items, 1, 10, Some(search))
-                  val result    = viewModel.status
-                  result mustEqual s"Showing <b>1</b> result matching $search"
+            "when 1 search result found" in
+              forAll(nonEmptyString) { search =>
+                val items     = Seq("value")
+                val viewModel = new FakeViewModel(items, 1, 10, Some(search))
+                val result    = viewModel.status
+                result mustEqual s"Showing <b>1</b> result matching $search"
               }
-            }
 
-            "when multiple results found" in {
-              forAll(intGen) {
-                count =>
-                  val items     = Seq.fill(count)("value")
-                  val viewModel = new FakeViewModel(items, 1, 10, None)
-                  val result    = viewModel.status
-                  result mustEqual s"Showing <b>$count</b> results"
+            "when multiple results found" in
+              forAll(intGen) { count =>
+                val items     = Seq.fill(count)("value")
+                val viewModel = new FakeViewModel(items, 1, 10, None)
+                val result    = viewModel.status
+                result mustEqual s"Showing <b>$count</b> results"
               }
-            }
 
-            "when multiple search results found" in {
-              forAll(intGen, nonEmptyString) {
-                (count, search) =>
-                  val items     = Seq.fill(count)("value")
-                  val viewModel = new FakeViewModel(items, 1, 10, Some(search))
-                  val result    = viewModel.status
-                  result mustEqual s"Showing <b>$count</b> results matching $search"
+            "when multiple search results found" in
+              forAll(intGen, nonEmptyString) { (count, search) =>
+                val items     = Seq.fill(count)("value")
+                val viewModel = new FakeViewModel(items, 1, 10, Some(search))
+                val result    = viewModel.status
+                result mustEqual s"Showing <b>$count</b> results matching $search"
               }
-            }
 
             "must show no results found" - {
               "when 1 page of results and on second page" in {
@@ -285,15 +283,13 @@ class PaginationViewModelSpec extends SpecBase with AppWithDefaultMockFixtures w
             result mustEqual s"Showing <b>11</b> to <b>20</b> of <b>30</b> results"
           }
 
-          "must show how many search results found" in {
-            forAll(nonEmptyString) {
-              search =>
-                val items     = Seq.fill(30: Int)("value")
-                val viewModel = new FakeViewModel(items, 2, 10, Some(search))
-                val result    = viewModel.status
-                result mustEqual s"Showing <b>11</b> to <b>20</b> of <b>30</b> results matching $search"
+          "must show how many search results found" in
+            forAll(nonEmptyString) { search =>
+              val items     = Seq.fill(30: Int)("value")
+              val viewModel = new FakeViewModel(items, 2, 10, Some(search))
+              val result    = viewModel.status
+              result mustEqual s"Showing <b>11</b> to <b>20</b> of <b>30</b> results matching $search"
             }
-          }
 
           "must show no results found" - {
             "when 1 page of results and on second page" in {
@@ -322,4 +318,5 @@ class PaginationViewModelSpec extends SpecBase with AppWithDefaultMockFixtures w
       }
     }
   }
+
 }

@@ -32,7 +32,11 @@ import services.DepartureMessageService
 
 import scala.concurrent.Future
 
-class IsDepartureCancelledControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IsDepartureCancelledControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService = mock[DepartureMessageService]
 
@@ -46,43 +50,40 @@ class IsDepartureCancelledControllerSpec extends SpecBase with AppWithDefaultMoc
       .guiceApplicationBuilder()
       .overrides(bind[DepartureMessageService].toInstance(mockDepartureMessageService))
 
-  lazy val isDepartureCancelledRoute: String = routes.IsDepartureCancelledController.isDeclarationCancelled(departureIdP5, messageId).url
+  lazy val isDepartureCancelledRoute: String =
+    routes.IsDepartureCancelledController.isDeclarationCancelled(departureIdP5, messageId).url
 
   "IsDepartureCancelledController" - {
 
     "must redirect to correct controller" - {
-      "when decision is false or undefined" in {
-        forAll(Gen.oneOf(None, Some(Number0))) {
-          decision =>
-            forAll(arbitrary[CC009CType].map {
-              x =>
-                x.copy(Invalidation = x.Invalidation.copy(decision = decision))
-            }) {
-              message =>
-                when(mockDepartureMessageService.getMessage[CC009CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-                when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any())).thenReturn(Future.successful(departureReferenceNumbers))
+      "when decision is false or undefined" in
+        forAll(Gen.oneOf(None, Some(Number0))) { decision =>
+          forAll(arbitrary[CC009CType].map(x => x.copy(Invalidation = x.Invalidation.copy(decision = decision)))) {
+            message =>
+              when(mockDepartureMessageService.getMessage[CC009CType](any(), any())(any(), any(), any()))
+                .thenReturn(Future.successful(message))
+              when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+                .thenReturn(Future.successful(departureReferenceNumbers))
 
-                val request = FakeRequest(GET, isDepartureCancelledRoute)
+              val request = FakeRequest(GET, isDepartureCancelledRoute)
 
-                val result = route(app, request).value
+              val result = route(app, request).value
 
-                status(result) mustEqual SEE_OTHER
+              status(result) mustEqual SEE_OTHER
 
-                redirectLocation(result).value mustEqual
-                  routes.DepartureNotCancelledController.onPageLoad(departureIdP5, messageId).url
-            }
+              redirectLocation(result).value mustEqual
+                routes.DepartureNotCancelledController.onPageLoad(departureIdP5, messageId).url
+          }
         }
-      }
 
       "when decision is true" in {
         val decision = Some(Number1)
-        forAll(arbitrary[CC009CType].map {
-          x =>
-            x.copy(Invalidation = x.Invalidation.copy(decision = decision))
-        }) {
+        forAll(arbitrary[CC009CType].map(x => x.copy(Invalidation = x.Invalidation.copy(decision = decision)))) {
           message =>
-            when(mockDepartureMessageService.getMessage[CC009CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any())).thenReturn(Future.successful(departureReferenceNumbers))
+            when(mockDepartureMessageService.getMessage[CC009CType](any(), any())(any(), any(), any()))
+              .thenReturn(Future.successful(message))
+            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+              .thenReturn(Future.successful(departureReferenceNumbers))
 
             val request = FakeRequest(GET, isDepartureCancelledRoute)
 

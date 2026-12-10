@@ -24,14 +24,19 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import utils.IncidentP5TransportEquipmentHelper
 import viewModels.sections.Section.AccordionSection
 
-class IncidentP5TransportEquipmentHelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentP5TransportEquipmentHelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "IncidentP5TransportEquipmentHelper" - {
 
     "rows" - {
       "containerIdentificationNumberRow" - {
         "must return a row" in {
-          val transportEquipment = arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(containerIdentificationNumber = Some("12345"))
+          val transportEquipment =
+            arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(containerIdentificationNumber = Some("12345"))
 
           val helper = new IncidentP5TransportEquipmentHelper(transportEquipment)
           val result = helper.containerIdentificationNumberRow.value
@@ -43,45 +48,39 @@ class IncidentP5TransportEquipmentHelperSpec extends SpecBase with AppWithDefaul
       }
 
       "sealIdentificationNumber" - {
-        "must return a row" in {
+        "must return a row" in
+          forAll(nonEmptyString) { sealId =>
+            val seal = SealType01(1, sealId)
+            val transportEquipment =
+              arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(
+                Seal = Seq(seal)
+              )
 
-          forAll(nonEmptyString) {
-            sealId =>
-              val seal = SealType01(1, sealId)
-              val transportEquipment =
-                arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(
-                  Seal = Seq(seal)
-                )
+            val helper = new IncidentP5TransportEquipmentHelper(transportEquipment)
+            val result = helper.sealIdentificationNumber(seal).value
 
-              val helper = new IncidentP5TransportEquipmentHelper(transportEquipment)
-              val result = helper.sealIdentificationNumber(seal).value
-
-              result.key.value mustEqual "Seal 1"
-              result.value.value mustEqual sealId
-              result.actions must not be defined
+            result.key.value mustEqual "Seal 1"
+            result.value.value mustEqual sealId
+            result.actions must not be defined
           }
-        }
       }
 
       "goodsReferenceNumber" - {
-        "must return a row" in {
+        "must return a row" in
+          forAll(arbitrary[BigInt]) { referenceNumber =>
+            val goodsReference = GoodsReferenceType03(1, referenceNumber)
+            val transportEquipment =
+              arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(
+                GoodsReference = Seq(goodsReference)
+              )
 
-          forAll(arbitrary[BigInt]) {
-            referenceNumber =>
-              val goodsReference = GoodsReferenceType03(1, referenceNumber)
-              val transportEquipment =
-                arbitraryTransportEquipmentType06.arbitrary.sample.value.copy(
-                  GoodsReference = Seq(goodsReference)
-                )
+            val helper = new IncidentP5TransportEquipmentHelper(transportEquipment)
+            val result = helper.goodsReferenceNumber(goodsReference).value
 
-              val helper = new IncidentP5TransportEquipmentHelper(transportEquipment)
-              val result = helper.goodsReferenceNumber(goodsReference).value
-
-              result.key.value mustEqual s"Goods item number 1"
-              result.value.value mustEqual referenceNumber.toString()
-              result.actions must not be defined
+            result.key.value mustEqual s"Goods item number 1"
+            result.value.value mustEqual referenceNumber.toString()
+            result.actions must not be defined
           }
-        }
       }
 
     }

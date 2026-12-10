@@ -24,12 +24,12 @@ import viewModels.drafts.AllDraftDeparturesViewModel.DraftDepartureRow
 import viewModels.pagination.PaginationViewModel
 
 case class AllDraftDeparturesViewModel(
-  title: String,
-  heading: String,
-  departures: DeparturesSummary,
-  currentPage: Int,
-  numberOfItemsPerPage: Int,
-  override val searchParam: Option[String]
+    title: String,
+    heading: String,
+    departures: DeparturesSummary,
+    currentPage: Int,
+    numberOfItemsPerPage: Int,
+    override val searchParam: Option[String]
 ) extends PaginationViewModel[DepartureUserAnswerSummary] {
 
   override val totalNumberOfItems: Int = departures.totalMatchingMovements
@@ -41,18 +41,27 @@ case class AllDraftDeparturesViewModel(
 
   private val numberOfItems: Int = items.length
 
-  private val tableMessageKeyPrefix                                   = "departure.drafts.dashboard.table"
-  def visuallyHiddenHeader(implicit messages: Messages): String       = messages(s"$tableMessageKeyPrefix.heading.hidden")
-  def referenceNumber(implicit messages: Messages): String            = messages(s"$tableMessageKeyPrefix.lrn")
-  def daysToComplete(implicit messages: Messages): String             = messages(s"$tableMessageKeyPrefix.daysToComplete")
-  def daysToCompleteHiddenHeader(implicit messages: Messages): String = messages(s"$tableMessageKeyPrefix.daysToComplete.header.hidden")
+  private val tableMessageKeyPrefix                             = "departure.drafts.dashboard.table"
+  def visuallyHiddenHeader(implicit messages: Messages): String = messages(s"$tableMessageKeyPrefix.heading.hidden")
+  def referenceNumber(implicit messages: Messages): String      = messages(s"$tableMessageKeyPrefix.lrn")
+  def daysToComplete(implicit messages: Messages): String       = messages(s"$tableMessageKeyPrefix.daysToComplete")
+
+  def daysToCompleteHiddenHeader(implicit messages: Messages): String = messages(
+    s"$tableMessageKeyPrefix.daysToComplete.header.hidden"
+  )
 
   def dataRows: Seq[DraftDepartureRow] = items.map(DraftDepartureRow.apply)
 
   def isSearch: Boolean = searchParam.isDefined
 
   def deleteDraftUrl(draft: DraftDepartureRow): Call =
-    routes.DeleteDraftDepartureYesNoController.onPageLoad(LocalReferenceNumber(draft.lrn), searchParam, currentPage, numberOfItems)
+    routes.DeleteDraftDepartureYesNoController.onPageLoad(
+      LocalReferenceNumber(draft.lrn),
+      searchParam,
+      currentPage,
+      numberOfItems
+    )
+
 }
 
 object AllDraftDeparturesViewModel {
@@ -63,13 +72,14 @@ object AllDraftDeparturesViewModel {
 
     def apply(value: DepartureUserAnswerSummary): DraftDepartureRow =
       new DraftDepartureRow(value.lrn.toString, value.expiresInDays)
+
   }
 
   def apply(
-    departures: DeparturesSummary,
-    searchParam: Option[String],
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      departures: DeparturesSummary,
+      searchParam: Option[String],
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   )(implicit messages: Messages): AllDraftDeparturesViewModel = {
 
     val messageKeyPrefix = "departure.drafts.dashboard"
@@ -83,4 +93,5 @@ object AllDraftDeparturesViewModel {
       searchParam
     )
   }
+
 }

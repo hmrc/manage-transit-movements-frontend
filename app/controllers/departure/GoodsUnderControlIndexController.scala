@@ -28,15 +28,15 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 import javax.inject.Inject
 
 class GoodsUnderControlIndexController @Inject() (
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider
 ) extends FrontendController(cc)
     with I18nSupport
     with Logging {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC060CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC060CType](departureId, messageId)) {
       implicit request =>
         val call = request.messageData.TransitOperation.notificationType match {
           case DecisionToControl =>

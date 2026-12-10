@@ -29,18 +29,18 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC035CTypeFormat
 
 class RecoveryNotificationController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  viewModelProvider: RecoveryNotificationViewModelProvider,
-  view: RecoveryNotificationView,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    viewModelProvider: RecoveryNotificationViewModelProvider,
+    view: RecoveryNotificationView,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC035CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC035CType](departureId, messageId)) {
       implicit request =>
         Ok(view(viewModelProvider.apply(request.messageData), request.referenceNumbers.localReferenceNumber))
     }

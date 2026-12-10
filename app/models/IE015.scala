@@ -27,7 +27,7 @@ import scala.xml.Node
 // rather than using scalaxb and storing the entire message in memory
 
 case class IE015(
-  transitOperation: TransitOperation
+    transitOperation: TransitOperation
 ) {
 
   val isPreLodged: Boolean = transitOperation.additionalDeclarationType == PreLodged
@@ -48,5 +48,7 @@ object IE015 {
       val lrn = (node \ "additionalDeclarationType").text
       new TransitOperation(lrn)
     }
+
   }
+
 }

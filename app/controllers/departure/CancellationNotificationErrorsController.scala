@@ -30,27 +30,26 @@ import scala.concurrent.{ExecutionContext, Future}
 import generated.Generated_CC056CTypeFormat
 
 class CancellationNotificationErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  viewModelProvider: CancellationNotificationErrorsViewModelProvider,
-  view: CancellationNotificationErrorsView,
-  referenceDataService: ReferenceDataService
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    viewModelProvider: CancellationNotificationErrorsViewModelProvider,
+    view: CancellationNotificationErrorsView,
+    referenceDataService: ReferenceDataService
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC056CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC056CType](departureId, messageId)).async {
       implicit request =>
         val functionalErrors       = request.messageData.FunctionalError
         val customsOfficeReference = request.messageData.CustomsOfficeOfDeparture.referenceNumber
 
         if (functionalErrors.isEmpty) {
-          referenceDataService.getCustomsOffice(customsOfficeReference).map {
-            customsOffice =>
-              Ok(view(viewModelProvider.apply(request.referenceNumbers.localReferenceNumber, customsOffice)))
+          referenceDataService.getCustomsOffice(customsOfficeReference).map { customsOffice =>
+            Ok(view(viewModelProvider.apply(request.referenceNumbers.localReferenceNumber, customsOffice)))
           }
         } else {
           Future.successful(Redirect(controllers.routes.ErrorController.technicalDifficulties()))

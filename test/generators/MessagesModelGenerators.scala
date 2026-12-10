@@ -399,7 +399,8 @@ trait MessagesModelGenerators {
       )
     }
 
-  implicit lazy val arbitraryCustomsOfficeOfRecoveryAtDepartureType01: Arbitrary[CustomsOfficeOfRecoveryAtDepartureType01] =
+  implicit lazy val arbitraryCustomsOfficeOfRecoveryAtDepartureType01
+      : Arbitrary[CustomsOfficeOfRecoveryAtDepartureType01] =
     Arbitrary {
       for {
         referenceNumber <- nonEmptyString
@@ -877,7 +878,8 @@ trait MessagesModelGenerators {
       )
     }
 
-  implicit lazy val arbitraryCustomsOfficeOfIncidentRegistrationType02: Arbitrary[CustomsOfficeOfIncidentRegistrationType02] =
+  implicit lazy val arbitraryCustomsOfficeOfIncidentRegistrationType02
+      : Arbitrary[CustomsOfficeOfIncidentRegistrationType02] =
     Arbitrary {
       for {
         referenceNumber <- nonEmptyString

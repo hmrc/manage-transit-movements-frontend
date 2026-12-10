@@ -33,12 +33,18 @@ import views.html.arrival.ArrivalNotificationWithoutFunctionalErrorsView
 
 import scala.concurrent.Future
 
-class ArrivalNotificationWithoutFunctionalErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ArrivalNotificationWithoutFunctionalErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockArrivalMessageService = mock[ArrivalMessageService]
 
   lazy val arrivalNotificationErrorController: String =
-    controllers.arrival.routes.ArrivalNotificationWithoutFunctionalErrorsController.onPageLoad(arrivalIdP5, messageId).url
+    controllers.arrival.routes.ArrivalNotificationWithoutFunctionalErrorsController
+      .onPageLoad(arrivalIdP5, messageId)
+      .url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -52,45 +58,40 @@ class ArrivalNotificationWithoutFunctionalErrorsControllerSpec extends SpecBase 
 
   "ArrivalNotificationWithoutFunctionalErrorsP5" - {
 
-    "must return OK and the correct view for a GET when no Errors" in {
-      forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = Nil))) {
-        message =>
+    "must return OK and the correct view for a GET when no Errors" in
+      forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = Nil))) { message =>
+        when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+
+        val arrivalNotificationErrorViewModel =
+          new ArrivalNotificationWithoutFunctionalErrorViewModel(message.TransitOperation.MRN)
+
+        val request = FakeRequest(GET, arrivalNotificationErrorController)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual OK
+
+        val view = injector.instanceOf[ArrivalNotificationWithoutFunctionalErrorsView]
+
+        contentAsString(result) mustEqual
+          view(arrivalNotificationErrorViewModel)(request, messages, frontendAppConfig).toString
+      }
+
+    "must redirect to technical difficulties page when functionalErrors are defined" in
+      forAll(listWithMaxLength[FunctionalErrorType07]()) { functionalErrors =>
+        forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = functionalErrors))) { message =>
           when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
             .thenReturn(Future.successful(message))
-
-          val arrivalNotificationErrorViewModel =
-            new ArrivalNotificationWithoutFunctionalErrorViewModel(message.TransitOperation.MRN)
 
           val request = FakeRequest(GET, arrivalNotificationErrorController)
 
           val result = route(app, request).value
 
-          status(result) mustEqual OK
-
-          val view = injector.instanceOf[ArrivalNotificationWithoutFunctionalErrorsView]
-
-          contentAsString(result) mustEqual
-            view(arrivalNotificationErrorViewModel)(request, messages, frontendAppConfig).toString
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
+        }
       }
-    }
-
-    "must redirect to technical difficulties page when functionalErrors are defined" in {
-      forAll(listWithMaxLength[FunctionalErrorType07]()) {
-        functionalErrors =>
-          forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = functionalErrors))) {
-            message =>
-              when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
-                .thenReturn(Future.successful(message))
-
-              val request = FakeRequest(GET, arrivalNotificationErrorController)
-
-              val result = route(app, request).value
-
-              status(result) mustEqual SEE_OTHER
-              redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
-          }
-      }
-    }
   }
 
 }

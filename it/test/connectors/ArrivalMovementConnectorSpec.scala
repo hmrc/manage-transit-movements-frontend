@@ -29,7 +29,11 @@ import play.api.libs.json.{JsValue, Json}
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-class ArrivalMovementConnectorSpec extends ItSpecBase with WireMockServerHandler with Generators with ScalaCheckPropertyChecks {
+class ArrivalMovementConnectorSpec
+    extends ItSpecBase
+    with WireMockServerHandler
+    with Generators
+    with ScalaCheckPropertyChecks {
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -127,49 +131,48 @@ class ArrivalMovementConnectorSpec extends ItSpecBase with WireMockServerHandler
         connector.getAllMovements().futureValue.value mustEqual ArrivalMovements(Seq.empty, 0)
       }
 
-      "must return None when an error is returned" in {
-        forAll(genError) {
-          error =>
-            server.stubFor(
-              get(urlEqualTo(s"/movements/arrivals"))
-                .withHeader("Accept", equalTo("application/vnd.hmrc.3.0+json"))
-                .willReturn(aResponse().withStatus(error))
-            )
+      "must return None when an error is returned" in
+        forAll(genError) { error =>
+          server.stubFor(
+            get(urlEqualTo(s"/movements/arrivals"))
+              .withHeader("Accept", equalTo("application/vnd.hmrc.3.0+json"))
+              .willReturn(aResponse().withStatus(error))
+          )
 
-            connector.getAllMovements().futureValue must not be defined
+          connector.getAllMovements().futureValue must not be defined
         }
-      }
     }
 
     "getAllMovementsForSearchQuery" - {
-      val responseJson = Json.parse("""
-          |{
-          |  "_links": {
-          |    "self": {
-          |      "href": "/customs/transits/movements/arrivals"
-          |    }
-          |  },
-          |  "totalCount": 1,
-          |  "arrivals": [
-          |    {
-          |      "_links": {
-          |        "self": {
-          |          "href": "/customs/transits/movements/arrivals/63651574c3447b12"
-          |        },
-          |        "messages": {
-          |          "href": "/customs/transits/movements/arrivals/63651574c3447b12/messages"
-          |        }
-          |      },
-          |      "id": "63651574c3447b12",
-          |      "movementReferenceNumber": "MRN12345",
-          |      "created": "2022-11-04T13:36:52.332Z",
-          |      "updated": "2022-11-04T13:36:52.332Z",
-          |      "enrollmentEORINumber": "9999912345",
-          |      "movementEORINumber": "GB1234567890"
-          |    }
-          |  ]
-          |}
-          |""".stripMargin)
+      val responseJson =
+        Json.parse("""
+                     |{
+                     |  "_links": {
+                     |    "self": {
+                     |      "href": "/customs/transits/movements/arrivals"
+                     |    }
+                     |  },
+                     |  "totalCount": 1,
+                     |  "arrivals": [
+                     |    {
+                     |      "_links": {
+                     |        "self": {
+                     |          "href": "/customs/transits/movements/arrivals/63651574c3447b12"
+                     |        },
+                     |        "messages": {
+                     |          "href": "/customs/transits/movements/arrivals/63651574c3447b12/messages"
+                     |        }
+                     |      },
+                     |      "id": "63651574c3447b12",
+                     |      "movementReferenceNumber": "MRN12345",
+                     |      "created": "2022-11-04T13:36:52.332Z",
+                     |      "updated": "2022-11-04T13:36:52.332Z",
+                     |      "enrollmentEORINumber": "9999912345",
+                     |      "movementEORINumber": "GB1234567890"
+                     |    }
+                     |  ]
+                     |}
+                     |""".stripMargin)
 
       "when search param provided" - {
         "must add values to request url" in {
@@ -221,50 +224,51 @@ class ArrivalMovementConnectorSpec extends ItSpecBase with WireMockServerHandler
     "getAvailability" - {
       "must return NonEmpty" - {
         "when arrival returned" in {
-          val responseJson: JsValue = Json.parse("""
-                |{
-                |  "_links": {
-                |    "self": {
-                |      "href": "/customs/transits/movements/arrivals"
-                |    }
-                |  },
-                |  "totalCount": 2,
-                |  "arrivals": [
-                |    {
-                |      "_links": {
-                |        "self": {
-                |          "href": "/customs/transits/movements/arrivals/63651574c3447b12"
-                |        },
-                |        "messages": {
-                |          "href": "/customs/transits/movements/arrivals/63651574c3447b12/messages"
-                |        }
-                |      },
-                |      "id": "63651574c3447b12",
-                |      "movementReferenceNumber": "27WF9X1FQ9RCKN0TM3",
-                |      "created": "2022-11-04T13:36:52.332Z",
-                |      "updated": "2022-11-04T13:36:52.332Z",
-                |      "enrollmentEORINumber": "9999912345",
-                |      "movementEORINumber": "GB1234567890"
-                |    },
-                |    {
-                |      "_links": {
-                |        "self": {
-                |          "href": "/customs/transits/movements/arrivals/6365135ba5e821ee"
-                |        },
-                |        "messages": {
-                |          "href": "/customs/transits/movements/arrivals/6365135ba5e821ee/messages"
-                |        }
-                |      },
-                |      "id": "6365135ba5e821ee",
-                |      "movementReferenceNumber": "27WF9X1FQ9RCKN0TM3",
-                |      "created": "2022-11-04T13:27:55.522Z",
-                |      "updated": "2022-11-04T13:27:55.522Z",
-                |      "enrollmentEORINumber": "9999912345",
-                |      "movementEORINumber": "GB1234567890"
-                |    }
-                |  ]
-                |}
-                |""".stripMargin)
+          val responseJson: JsValue =
+            Json.parse("""
+                         |{
+                         |  "_links": {
+                         |    "self": {
+                         |      "href": "/customs/transits/movements/arrivals"
+                         |    }
+                         |  },
+                         |  "totalCount": 2,
+                         |  "arrivals": [
+                         |    {
+                         |      "_links": {
+                         |        "self": {
+                         |          "href": "/customs/transits/movements/arrivals/63651574c3447b12"
+                         |        },
+                         |        "messages": {
+                         |          "href": "/customs/transits/movements/arrivals/63651574c3447b12/messages"
+                         |        }
+                         |      },
+                         |      "id": "63651574c3447b12",
+                         |      "movementReferenceNumber": "27WF9X1FQ9RCKN0TM3",
+                         |      "created": "2022-11-04T13:36:52.332Z",
+                         |      "updated": "2022-11-04T13:36:52.332Z",
+                         |      "enrollmentEORINumber": "9999912345",
+                         |      "movementEORINumber": "GB1234567890"
+                         |    },
+                         |    {
+                         |      "_links": {
+                         |        "self": {
+                         |          "href": "/customs/transits/movements/arrivals/6365135ba5e821ee"
+                         |        },
+                         |        "messages": {
+                         |          "href": "/customs/transits/movements/arrivals/6365135ba5e821ee/messages"
+                         |        }
+                         |      },
+                         |      "id": "6365135ba5e821ee",
+                         |      "movementReferenceNumber": "27WF9X1FQ9RCKN0TM3",
+                         |      "created": "2022-11-04T13:27:55.522Z",
+                         |      "updated": "2022-11-04T13:27:55.522Z",
+                         |      "enrollmentEORINumber": "9999912345",
+                         |      "movementEORINumber": "GB1234567890"
+                         |    }
+                         |  ]
+                         |}
+                         |""".stripMargin)
           server.stubFor(
             get(urlEqualTo("/movements/arrivals?count=1"))
               .withHeader("Accept", equalTo("application/vnd.hmrc.3.0+json"))
@@ -278,16 +282,16 @@ class ArrivalMovementConnectorSpec extends ItSpecBase with WireMockServerHandler
       "must return Empty" - {
         "when no arrivals returned" in {
           val responseJson = Json.parse("""
-                |{
-                |  "_links": {
-                |    "self": {
-                |      "href": "/customs/transits/movements/arrivals"
-                |    }
-                |  },
-                |  "totalCount": 0,
-                |  "arrivals": []
-                |}
-                |""".stripMargin)
+                                          |{
+                                          |  "_links": {
+                                          |    "self": {
+                                          |      "href": "/customs/transits/movements/arrivals"
+                                          |    }
+                                          |  },
+                                          |  "totalCount": 0,
+                                          |  "arrivals": []
+                                          |}
+                                          |""".stripMargin)
 
           server.stubFor(
             get(urlEqualTo("/movements/arrivals?count=1"))
@@ -300,18 +304,16 @@ class ArrivalMovementConnectorSpec extends ItSpecBase with WireMockServerHandler
       }
 
       "must return Unavailable" - {
-        "when there is an error" in {
-          forAll(genError) {
-            error =>
-              server.stubFor(
-                get(urlEqualTo("/movements/arrivals?count=1"))
-                  .withHeader("Accept", equalTo("application/vnd.hmrc.3.0+json"))
-                  .willReturn(aResponse().withStatus(error))
-              )
+        "when there is an error" in
+          forAll(genError) { error =>
+            server.stubFor(
+              get(urlEqualTo("/movements/arrivals?count=1"))
+                .withHeader("Accept", equalTo("application/vnd.hmrc.3.0+json"))
+                .willReturn(aResponse().withStatus(error))
+            )
 
-              connector.getAvailability().futureValue mustEqual Availability.Unavailable
+            connector.getAvailability().futureValue mustEqual Availability.Unavailable
           }
-        }
       }
 
     }
@@ -319,36 +321,37 @@ class ArrivalMovementConnectorSpec extends ItSpecBase with WireMockServerHandler
     "getLatestMessageForMovement" - {
       val messageId = "634982098f02f00a"
 
-      val responseJson: JsValue = Json.parse(s"""
-           |{
-           |  "_links": {
-           |    "self": {
-           |      "href": "/customs/transits/movements/arrivals/$arrivalIdP5/messages"
-           |    },
-           |    "arrival": {
-           |      "href": "/customs/transits/movements/arrivals/$arrivalIdP5"
-           |    }
-           |  },
-           |  "totalCount": 1,
-           |  "messages": [
-           |    {
-           |      "_links": {
-           |        "self": {
-           |          "href": "/customs/transits/movements/arrivals/$arrivalIdP5/messages/$messageId"
-           |        },
-           |        "arrival": {
-           |          "href": "/customs/transits/movements/arrivals/$arrivalIdP5"
-           |        }
-           |      },
-           |      "id": "$messageId",
-           |      "arrivalId": "$arrivalIdP5",
-           |      "received": "2022-11-10T15:32:51.459Z",
-           |      "type": "IE007",
-           |      "status": "Success"
-           |    }
-           |  ]
-           |}
-           |""".stripMargin)
+      val responseJson: JsValue =
+        Json.parse(s"""
+                      |{
+                      |  "_links": {
+                      |    "self": {
+                      |      "href": "/customs/transits/movements/arrivals/$arrivalIdP5/messages"
+                      |    },
+                      |    "arrival": {
+                      |      "href": "/customs/transits/movements/arrivals/$arrivalIdP5"
+                      |    }
+                      |  },
+                      |  "totalCount": 1,
+                      |  "messages": [
+                      |    {
+                      |      "_links": {
+                      |        "self": {
+                      |          "href": "/customs/transits/movements/arrivals/$arrivalIdP5/messages/$messageId"
+                      |        },
+                      |        "arrival": {
+                      |          "href": "/customs/transits/movements/arrivals/$arrivalIdP5"
+                      |        }
+                      |      },
+                      |      "id": "$messageId",
+                      |      "arrivalId": "$arrivalIdP5",
+                      |      "received": "2022-11-10T15:32:51.459Z",
+                      |      "type": "IE007",
+                      |      "status": "Success"
+                      |    }
+                      |  ]
+                      |}
+                      |""".stripMargin)
 
       "must return latest message" - {
         "when arrival returned" in {
@@ -373,4 +376,5 @@ class ArrivalMovementConnectorSpec extends ItSpecBase with WireMockServerHandler
       }
     }
   }
+
 }

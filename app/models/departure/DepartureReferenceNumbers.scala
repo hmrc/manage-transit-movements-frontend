@@ -24,9 +24,8 @@ case class DepartureReferenceNumbers(localReferenceNumber: String, movementRefer
 object DepartureReferenceNumbers {
 
   implicit val reads: Reads[DepartureReferenceNumbers] =
-    (
-      (__ \ "localReferenceNumber").read[String] and
-        (__ \ "movementReferenceNumber").readNullable[String]
-    )(DepartureReferenceNumbers.apply)
+    (__ \ "localReferenceNumber")
+      .read[String]
+      .and((__ \ "movementReferenceNumber").readNullable[String])(DepartureReferenceNumbers.apply)
 
 }

@@ -31,43 +31,39 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC182CTypeFormat
 
 class IncidentController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  viewModelProvider: IncidentViewModelProvider,
-  referenceDataService: ReferenceDataService,
-  view: IncidentView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    viewModelProvider: IncidentViewModelProvider,
+    referenceDataService: ReferenceDataService,
+    view: IncidentView
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, incidentIndex: Index, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC182CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC182CType](departureId, messageId)).async {
       implicit request =>
         val customsOfficeId = request.messageData.CustomsOfficeOfDeparture.referenceNumber
 
-        referenceDataService.getCustomsOffice(customsOfficeId).flatMap {
-          customsOffice =>
-            val incidentP5ViewModel =
-              viewModelProvider.apply(
-                request.messageData,
-                referenceDataService,
-                request.referenceNumbers,
-                customsOffice,
-                request.messageData.hasMultipleIncidents,
-                incidentIndex
-              )
+        referenceDataService.getCustomsOffice(customsOfficeId).flatMap { customsOffice =>
+          val incidentP5ViewModel =
+            viewModelProvider.apply(
+              request.messageData,
+              referenceDataService,
+              request.referenceNumbers,
+              customsOffice,
+              request.messageData.hasMultipleIncidents,
+              incidentIndex
+            )
 
-            incidentP5ViewModel.map {
-              viewModel =>
-                Ok(view(viewModel, departureId, messageId))
-            }
+          incidentP5ViewModel.map(viewModel => Ok(view(viewModel, departureId, messageId)))
         }
     }
 
   def onSubmit(departureId: String, incidentIndex: Index, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify()) {
+    Action.andThen(actions.identify()) {
       Redirect(controllers.departure.routes.IncidentsDuringTransitController.onPageLoad(departureId, messageId))
     }
 

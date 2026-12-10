@@ -19,7 +19,7 @@ package models.departure
 import play.api.libs.json.{Json, OFormat}
 
 case class CustomsOfficeOfDeparture(
-  referenceNumber: String
+    referenceNumber: String
 )
 
 object CustomsOfficeOfDeparture {

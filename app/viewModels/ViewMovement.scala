@@ -43,9 +43,8 @@ object ViewMovement {
     def groupByDate: Seq[(String, Seq[T])] =
       value.sorted
         .groupByPreserveOrder(_.updatedDate)
-        .map {
-          result =>
-            (Format.formatMovementUpdatedDate(result._1), result._2.toSeq)
-        }
+        .map(result => (Format.formatMovementUpdatedDate(result._1), result._2.toSeq))
+
   }
+
 }

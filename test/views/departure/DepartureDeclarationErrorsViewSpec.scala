@@ -29,7 +29,10 @@ import viewModels.sections.Section
 import views.behaviours.CheckYourAnswersViewBehaviours
 import views.html.departure.DepartureDeclarationErrorsView
 
-class DepartureDeclarationErrorsViewSpec extends CheckYourAnswersViewBehaviours with ScalaCheckPropertyChecks with Generators {
+class DepartureDeclarationErrorsViewSpec
+    extends CheckYourAnswersViewBehaviours
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   override val prefix: String = "departure.declaration.errors.message"
 
@@ -38,7 +41,10 @@ class DepartureDeclarationErrorsViewSpec extends CheckYourAnswersViewBehaviours 
   override def viewWithSections(sections: Seq[Section]): HtmlFormat.Appendable =
     buildView(None, BusinessRejectionType.DeclarationRejection)
 
-  private def buildView(mrn: Option[String], businessRejectionType: DepartureBusinessRejectionType): HtmlFormat.Appendable = {
+  private def buildView(
+      mrn: Option[String],
+      businessRejectionType: DepartureBusinessRejectionType
+  ): HtmlFormat.Appendable = {
     val departureDeclarationErrorsViewModel: DepartureDeclarationErrorsViewModel =
       new DepartureDeclarationErrorsViewModel(lrnString, mrn, businessRejectionType)
 
@@ -47,60 +53,56 @@ class DepartureDeclarationErrorsViewSpec extends CheckYourAnswersViewBehaviours 
       .apply(departureDeclarationErrorsViewModel)(fakeRequest, messages, frontendAppConfig)
   }
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithCaption(s"LRN: $lrnString")
+  behave.like(pageWithCaption(s"LRN: $lrnString"))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  "must render correct paragraph1 content" in {
+  "must render correct paragraph1 content" in
     assertElementWithIdContainsText(
       doc,
       "paragraph-1",
       s"There are one or more errors in this declaration that cannot be amended. Make a new declaration with the right information."
     )
-  }
 
-  "must render correct link text" in {
+  "must render correct link text" in
     assertElementWithIdContainsText(doc, "create-another-declaration", "Make another departure declaration")
-  }
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    "Contact the New Computerised Transit System helpdesk for help understanding the errors (opens in a new tab)",
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      "Contact the New Computerised Transit System helpdesk for help understanding the errors (opens in a new tab)",
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    "departure-link",
-    "Make another departure declaration",
-    frontendAppConfig.departure
+  behave.like(
+    pageWithLink(
+      "departure-link",
+      "Make another departure declaration",
+      frontendAppConfig.departure
+    )
   )
 
-  "must not render add another declaration link when isAmendmentJourney is true" in {
-    forAll(Gen.option(nonEmptyString)) {
-      mrn =>
-        val doc: Document = parseView(buildView(mrn, BusinessRejectionType.AmendmentRejection))
-        assertNotRenderedById(doc, "create-another-declaration")
+  "must not render add another declaration link when isAmendmentJourney is true" in
+    forAll(Gen.option(nonEmptyString)) { mrn =>
+      val doc: Document = parseView(buildView(mrn, BusinessRejectionType.AmendmentRejection))
+      assertNotRenderedById(doc, "create-another-declaration")
     }
-  }
 
-  "must not render mrn when None" in {
-    forAll(arbitrary[DepartureBusinessRejectionType]) {
-      businessRejectionType =>
-        val doc: Document = parseView(buildView(None, businessRejectionType))
-        assertNotRenderedById(doc, "mrn")
+  "must not render mrn when None" in
+    forAll(arbitrary[DepartureBusinessRejectionType]) { businessRejectionType =>
+      val doc: Document = parseView(buildView(None, businessRejectionType))
+      assertNotRenderedById(doc, "mrn")
     }
-  }
 
-  "must render mrn when provided" in {
-    forAll(nonEmptyString, arbitrary[DepartureBusinessRejectionType]) {
-      (mrn, businessRejectionType) =>
-        val doc: Document = parseView(buildView(Some(mrn), businessRejectionType))
-        assertElementWithIdContainsText(doc, "mrn", s"MRN: $mrn")
+  "must render mrn when provided" in
+    forAll(nonEmptyString, arbitrary[DepartureBusinessRejectionType]) { (mrn, businessRejectionType) =>
+      val doc: Document = parseView(buildView(Some(mrn), businessRejectionType))
+      assertElementWithIdContainsText(doc, "mrn", s"MRN: $mrn")
     }
-  }
 
 }

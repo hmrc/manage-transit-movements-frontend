@@ -36,31 +36,36 @@ class GuaranteeRejectedNotAmendableViewSpec extends TableViewBehaviours with Gen
     .instanceOf[GuaranteeRejectedNotAmendableView]
     .apply(viewModel, departureIdP5, messageId)(fakeRequest, messages)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", viewModel.paragraph1)
+  behave.like(pageWithContent("p", viewModel.paragraph1))
 
-  behave like pageWithContent("p", s"Movement Reference Number (MRN): ${viewModel.mrn}")
+  behave.like(pageWithContent("p", s"Movement Reference Number (MRN): ${viewModel.mrn}"))
 
-  behave like pageWithContent("p", s"Declaration acceptance date: ${viewModel.declarationAcceptanceDate}")
+  behave.like(pageWithContent("p", s"Declaration acceptance date: ${viewModel.declarationAcceptanceDate}"))
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithoutSubmitButton()
+  behave.like(pageWithoutSubmitButton())
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph2,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph2,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    "makeNewDeparture",
-    viewModel.link,
-    frontendAppConfig.departure
+  behave.like(
+    pageWithLink(
+      "makeNewDeparture",
+      viewModel.link,
+      frontendAppConfig.departure
+    )
   )
+
 }

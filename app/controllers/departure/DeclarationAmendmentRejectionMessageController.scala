@@ -34,44 +34,44 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class DeclarationAmendmentRejectionMessageController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  service: AmendmentService,
-  view: DeclarationAmendmentRejectionMessageView,
-  functionalErrorsService: FunctionalErrorsService,
-  config: FrontendAppConfig
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    service: AmendmentService,
+    view: DeclarationAmendmentRejectionMessageView,
+    functionalErrorsService: FunctionalErrorsService,
+    config: FrontendAppConfig
 )(implicit val executionContext: ExecutionContext, paginationConfig: PaginationAppConfig)
     extends FrontendController(cc)
     with I18nSupport
     with Logging {
 
   def onPageLoad(page: Option[Int], departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC022CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC022CType](departureId, messageId)).async {
       implicit request =>
         val messageSender       = request.messageData.messageSequence1.messageSender
         val functionalErrorsSeq = request.messageData.FunctionalError.map(FunctionalErrorType(_))
 
-        val functionalErrorsF = functionalErrorsService.convertErrorsWithSectionAndSender(functionalErrorsSeq, messageSender)
+        val functionalErrorsF =
+          functionalErrorsService.convertErrorsWithSectionAndSender(functionalErrorsSeq, messageSender)
 
-        functionalErrorsF.map {
-          functionalErrors =>
-            val viewModel = DeclarationAmendmentRejectionMessageViewModel(
-              functionalErrors = functionalErrors,
-              lrn = request.referenceNumbers.localReferenceNumber,
-              currentPage = page,
-              numberOfErrorsPerPage = paginationConfig.numberOfErrorsPerPage,
-              departureId = departureId,
-              messageId = messageId
-            )
+        functionalErrorsF.map { functionalErrors =>
+          val viewModel = DeclarationAmendmentRejectionMessageViewModel(
+            functionalErrors = functionalErrors,
+            lrn = request.referenceNumbers.localReferenceNumber,
+            currentPage = page,
+            numberOfErrorsPerPage = paginationConfig.numberOfErrorsPerPage,
+            departureId = departureId,
+            messageId = messageId
+          )
 
-            Ok(view(viewModel, departureId, messageId, request.referenceNumbers.movementReferenceNumber))
+          Ok(view(viewModel, departureId, messageId, request.referenceNumbers.movementReferenceNumber))
         }
     }
 
   def onSubmit(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC022CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC022CType](departureId, messageId)).async {
       implicit request =>
         val lrn       = request.referenceNumbers.localReferenceNumber
         val rejection = IE022Rejection(departureId, request.messageData)

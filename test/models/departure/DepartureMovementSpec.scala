@@ -29,23 +29,23 @@ class DepartureMovementSpec extends SpecBase {
     "must deserialize" in {
 
       val json = Json.parse("""
-          |    {
-          |      "_links": {
-          |        "self": {
-          |          "href": "/customs/transits/movements/departures/63651574c3447b12"
-          |        },
-          |        "messages": {
-          |          "href": "/customs/transits/movements/departures/63651574c3447b12/messages"
-          |        }
-          |      },
-          |      "id": "63651574c3447b12",
-          |      "movementReferenceNumber": "27WF9X1FQ9RCKN0TM3",
-          |      "localReferenceNumber": "AB123",
-          |      "created": "2022-11-04T13:36:52.332Z",
-          |      "updated": "2022-11-04T13:36:52.332Z",
-          |      "enrollmentEORINumber": "9999912345",
-          |      "movementEORINumber": "GB1234567890"
-          |    }""".stripMargin)
+                              |    {
+                              |      "_links": {
+                              |        "self": {
+                              |          "href": "/customs/transits/movements/departures/63651574c3447b12"
+                              |        },
+                              |        "messages": {
+                              |          "href": "/customs/transits/movements/departures/63651574c3447b12/messages"
+                              |        }
+                              |      },
+                              |      "id": "63651574c3447b12",
+                              |      "movementReferenceNumber": "27WF9X1FQ9RCKN0TM3",
+                              |      "localReferenceNumber": "AB123",
+                              |      "created": "2022-11-04T13:36:52.332Z",
+                              |      "updated": "2022-11-04T13:36:52.332Z",
+                              |      "enrollmentEORINumber": "9999912345",
+                              |      "movementEORINumber": "GB1234567890"
+                              |    }""".stripMargin)
 
       val expectedResult = DepartureMovement(
         "63651574c3447b12",

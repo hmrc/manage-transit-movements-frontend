@@ -26,23 +26,27 @@ import uk.gov.hmrc.play.http.HeaderCarrierConverter
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class DepartureMessageRetrievalActionProvider @Inject() (departureMessageService: DepartureMessageService)(implicit
-  ec: ExecutionContext
+class DepartureMessageRetrievalActionProvider @Inject() (departureMessageService: DepartureMessageService)(
+    implicit ec: ExecutionContext
 ) {
 
-  def apply[B](departureId: String, messageId: String)(implicit
-    format: XMLFormat[B]
+  def apply[B](departureId: String, messageId: String)(
+      implicit format: XMLFormat[B]
   ): ActionTransformer[IdentifierRequest, MessageRetrievalRequestProvider[B]#DepartureMessageRetrievalRequest] =
     new DepartureMessageRetrievalAction(departureId, messageId, departureMessageService)
 
 }
 
-class DepartureMessageRetrievalAction[B](departureId: String, messageId: String, departureMessageService: DepartureMessageService)(implicit
-  protected val executionContext: ExecutionContext,
-  protected val format: XMLFormat[B]
-) extends ActionTransformer[IdentifierRequest, MessageRetrievalRequestProvider[B]#DepartureMessageRetrievalRequest] {
+class DepartureMessageRetrievalAction[B](
+    departureId: String,
+    messageId: String,
+    departureMessageService: DepartureMessageService
+)(implicit protected val executionContext: ExecutionContext, protected val format: XMLFormat[B])
+    extends ActionTransformer[IdentifierRequest, MessageRetrievalRequestProvider[B]#DepartureMessageRetrievalRequest] {
 
-  override protected def transform[A](request: IdentifierRequest[A]): Future[MessageRetrievalRequestProvider[B]#DepartureMessageRetrievalRequest[A]] = {
+  override protected def transform[A](
+      request: IdentifierRequest[A]
+  ): Future[MessageRetrievalRequestProvider[B]#DepartureMessageRetrievalRequest[A]] = {
 
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 

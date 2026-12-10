@@ -29,11 +29,11 @@ class FunctionalErrorWithDescSpec extends SpecBase with ScalaCheckPropertyChecks
 
     "must deserialize" in {
       val json = Json.parse("""
-          |    {
-          |        "key": "12",
-          |        "value": "Invalid MRN"
-          |    }
-          |""".stripMargin)
+                              |    {
+                              |        "key": "12",
+                              |        "value": "Invalid MRN"
+                              |    }
+                              |""".stripMargin)
 
       implicit val reads: Reads[FunctionalErrorWithDesc] = FunctionalErrorWithDesc.reads
 
@@ -80,4 +80,5 @@ class FunctionalErrorWithDescSpec extends SpecBase with ScalaCheckPropertyChecks
     }
 
   }
+
 }

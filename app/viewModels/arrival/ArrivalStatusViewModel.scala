@@ -25,7 +25,9 @@ case class ArrivalStatusViewModel(status: String, actions: Seq[ViewMovementActio
 
 object ArrivalStatusViewModel {
 
-  def apply(movementAndMessage: ArrivalMovementAndMessage)(implicit frontendAppConfig: FrontendAppConfig): ArrivalStatusViewModel =
+  def apply(
+      movementAndMessage: ArrivalMovementAndMessage
+  )(implicit frontendAppConfig: FrontendAppConfig): ArrivalStatusViewModel =
     (movementAndMessage match {
       case GoodsReleasedMovementAndMessage(_, message, indicator) =>
         goodsReleasedStatus(indicator)
@@ -38,7 +40,9 @@ object ArrivalStatusViewModel {
           .lift(message.latestMessage)
     }).getOrElse(ArrivalStatusViewModel("", Seq.empty))
 
-  private def otherStatus(arrivalId: String)(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] =
+  private def otherStatus(
+      arrivalId: String
+  )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] =
     Seq(
       arrivalNotification,
       unloadingPermission(arrivalId),
@@ -52,16 +56,18 @@ object ArrivalStatusViewModel {
     ).reduce(_ orElse _)
 
   private def rejectedStatus(
-    arrivalId: String,
-    functionalErrorCount: Int,
-    rejectionType: String
+      arrivalId: String,
+      functionalErrorCount: Int,
+      rejectionType: String
   ): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] =
     Seq(
       rejectionFromOfficeOfDestinationArrival(arrivalId, functionalErrorCount, rejectionType),
       rejectionFromOfficeOfDestinationUnloading(arrivalId, functionalErrorCount, rejectionType)
     ).reduce(_ orElse _)
 
-  private def arrivalNotification(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] = {
+  private def arrivalNotification(
+      implicit frontendAppConfig: FrontendAppConfig
+  ): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] = {
     case message if message.messageType == ArrivalNotification =>
       if (message.status.failed) {
         ArrivalStatusViewModel(
@@ -82,7 +88,7 @@ object ArrivalStatusViewModel {
   }
 
   private def unloadingRemarks(
-    arrivalId: String
+      arrivalId: String
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] = {
     case message if message.messageType == UnloadingRemarks =>
       if (message.status.failed) {
@@ -104,7 +110,7 @@ object ArrivalStatusViewModel {
   }
 
   private def unloadingPermission(
-    arrivalId: String
+      arrivalId: String
   )(implicit frontendAppConfig: FrontendAppConfig): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] = {
     case message if message.messageType == UnloadingPermission =>
       ArrivalStatusViewModel(
@@ -115,7 +121,9 @@ object ArrivalStatusViewModel {
             "movement.status.action.unloadingPermission.unloadingRemarks"
           ),
           ViewMovementAction(
-            controllers.arrival.routes.UnloadingPermissionController.getUnloadingPermissionDocument(arrivalId, message.messageId).url,
+            controllers.arrival.routes.UnloadingPermissionController
+              .getUnloadingPermissionDocument(arrivalId, message.messageId)
+              .url,
             "movement.status.action.unloadingPermission.pdf"
           )
         )
@@ -133,16 +141,18 @@ object ArrivalStatusViewModel {
   }
 
   private def rejectionFromOfficeOfDestinationUnloading(
-    arrivalId: String,
-    functionalErrorCount: Int,
-    rejectionType: String
+      arrivalId: String,
+      functionalErrorCount: Int,
+      rejectionType: String
   ): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] = {
     case message if message.messageType == RejectionFromOfficeOfDestination && rejectionType == "044" =>
       val href = functionalErrorCount match {
         case 0 =>
-          controllers.arrival.routes.UnloadingRemarkWithoutFunctionalErrorsController.onPageLoad(arrivalId, message.messageId)
+          controllers.arrival.routes.UnloadingRemarkWithoutFunctionalErrorsController
+            .onPageLoad(arrivalId, message.messageId)
         case _ =>
-          controllers.arrival.routes.UnloadingRemarkWithFunctionalErrorsController.onPageLoad(None, arrivalId, message.messageId)
+          controllers.arrival.routes.UnloadingRemarkWithFunctionalErrorsController
+            .onPageLoad(None, arrivalId, message.messageId)
       }
       ArrivalStatusViewModel(
         "movement.status.rejectionFromOfficeOfDestinationReceived.unloading",
@@ -153,16 +163,18 @@ object ArrivalStatusViewModel {
   }
 
   private def rejectionFromOfficeOfDestinationArrival(
-    arrivalId: String,
-    functionalErrorCount: Int,
-    rejectionType: String
+      arrivalId: String,
+      functionalErrorCount: Int,
+      rejectionType: String
   ): PartialFunction[ArrivalMessage, ArrivalStatusViewModel] = {
     case message if message.messageType == RejectionFromOfficeOfDestination && rejectionType == "007" =>
       val href = functionalErrorCount match {
         case 0 =>
-          controllers.arrival.routes.ArrivalNotificationWithoutFunctionalErrorsController.onPageLoad(arrivalId, message.messageId)
+          controllers.arrival.routes.ArrivalNotificationWithoutFunctionalErrorsController
+            .onPageLoad(arrivalId, message.messageId)
         case _ =>
-          controllers.arrival.routes.ArrivalNotificationWithFunctionalErrorsController.onPageLoad(None, arrivalId, message.messageId)
+          controllers.arrival.routes.ArrivalNotificationWithFunctionalErrorsController
+            .onPageLoad(None, arrivalId, message.messageId)
       }
       ArrivalStatusViewModel(
         "movement.status.rejectionFromOfficeOfDestinationReceived.arrival",

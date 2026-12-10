@@ -24,33 +24,34 @@ import play.api.mvc.Call
 import viewModels.pagination.ErrorPaginationViewModel
 
 case class ArrivalNotificationWithFunctionalErrorsViewModel(
-  title: String,
-  heading: String,
-  caption: String,
-  paragraph1: String,
-  paragraph2: String,
-  paragraph3: String,
-  hyperlink: String,
-  functionalErrors: FunctionalErrorsWithoutSection,
-  currentPage: Int,
-  numberOfItemsPerPage: Int,
-  arrivalId: String,
-  messageId: String
+    title: String,
+    heading: String,
+    caption: String,
+    paragraph1: String,
+    paragraph2: String,
+    paragraph3: String,
+    hyperlink: String,
+    functionalErrors: FunctionalErrorsWithoutSection,
+    currentPage: Int,
+    numberOfItemsPerPage: Int,
+    arrivalId: String,
+    messageId: String
 ) extends ErrorPaginationViewModel[FunctionalErrorWithoutSection, FunctionalErrorsWithoutSection] {
 
   override def href(page: Int): Call =
     routes.ArrivalNotificationWithFunctionalErrorsController.onPageLoad(Some(page), arrivalId, messageId)
+
 }
 
 object ArrivalNotificationWithFunctionalErrorsViewModel {
 
   def apply(
-    functionalErrors: FunctionalErrorsWithoutSection,
-    mrn: String,
-    currentPage: Option[Int],
-    numberOfErrorsPerPage: Int,
-    arrivalId: String,
-    messageId: String
+      functionalErrors: FunctionalErrorsWithoutSection,
+      mrn: String,
+      currentPage: Option[Int],
+      numberOfErrorsPerPage: Int,
+      arrivalId: String,
+      messageId: String
   )(implicit messages: Messages): ArrivalNotificationWithFunctionalErrorsViewModel = {
 
     val multipleErrors: Boolean = functionalErrors.multipleErrors
@@ -82,4 +83,5 @@ object ArrivalNotificationWithFunctionalErrorsViewModel {
       messageId = messageId
     )
   }
+
 }

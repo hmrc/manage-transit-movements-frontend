@@ -24,32 +24,33 @@ import play.api.mvc.Call
 import viewModels.pagination.ErrorPaginationViewModel
 
 case class DeclarationAmendmentRejectionMessageViewModel(
-  title: String,
-  heading: String,
-  caption: String,
-  paragraph1Prefix: String,
-  paragraph1: String,
-  paragraph2: String,
-  functionalErrors: FunctionalErrorsWithSection,
-  currentPage: Int,
-  numberOfItemsPerPage: Int,
-  departureId: String,
-  messageId: String
+    title: String,
+    heading: String,
+    caption: String,
+    paragraph1Prefix: String,
+    paragraph1: String,
+    paragraph2: String,
+    functionalErrors: FunctionalErrorsWithSection,
+    currentPage: Int,
+    numberOfItemsPerPage: Int,
+    departureId: String,
+    messageId: String
 ) extends ErrorPaginationViewModel[FunctionalErrorWithSection, FunctionalErrorsWithSection] {
 
   override def href(page: Int): Call =
     routes.DeclarationAmendmentRejectionMessageController.onPageLoad(Some(page), departureId, messageId)
+
 }
 
 object DeclarationAmendmentRejectionMessageViewModel {
 
   def apply(
-    functionalErrors: FunctionalErrorsWithSection,
-    lrn: String,
-    currentPage: Option[Int],
-    numberOfErrorsPerPage: Int,
-    departureId: String,
-    messageId: String
+      functionalErrors: FunctionalErrorsWithSection,
+      lrn: String,
+      currentPage: Option[Int],
+      numberOfErrorsPerPage: Int,
+      departureId: String,
+      messageId: String
   )(implicit messages: Messages): DeclarationAmendmentRejectionMessageViewModel = {
 
     val multipleErrors: Boolean = functionalErrors.multipleErrors
@@ -80,4 +81,5 @@ object DeclarationAmendmentRejectionMessageViewModel {
       messageId = messageId
     )
   }
+
 }

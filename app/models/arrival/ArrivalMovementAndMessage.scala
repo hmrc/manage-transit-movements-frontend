@@ -22,19 +22,19 @@ sealed trait ArrivalMovementAndMessage {
 }
 
 case class RejectedMovementAndMessage(
-  arrivalMovement: ArrivalMovement,
-  latestArrivalMessage: LatestArrivalMessage,
-  functionalErrorCount: Int,
-  rejectedType: String
+    arrivalMovement: ArrivalMovement,
+    latestArrivalMessage: LatestArrivalMessage,
+    functionalErrorCount: Int,
+    rejectedType: String
 ) extends ArrivalMovementAndMessage
 
 case class OtherMovementAndMessage(
-  arrivalMovement: ArrivalMovement,
-  latestArrivalMessage: LatestArrivalMessage
+    arrivalMovement: ArrivalMovement,
+    latestArrivalMessage: LatestArrivalMessage
 ) extends ArrivalMovementAndMessage
 
 case class GoodsReleasedMovementAndMessage(
-  arrivalMovement: ArrivalMovement,
-  latestArrivalMessage: LatestArrivalMessage,
-  goodsReleasedStatus: String
+    arrivalMovement: ArrivalMovement,
+    latestArrivalMessage: LatestArrivalMessage,
+    goodsReleasedStatus: String
 ) extends ArrivalMovementAndMessage

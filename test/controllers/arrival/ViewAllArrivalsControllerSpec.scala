@@ -36,7 +36,11 @@ import views.html.arrival.ViewAllArrivalsView
 import java.time.LocalDateTime
 import scala.concurrent.Future
 
-class ViewAllArrivalsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ViewAllArrivalsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val arrivalMovementConnector = mock[ArrivalMovementConnector]
   private val arrivalMessageService    = mock[ArrivalMessageService]
@@ -189,4 +193,5 @@ class ViewAllArrivalsControllerSpec extends SpecBase with AppWithDefaultMockFixt
       verify(arrivalMovementConnector).getAllMovementsForSearchQuery(any(), any(), eqTo(None))(any())
     }
   }
+
 }

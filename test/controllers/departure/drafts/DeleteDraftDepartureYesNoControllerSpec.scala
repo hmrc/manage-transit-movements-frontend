@@ -33,7 +33,11 @@ import views.html.departure.drafts.DeleteDraftDepartureYesNoView
 
 import scala.concurrent.Future
 
-class DeleteDraftDepartureYesNoControllerSpec extends SpecBase with AppWithDefaultMockFixtures with MockitoSugar with ScalaCheckPropertyChecks {
+class DeleteDraftDepartureYesNoControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with MockitoSugar
+    with ScalaCheckPropertyChecks {
 
   private val formProvider = new YesNoFormProvider()
   private val form         = formProvider("departure.drafts.deleteDraftDepartureYesNo")
@@ -50,7 +54,8 @@ class DeleteDraftDepartureYesNoControllerSpec extends SpecBase with AppWithDefau
         bind[LockActionProvider].toInstance(mockLockActionProvider)
       )
 
-  private lazy val deleteDraftDepartureYesNoRoute = routes.DeleteDraftDepartureYesNoController.onPageLoad(lrn, None, 1, 2).url
+  private lazy val deleteDraftDepartureYesNoRoute =
+    routes.DeleteDraftDepartureYesNoController.onPageLoad(lrn, None, 1, 2).url
 
   "DeleteDraftDepartureYesNo Controller" - {
 
@@ -75,7 +80,8 @@ class DeleteDraftDepartureYesNoControllerSpec extends SpecBase with AppWithDefau
 
       val statusOK = 200
 
-      when(draftDepartureService.deleteDraftDeparture(any())(any())).thenReturn(Future.successful(HttpResponse(statusOK, "")))
+      when(draftDepartureService.deleteDraftDeparture(any())(any()))
+        .thenReturn(Future.successful(HttpResponse(statusOK, "")))
 
       val request = FakeRequest(POST, routePath)
         .withFormUrlEncodedBody(("value", "true"))
@@ -94,7 +100,8 @@ class DeleteDraftDepartureYesNoControllerSpec extends SpecBase with AppWithDefau
 
       val statusOK = 200
 
-      when(draftDepartureService.deleteDraftDeparture(any())(any())).thenReturn(Future.successful(HttpResponse(statusOK, "")))
+      when(draftDepartureService.deleteDraftDeparture(any())(any()))
+        .thenReturn(Future.successful(HttpResponse(statusOK, "")))
 
       val request = FakeRequest(POST, routePath)
         .withFormUrlEncodedBody(("value", "true"))
@@ -113,7 +120,8 @@ class DeleteDraftDepartureYesNoControllerSpec extends SpecBase with AppWithDefau
 
       val statusOK = 200
 
-      when(draftDepartureService.deleteDraftDeparture(any())(any())).thenReturn(Future.successful(HttpResponse(statusOK, "")))
+      when(draftDepartureService.deleteDraftDeparture(any())(any()))
+        .thenReturn(Future.successful(HttpResponse(statusOK, "")))
 
       val request = FakeRequest(POST, routePath)
         .withFormUrlEncodedBody(("value", "true"))
@@ -142,7 +150,8 @@ class DeleteDraftDepartureYesNoControllerSpec extends SpecBase with AppWithDefau
 
       val statusError = 500
 
-      when(draftDepartureService.deleteDraftDeparture(any())(any())).thenReturn(Future.successful(HttpResponse(statusError, "")))
+      when(draftDepartureService.deleteDraftDeparture(any())(any()))
+        .thenReturn(Future.successful(HttpResponse(statusError, "")))
 
       val request = FakeRequest(POST, deleteDraftDepartureYesNoRoute)
         .withFormUrlEncodedBody(("value", "true"))
@@ -158,8 +167,8 @@ class DeleteDraftDepartureYesNoControllerSpec extends SpecBase with AppWithDefau
     "must return a Bad Request and errors when invalid data is submitted" in {
 
       val invalidValue = ""
-      val request      = FakeRequest(POST, deleteDraftDepartureYesNoRoute).withFormUrlEncodedBody(("value", invalidValue))
-      val boundForm    = form.bind(Map("value" -> invalidValue))
+      val request   = FakeRequest(POST, deleteDraftDepartureYesNoRoute).withFormUrlEncodedBody(("value", invalidValue))
+      val boundForm = form.bind(Map("value" -> invalidValue))
 
       val result = route(app, request).value
 

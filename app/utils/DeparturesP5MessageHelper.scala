@@ -24,22 +24,21 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist._
 class DeparturesP5MessageHelper(implicit messages: Messages) extends SummaryListRowHelper {
 
   def buildRowFromAnswer[T](
-    answer: Option[T],
-    formatAnswer: T => Content,
-    prefix: String,
-    id: Option[String],
-    call: Option[Call],
-    args: Any*
+      answer: Option[T],
+      formatAnswer: T => Content,
+      prefix: String,
+      id: Option[String],
+      call: Option[Call],
+      args: Any*
   ): Option[SummaryListRow] =
-    answer.map(
-      ans =>
-        buildRow(
-          prefix = prefix,
-          answer = formatAnswer(ans),
-          id = id,
-          call = call,
-          args = args*
-        )
+    answer.map(ans =>
+      buildRow(
+        prefix = prefix,
+        answer = formatAnswer(ans),
+        id = id,
+        call = call,
+        args = args*
+      )
     )
 
 }

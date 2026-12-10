@@ -37,9 +37,9 @@ class ReviewPrelodgedDeclarationErrorsViewSpec
   override val tables: Seq[Table] = Seq(viewModel.table)
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): ReviewPrelodgedDeclarationErrorsViewModel =
     viewModel.copy(
       functionalErrors = {
@@ -59,39 +59,44 @@ class ReviewPrelodgedDeclarationErrorsViewSpec
     applyView(viewModel)
 
   private def applyView(
-    viewModel: ReviewPrelodgedDeclarationErrorsViewModel
+      viewModel: ReviewPrelodgedDeclarationErrorsViewModel
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[ReviewPrelodgedDeclarationErrorsView]
       .apply(viewModel, departureIdP5)(fakeRequest, messages)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithoutFormAction()
+  behave.like(pageWithoutFormAction())
 
-  behave like pageWithoutSubmitButton()
+  behave.like(pageWithoutSubmitButton())
 
-  behave like pageWithCaption(viewModel.caption)
+  behave.like(pageWithCaption(viewModel.caption))
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithSpecificContent("paragraph-1", viewModel.paragraph1)
+  behave.like(pageWithSpecificContent("paragraph-1", viewModel.paragraph1))
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph2,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph2,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    "prelodge-declaration-link",
-    viewModel.hyperlink,
-    frontendAppConfig.presentationNotificationFrontendUrl(departureIdP5)
+  behave.like(
+    pageWithLink(
+      "prelodge-declaration-link",
+      viewModel.hyperlink,
+      frontendAppConfig.presentationNotificationFrontendUrl(departureIdP5)
+    )
   )
+
 }

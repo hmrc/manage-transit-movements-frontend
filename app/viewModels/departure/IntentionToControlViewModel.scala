@@ -24,7 +24,8 @@ import viewModels.sections.Section
 
 import javax.inject.Inject
 
-case class IntentionToControlViewModel(sections: Seq[Section], lrn: Option[String], customsOffice: CustomsOffice) extends CustomsOfficeContactViewModel {
+case class IntentionToControlViewModel(sections: Seq[Section], lrn: Option[String], customsOffice: CustomsOffice)
+    extends CustomsOfficeContactViewModel {
 
   def title(implicit messages: Messages): String = messages("departure.ie060.message.prelodged.title")
 
@@ -42,8 +43,8 @@ object IntentionToControlViewModel {
   class IntentionToControlViewModelProvider @Inject() {
 
     def apply(
-      ie060: CC060CType,
-      customsOffice: CustomsOffice
+        ie060: CC060CType,
+        customsOffice: CustomsOffice
     )(implicit messages: Messages): IntentionToControlViewModel = {
       val helper = new IntentionToControlP5MessageHelper(ie060, customsOffice)
 
@@ -55,5 +56,7 @@ object IntentionToControlViewModel {
 
       new IntentionToControlViewModel(sections, lrn, customsOffice: CustomsOffice)
     }
+
   }
+
 }

@@ -25,11 +25,11 @@ sealed trait MessageStatus {
 
 object MessageStatus {
 
-  case object Received extends MessageStatus
-  case object Pending extends MessageStatus
+  case object Received   extends MessageStatus
+  case object Pending    extends MessageStatus
   case object Processing extends MessageStatus
-  case object Success extends MessageStatus
-  case object Failed extends MessageStatus
+  case object Success    extends MessageStatus
+  case object Failed     extends MessageStatus
 
   implicit val reads: Reads[MessageStatus] = Reads {
     case JsString("Received")   => JsSuccess(Received)
@@ -39,4 +39,5 @@ object MessageStatus {
     case JsString("Failed")     => JsSuccess(Failed)
     case x                      => JsError(s"Could not parse $x as a MessageStatus")
   }
+
 }

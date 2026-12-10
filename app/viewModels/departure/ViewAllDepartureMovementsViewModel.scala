@@ -22,27 +22,28 @@ import play.api.mvc.Call
 import viewModels.pagination.PaginationViewModel
 
 case class ViewAllDepartureMovementsViewModel(
-  heading: String,
-  title: String,
-  items: Seq[ViewDeparture],
-  currentPage: Int,
-  numberOfItemsPerPage: Int,
-  override val searchParam: Option[String],
-  totalNumberOfItems: Int
+    heading: String,
+    title: String,
+    items: Seq[ViewDeparture],
+    currentPage: Int,
+    numberOfItemsPerPage: Int,
+    override val searchParam: Option[String],
+    totalNumberOfItems: Int
 ) extends PaginationViewModel[ViewDeparture] {
 
   override def href(page: Int): Call =
     routes.ViewAllDeparturesController.onPageLoad(Some(page), searchParam)
+
 }
 
 object ViewAllDepartureMovementsViewModel {
 
   def apply(
-    movementsAndMessages: Seq[ViewDeparture],
-    searchParam: Option[String],
-    currentPage: Int,
-    numberOfItemsPerPage: Int,
-    totalNumberOfMovements: Int
+      movementsAndMessages: Seq[ViewDeparture],
+      searchParam: Option[String],
+      currentPage: Int,
+      numberOfItemsPerPage: Int,
+      totalNumberOfMovements: Int
   )(implicit messages: Messages): ViewAllDepartureMovementsViewModel = {
     val heading: String = searchParam match {
       case Some(value) =>

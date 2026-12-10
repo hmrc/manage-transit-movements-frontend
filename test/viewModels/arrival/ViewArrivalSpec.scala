@@ -77,4 +77,5 @@ class ViewArrivalSpec extends SpecBase {
       )
     }
   }
+
 }

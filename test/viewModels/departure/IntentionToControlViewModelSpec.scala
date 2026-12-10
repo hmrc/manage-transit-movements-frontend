@@ -32,7 +32,11 @@ import viewModels.departure.IntentionToControlViewModel.IntentionToControlViewMo
 
 import scala.concurrent.Future
 
-class IntentionToControlViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IntentionToControlViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
   val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
   private val customsOffice                          = arbitrary[CustomsOffice].sample.value
   private val customsReferenceId                     = "CD123"
@@ -57,7 +61,8 @@ class IntentionToControlViewModelSpec extends SpecBase with AppWithDefaultMockFi
     val message = x.copy(TransitOperation = x.TransitOperation.copy(notificationType = IntentionToControl))
 
     when(mockReferenceDataService.getControlType(any())(any(), any())).thenReturn(Future.successful(controlType44))
-    when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(fakeCustomsOffice))
+    when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+      .thenReturn(Future.successful(fakeCustomsOffice))
 
     val viewModelProvider = new IntentionToControlViewModelProvider()
     val result            = viewModelProvider.apply(message, customsOffice)
@@ -85,8 +90,10 @@ class IntentionToControlViewModelSpec extends SpecBase with AppWithDefaultMockFi
         RequestedDocument = requestedDocument
       )
       when(mockReferenceDataService.getControlType(any())(any(), any())).thenReturn(Future.successful(controlType44))
-      when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any())).thenReturn(Future.successful(requestedDocumentType))
-      when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(fakeCustomsOffice))
+      when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any()))
+        .thenReturn(Future.successful(requestedDocumentType))
+      when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+        .thenReturn(Future.successful(fakeCustomsOffice))
 
       val viewModelProvider = new IntentionToControlViewModelProvider()
 
@@ -101,9 +108,12 @@ class IntentionToControlViewModelSpec extends SpecBase with AppWithDefaultMockFi
 
           val customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, email)
 
-          when(mockReferenceDataService.getControlType(any())(any(), any())).thenReturn(Future.successful(controlType44))
-          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any())).thenReturn(Future.successful(requestedDocumentType))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(customsOffice))
+          when(mockReferenceDataService.getControlType(any())(any(), any()))
+            .thenReturn(Future.successful(controlType44))
+          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any()))
+            .thenReturn(Future.successful(requestedDocumentType))
+          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+            .thenReturn(Future.successful(customsOffice))
 
           val result = viewModel(customsOffice).customsOfficeContent
 
@@ -117,9 +127,12 @@ class IntentionToControlViewModelSpec extends SpecBase with AppWithDefaultMockFi
           val email             = Some("test123@gmail.com")
           val customsOffice     = CustomsOffice(customsReferenceId, customsOfficeName, None, email)
 
-          when(mockReferenceDataService.getControlType(any())(any(), any())).thenReturn(Future.successful(controlType44))
-          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any())).thenReturn(Future.successful(requestedDocumentType))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(customsOffice))
+          when(mockReferenceDataService.getControlType(any())(any(), any()))
+            .thenReturn(Future.successful(controlType44))
+          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any()))
+            .thenReturn(Future.successful(requestedDocumentType))
+          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+            .thenReturn(Future.successful(customsOffice))
           val result = viewModel(customsOffice).customsOfficeContent
 
           result mustEqual s"You must share the requested documentation with the customs office of departure. Contact Customs at Dover (CD123) on test123@gmail.com."
@@ -132,9 +145,12 @@ class IntentionToControlViewModelSpec extends SpecBase with AppWithDefaultMockFi
           val telephoneNo       = Some("00443243543")
           val customsOffice     = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)
 
-          when(mockReferenceDataService.getControlType(any())(any(), any())).thenReturn(Future.successful(controlType44))
-          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any())).thenReturn(Future.successful(requestedDocumentType))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(customsOffice))
+          when(mockReferenceDataService.getControlType(any())(any(), any()))
+            .thenReturn(Future.successful(controlType44))
+          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any()))
+            .thenReturn(Future.successful(requestedDocumentType))
+          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+            .thenReturn(Future.successful(customsOffice))
 
           val result = viewModel(customsOffice).customsOfficeContent
 
@@ -147,11 +163,16 @@ class IntentionToControlViewModelSpec extends SpecBase with AppWithDefaultMockFi
           val customsOfficeName = "Dover"
           val customsOffice     = CustomsOffice(customsReferenceId, customsOfficeName, None, None)
 
-          when(mockReferenceDataService.getControlType(any())(any(), any())).thenReturn(Future.successful(controlType44))
-          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any())).thenReturn(Future.successful(requestedDocumentType))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(customsOffice))
+          when(mockReferenceDataService.getControlType(any())(any(), any()))
+            .thenReturn(Future.successful(controlType44))
+          when(mockReferenceDataService.getRequestedDocumentType(any())(any(), any()))
+            .thenReturn(Future.successful(requestedDocumentType))
+          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+            .thenReturn(Future.successful(customsOffice))
 
-          val result = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, None, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, None, None)
+          ).customsOfficeContent
 
           result mustEqual s"You must share the requested documentation with the customs office of departure. Contact Customs at Dover (CD123)."
         }

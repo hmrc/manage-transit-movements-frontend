@@ -33,7 +33,11 @@ import views.html.arrival.UnloadingRemarkWithoutFunctionalErrorsView
 
 import scala.concurrent.Future
 
-class UnloadingRemarkWithoutFunctionalErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class UnloadingRemarkWithoutFunctionalErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockArrivalMessageService = mock[ArrivalMessageService]
   private val mockReferenceDataService  = mock[ReferenceDataService]
@@ -55,66 +59,59 @@ class UnloadingRemarkWithoutFunctionalErrorsControllerSpec extends SpecBase with
 
   "UnloadingRemarkWithoutFunctionalErrorsController" - {
 
-    "must return OK and the correct view for a GET when no Errors" in {
-      forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = Nil))) {
-        message =>
+    "must return OK and the correct view for a GET when no Errors" in
+      forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = Nil))) { message =>
+        when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+
+        when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+          .thenReturn(Future.successful(fakeCustomsOffice))
+
+        val unloadingNotificationErrorsViewModel =
+          new UnloadingRemarkWithoutFunctionalErrorsViewModel(message.TransitOperation.MRN, fakeCustomsOffice)
+
+        val request = FakeRequest(GET, unloadingRemarkWithErrorsController)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual OK
+
+        val view = injector.instanceOf[UnloadingRemarkWithoutFunctionalErrorsView]
+
+        contentAsString(result) mustEqual
+          view(unloadingNotificationErrorsViewModel, arrivalIdP5, messageId)(request, messages).toString
+      }
+
+    "must redirect to technical difficulties page when functionalErrors is greater than 0" in
+      forAll(listWithMaxLength[FunctionalErrorType07]()) { functionalErrors =>
+        forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = functionalErrors))) { message =>
           when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
             .thenReturn(Future.successful(message))
 
           when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-            .thenReturn(Future.successful(fakeCustomsOffice))
-
-          val unloadingNotificationErrorsViewModel =
-            new UnloadingRemarkWithoutFunctionalErrorsViewModel(message.TransitOperation.MRN, fakeCustomsOffice)
+            .thenReturn(Future.successful(Right(fakeCustomsOffice)))
 
           val request = FakeRequest(GET, unloadingRemarkWithErrorsController)
 
           val result = route(app, request).value
 
-          status(result) mustEqual OK
-
-          val view = injector.instanceOf[UnloadingRemarkWithoutFunctionalErrorsView]
-
-          contentAsString(result) mustEqual
-            view(unloadingNotificationErrorsViewModel, arrivalIdP5, messageId)(request, messages).toString
-      }
-    }
-
-    "must redirect to technical difficulties page when functionalErrors is greater than 0" in {
-      forAll(listWithMaxLength[FunctionalErrorType07]()) {
-        functionalErrors =>
-          forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = functionalErrors))) {
-            message =>
-              when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
-                .thenReturn(Future.successful(message))
-
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-                .thenReturn(Future.successful(Right(fakeCustomsOffice)))
-
-              val request = FakeRequest(GET, unloadingRemarkWithErrorsController)
-
-              val result = route(app, request).value
-
-              status(result) mustEqual SEE_OTHER
-              redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
-          }
-      }
-    }
-
-    "must redirect to unloading remarks for a POST" in {
-      forAll(arbitrary[CC057CType]) {
-        message =>
-          when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
-
-          val request = FakeRequest(POST, unloadingRemarkWithErrorsController)
-
-          val result = route(app, request).value
-
           status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual frontendAppConfig.unloadingStart(arrivalIdP5, messageId)
+          redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
+        }
       }
-    }
+
+    "must redirect to unloading remarks for a POST" in
+      forAll(arbitrary[CC057CType]) { message =>
+        when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+
+        val request = FakeRequest(POST, unloadingRemarkWithErrorsController)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual frontendAppConfig.unloadingStart(arrivalIdP5, messageId)
+      }
   }
 
 }

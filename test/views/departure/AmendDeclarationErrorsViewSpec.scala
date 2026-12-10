@@ -25,7 +25,10 @@ import viewModels.sections.Section
 import views.behaviours.CheckYourAnswersViewBehaviours
 import views.html.departure.AmendDeclarationErrorsView
 
-class AmendDeclarationErrorsViewSpec extends CheckYourAnswersViewBehaviours with ScalaCheckPropertyChecks with Generators {
+class AmendDeclarationErrorsViewSpec
+    extends CheckYourAnswersViewBehaviours
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   override val prefix: String = "amend.declaration.errors.message"
 
@@ -43,36 +46,38 @@ class AmendDeclarationErrorsViewSpec extends CheckYourAnswersViewBehaviours with
       .apply(amendDeclarationErrorsViewModel)(fakeRequest, messages, frontendAppConfig)
   }
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithCaption(s"LRN: $lrnString")
+  behave.like(pageWithCaption(s"LRN: $lrnString"))
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  "must render correct paragraph1 content" in {
+  "must render correct paragraph1 content" in
     assertElementWithIdContainsText(
       doc,
       "paragraph-1",
       "There are one or more errors in this declaration that cannot be amended. Make a new declaration with the right information."
     )
-  }
 
-  "must render correct link text" in {
+  "must render correct link text" in
     assertElementWithIdContainsText(doc, "create-another-declaration", "Make another departure declaration")
-  }
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    "Contact the New Computerised Transit System helpdesk for help understanding the errors (opens in a new tab)",
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      "Contact the New Computerised Transit System helpdesk for help understanding the errors (opens in a new tab)",
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    "departure-link",
-    "Make another departure declaration",
-    frontendAppConfig.departure
+  behave.like(
+    pageWithLink(
+      "departure-link",
+      "Make another departure declaration",
+      frontendAppConfig.departure
+    )
   )
 
   "must not render mrn when None" in {
@@ -80,12 +85,10 @@ class AmendDeclarationErrorsViewSpec extends CheckYourAnswersViewBehaviours with
     assertNotRenderedById(doc, "mrn")
   }
 
-  "must render mrn when provided" in {
-    forAll(nonEmptyString) {
-      mrn =>
-        val doc: Document = parseView(buildView(Some(mrn)))
-        assertElementWithIdContainsText(doc, "mrn", s"MRN: $mrn")
+  "must render mrn when provided" in
+    forAll(nonEmptyString) { mrn =>
+      val doc: Document = parseView(buildView(Some(mrn)))
+      assertElementWithIdContainsText(doc, "mrn", s"MRN: $mrn")
     }
-  }
 
 }

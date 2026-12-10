@@ -17,7 +17,7 @@
 package models.arrival
 
 import models.Movement
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 import java.time.LocalDateTime
 
@@ -27,11 +27,10 @@ object ArrivalMovement {
 
   implicit lazy val reads: Reads[ArrivalMovement] = {
     import play.api.libs.functional.syntax._
-    (
-      (__ \ "id").read[String] and
-        (__ \ "movementReferenceNumber").read[String] and
-        (__ \ "updated").read[LocalDateTime]
-    )(ArrivalMovement.apply)
+    (__ \ "id")
+      .read[String]
+      .and((__ \ "movementReferenceNumber").read[String])
+      .and((__ \ "updated").read[LocalDateTime])(ArrivalMovement.apply)
   }
 
 }

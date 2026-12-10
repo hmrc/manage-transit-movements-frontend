@@ -253,4 +253,5 @@ class DashboardControllerSpec extends SpecBase with AppWithDefaultMockFixtures w
       }
     }
   }
+
 }

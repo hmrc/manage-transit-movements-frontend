@@ -57,14 +57,12 @@ class MessageStatusSpec extends SpecBase with ScalaCheckPropertyChecks with Gene
     }
 
     "must fail to deserialise" - {
-      "when underlying JSON does not contain a recognised value" in {
-        forAll(nonEmptyString) {
-          value =>
-            val json   = JsString(value)
-            val result = json.validate[MessageStatus]
-            result.mustBe(a[JsError])
+      "when underlying JSON does not contain a recognised value" in
+        forAll(nonEmptyString) { value =>
+          val json   = JsString(value)
+          val result = json.validate[MessageStatus]
+          result.mustBe(a[JsError])
         }
-      }
 
       "when underlying JSON is not a string" in {
         val json   = Json.obj("foo" -> "bar")
@@ -73,4 +71,5 @@ class MessageStatusSpec extends SpecBase with ScalaCheckPropertyChecks with Gene
       }
     }
   }
+
 }

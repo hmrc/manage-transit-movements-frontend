@@ -24,9 +24,9 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class WhatDoYouWantToDoService @Inject() (
-  departuresMovementConnector: DepartureMovementConnector,
-  departureDraftsConnector: DeparturesDraftsConnector,
-  arrivalMovementsConnector: ArrivalMovementConnector
+    departuresMovementConnector: DepartureMovementConnector,
+    departureDraftsConnector: DeparturesDraftsConnector,
+    arrivalMovementsConnector: ArrivalMovementConnector
 ) {
 
   def fetchArrivalsFeature()(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Feature] =
@@ -42,6 +42,9 @@ class WhatDoYouWantToDoService @Inject() (
   def fetchDraftDepartureFeature()(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Feature] =
     for {
       draftsAvailability <- departureDraftsConnector.getDraftDeparturesAvailability()
-    } yield Feature(draftsAvailability, controllers.departure.drafts.routes.DashboardController.onPageLoad(None, None).url)
+    } yield Feature(
+      draftsAvailability,
+      controllers.departure.drafts.routes.DashboardController.onPageLoad(None, None).url
+    )
 
 }

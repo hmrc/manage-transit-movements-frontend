@@ -31,22 +31,23 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ArrivalNotificationWithFunctionalErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  view: ArrivalNotificationWithFunctionalErrorsView,
-  functionalErrorsService: FunctionalErrorsService
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    view: ArrivalNotificationWithFunctionalErrorsView,
+    functionalErrorsService: FunctionalErrorsService
 )(implicit val executionContext: ExecutionContext, config: FrontendAppConfig, paginationConfig: PaginationAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(page: Option[Int], arrivalId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC057CType](arrivalId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC057CType](arrivalId, messageId)).async {
       implicit request =>
         if (request.messageData.FunctionalError.nonEmpty) {
-          functionalErrorsService.convertErrorsWithoutSection(request.messageData.FunctionalError.map(FunctionalErrorType(_))).map {
-            functionalErrors =>
+          functionalErrorsService
+            .convertErrorsWithoutSection(request.messageData.FunctionalError.map(FunctionalErrorType(_)))
+            .map { functionalErrors =>
               val viewModel = ArrivalNotificationWithFunctionalErrorsViewModel(
                 functionalErrors = functionalErrors,
                 mrn = request.messageData.TransitOperation.MRN,
@@ -57,9 +58,10 @@ class ArrivalNotificationWithFunctionalErrorsController @Inject() (
               )
 
               Ok(view(viewModel, arrivalId))
-          }
+            }
         } else {
           Future.successful(Redirect(controllers.routes.ErrorController.technicalDifficulties()))
         }
     }
+
 }

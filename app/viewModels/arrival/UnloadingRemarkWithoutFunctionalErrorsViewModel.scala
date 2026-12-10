@@ -21,8 +21,8 @@ import play.api.i18n.Messages
 import viewModels.ViewModelWithCustomsOffice
 
 case class UnloadingRemarkWithoutFunctionalErrorsViewModel(
-  mrn: String,
-  customsOffice: CustomsOffice
+    mrn: String,
+    customsOffice: CustomsOffice
 ) extends ViewModelWithCustomsOffice {
 
   override val prefix: String = "arrival.notification.unloading.customsOfficeContact"
@@ -31,9 +31,13 @@ case class UnloadingRemarkWithoutFunctionalErrorsViewModel(
 
   def heading(implicit messages: Messages): String = messages("arrival.notification.unloading.errors.message.heading")
 
-  def paragraph1(implicit messages: Messages): String = messages("arrival.notification.unloading.errors.message.noerrors")
+  def paragraph1(implicit messages: Messages): String = messages(
+    "arrival.notification.unloading.errors.message.noerrors"
+  )
 
-  def hyperlink(implicit messages: Messages): String = messages("arrival.notification.unloading.errors.message.hyperlink")
+  def hyperlink(implicit messages: Messages): String = messages(
+    "arrival.notification.unloading.errors.message.hyperlink"
+  )
 
 }
 
@@ -43,5 +47,7 @@ object UnloadingRemarkWithoutFunctionalErrorsViewModel {
 
     def apply(mrn: String, customsOffice: CustomsOffice): UnloadingRemarkWithoutFunctionalErrorsViewModel =
       UnloadingRemarkWithoutFunctionalErrorsViewModel(mrn, customsOffice)
+
   }
+
 }

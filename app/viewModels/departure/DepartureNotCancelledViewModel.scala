@@ -28,9 +28,9 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 case class DepartureNotCancelledViewModel(
-  sections: Seq[Section],
-  departureId: String,
-  lrn: String
+    sections: Seq[Section],
+    departureId: String,
+    lrn: String
 ) {
 
   def title(implicit messages: Messages): String = messages("departure.notCancelled.title")
@@ -53,16 +53,13 @@ object DepartureNotCancelledViewModel {
   class DepartureNotCancelledViewModelProvider @Inject() (referenceDataService: ReferenceDataService) {
 
     def apply(
-      ie009: CC009CType,
-      departureId: String,
-      lrn: String
+        ie009: CC009CType,
+        departureId: String,
+        lrn: String
     )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier): Future[DepartureNotCancelledViewModel] = {
       val helper = new DepartureCancelledP5Helper(ie009, referenceDataService)
 
-      helper.buildInvalidationSection.map {
-        section =>
-          new DepartureNotCancelledViewModel(Seq(section), departureId, lrn)
-      }
+      helper.buildInvalidationSection.map(section => new DepartureNotCancelledViewModel(Seq(section), departureId, lrn))
     }
 
   }

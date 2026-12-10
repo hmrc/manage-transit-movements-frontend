@@ -29,19 +29,19 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class GuaranteeRejectedNotAmendableController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  view: GuaranteeRejectedNotAmendableView,
-  viewModelProvider: GuaranteeRejectedNotAmendableViewModelProvider,
-  functionalErrorsService: FunctionalErrorsService
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    view: GuaranteeRejectedNotAmendableView,
+    viewModelProvider: GuaranteeRejectedNotAmendableViewModelProvider,
+    functionalErrorsService: FunctionalErrorsService
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC055CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC055CType](departureId, messageId)).async {
       implicit request =>
         functionalErrorsService.convertGuaranteeReferences(request.messageData.GuaranteeReference).map {
           guaranteeReferences =>
@@ -54,4 +54,5 @@ class GuaranteeRejectedNotAmendableController @Inject() (
             Ok(view(viewModel, departureId, messageId))
         }
     }
+
 }

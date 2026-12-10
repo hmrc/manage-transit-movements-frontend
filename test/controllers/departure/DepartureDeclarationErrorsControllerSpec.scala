@@ -37,7 +37,11 @@ import views.html.departure.DepartureDeclarationErrorsView
 
 import scala.concurrent.Future
 
-class DepartureDeclarationErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class DepartureDeclarationErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService               = mock[DepartureMessageService]
   private val mockCacheService: DepartureCacheConnector = mock[DepartureCacheConnector]
@@ -65,55 +69,54 @@ class DepartureDeclarationErrorsControllerSpec extends SpecBase with AppWithDefa
 
   "DepartureDeclarationErrorsController" - {
 
-    "must return OK and the correct view for a GET when no Errors" in {
-      forAll(arbitrary[CC056CType].map(_.copy(FunctionalError = Nil)), Gen.option(nonEmptyString), arbitrary[DepartureDeclarationErrorsViewModel]) {
-        (message, mrn, viewModel) =>
-          beforeEach()
+    "must return OK and the correct view for a GET when no Errors" in
+      forAll(
+        arbitrary[CC056CType].map(_.copy(FunctionalError = Nil)),
+        Gen.option(nonEmptyString),
+        arbitrary[DepartureDeclarationErrorsViewModel]
+      ) { (message, mrn, viewModel) =>
+        beforeEach()
 
+        when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, mrn)))
+
+        when(mockViewModelProvider.apply(any(), any(), any()))
+          .thenReturn(viewModel)
+
+        val request = FakeRequest(GET, departureDeclarationErrorsController)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual OK
+
+        val view = injector.instanceOf[DepartureDeclarationErrorsView]
+
+        contentAsString(result) mustEqual
+          view(viewModel)(request, messages, frontendAppConfig).toString
+
+        verify(mockViewModelProvider).apply(eqTo(lrn.value), eqTo(mrn), any())
+      }
+
+    "must redirect to technical difficulties page when functionalErrors is between 1 to 10" in
+      forAll(listWithMaxLength[FunctionalErrorType02](), Gen.option(nonEmptyString)) { (functionalErrors, mrn) =>
+        forAll(arbitrary[CC056CType].map(_.copy(FunctionalError = functionalErrors))) { message =>
           when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
             .thenReturn(Future.successful(message))
 
           when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
             .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, mrn)))
 
-          when(mockViewModelProvider.apply(any(), any(), any()))
-            .thenReturn(viewModel)
-
           val request = FakeRequest(GET, departureDeclarationErrorsController)
 
           val result = route(app, request).value
 
-          status(result) mustEqual OK
-
-          val view = injector.instanceOf[DepartureDeclarationErrorsView]
-
-          contentAsString(result) mustEqual
-            view(viewModel)(request, messages, frontendAppConfig).toString
-
-          verify(mockViewModelProvider).apply(eqTo(lrn.value), eqTo(mrn), any())
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
+        }
       }
-    }
-
-    "must redirect to technical difficulties page when functionalErrors is between 1 to 10" in {
-      forAll(listWithMaxLength[FunctionalErrorType02](), Gen.option(nonEmptyString)) {
-        (functionalErrors, mrn) =>
-          forAll(arbitrary[CC056CType].map(_.copy(FunctionalError = functionalErrors))) {
-            message =>
-              when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
-                .thenReturn(Future.successful(message))
-
-              when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-                .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, mrn)))
-
-              val request = FakeRequest(GET, departureDeclarationErrorsController)
-
-              val result = route(app, request).value
-
-              status(result) mustEqual SEE_OTHER
-              redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
-          }
-      }
-    }
   }
 
 }

@@ -33,8 +33,8 @@ import scala.util.control.NonFatal
 import scala.xml.XML
 
 class ArrivalMovementConnector @Inject() (
-  override val config: FrontendAppConfig,
-  http: HttpClientV2
+    override val config: FrontendAppConfig,
+    http: HttpClientV2
 )(implicit ec: ExecutionContext)
     extends ConnectorHelper {
 
@@ -47,9 +47,9 @@ class ArrivalMovementConnector @Inject() (
   }
 
   def getAllMovementsForSearchQuery(
-    page: Int,
-    resultsPerPage: Int,
-    searchParam: Option[String]
+      page: Int,
+      resultsPerPage: Int,
+      searchParam: Option[String]
   )(implicit hc: HeaderCarrier): Future[Option[ArrivalMovements]] = {
     val queryParams = Seq(
       "page"                    -> Some(page),
@@ -62,41 +62,41 @@ class ArrivalMovementConnector @Inject() (
     getMovements(queryParams*)
   }
 
-  private def getMovements(queryParams: (String, String)*)(implicit hc: HeaderCarrier): Future[Option[ArrivalMovements]] = {
+  private def getMovements(
+      queryParams: (String, String)*
+  )(implicit hc: HeaderCarrier): Future[Option[ArrivalMovements]] = {
     val url = url"${config.commonTransitConventionTradersUrl}movements/arrivals?$queryParams"
 
     http
       .get(url)
       .setHeader(jsonAcceptHeader)
       .execute[HttpResponse]
-      .map {
-        response =>
-          response.status match {
-            case OK =>
-              response.json.validateOpt[ArrivalMovements] match {
-                case JsSuccess(value, _) =>
-                  value
-                case JsError(errors) =>
-                  logger.warn(s"[ArrivalMovementConnector][getMovements]: $errors")
-                  Some(ArrivalMovements(Seq.empty, 0))
-              }
-            case NOT_FOUND =>
-              Some(ArrivalMovements(Seq.empty, 0))
-            case e =>
-              logger.warn(s"[ArrivalMovementConnector][getMovements]: $e")
-              None
-          }
+      .map { response =>
+        response.status match {
+          case OK =>
+            response.json.validateOpt[ArrivalMovements] match {
+              case JsSuccess(value, _) =>
+                value
+              case JsError(errors) =>
+                logger.warn(s"[ArrivalMovementConnector][getMovements]: $errors")
+                Some(ArrivalMovements(Seq.empty, 0))
+            }
+          case NOT_FOUND =>
+            Some(ArrivalMovements(Seq.empty, 0))
+          case e =>
+            logger.warn(s"[ArrivalMovementConnector][getMovements]: $e")
+            None
+        }
       }
-      .recover {
-        case NonFatal(e) =>
-          logger.error(s"[ArrivalMovementConnector][getMovements]: $e")
-          None
+      .recover { case NonFatal(e) =>
+        logger.error(s"[ArrivalMovementConnector][getMovements]: $e")
+        None
       }
   }
 
   def getLatestMessageForMovement(arrivalId: String)(implicit hc: HeaderCarrier): Future[LatestArrivalMessage] = {
     val queryParams = Seq("count" -> config.apiResults.toString)
-    val url         = url"${config.commonTransitConventionTradersUrl}movements/arrivals/$arrivalId/messages?$queryParams"
+    val url = url"${config.commonTransitConventionTradersUrl}movements/arrivals/$arrivalId/messages?$queryParams"
 
     http
       .get(url)
@@ -105,8 +105,8 @@ class ArrivalMovementConnector @Inject() (
   }
 
   def getMessage[T](
-    arrivalId: String,
-    messageId: String
+      arrivalId: String,
+      messageId: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier, format: XMLFormat[T]): Future[T] = {
     val url = url"${config.commonTransitConventionTradersUrl}movements/arrivals/$arrivalId/messages/$messageId/body"
 

@@ -28,10 +28,10 @@ trait RadioViewBehaviours[T] extends QuestionViewBehaviours[T] {
 
   // scalastyle:off method.length
   def pageWithRadioItems(
-    legendIsHeading: Boolean = true,
-    hintTextPrefix: Option[String] = None,
-    args: Seq[Any] = Nil,
-    legendIsVisible: Boolean = true
+      legendIsHeading: Boolean = true,
+      hintTextPrefix: Option[String] = None,
+      args: Seq[Any] = Nil,
+      legendIsVisible: Boolean = true
   ): Unit =
     "page with a radio question" - {
       "when rendered" - {
@@ -46,46 +46,39 @@ trait RadioViewBehaviours[T] extends QuestionViewBehaviours[T] {
             assert(legends.first().hasClass("govuk-visually-hidden") != legendIsVisible)
           }
 
-          hintTextPrefix.map {
-            prefix =>
-              val hint = getElementByClass(doc, "govuk-hint")
-              assertElementIncludesText(hint, messages(s"$prefix.hint"))
+          hintTextPrefix.map { prefix =>
+            val hint = getElementByClass(doc, "govuk-hint")
+            assertElementIncludesText(hint, messages(s"$prefix.hint"))
           }
         }
 
-        radioItems(fieldId).zipWithIndex.foreach {
-          case (radioItem, index) =>
-            s"must contain an input for the value ${radioItem.value.get}" in {
-              assertRenderedById(doc, radioItem.id.get)
-            }
+        radioItems(fieldId).zipWithIndex.foreach { case (radioItem, index) =>
+          s"must contain an input for the value ${radioItem.value.get}" in
+            assertRenderedById(doc, radioItem.id.get)
 
-            radioItem.hint.foreach {
-              hint =>
-                s"must contain a hint for the value ${radioItem.value.get}" in {
-                  val element = {
-                    val id = if (index == 0) s"$fieldId-item-hint" else s"${fieldId}_$index-item-hint"
-                    getElementById(doc, id)
-                  }
-                  assertElementContainsText(element, hint.content.asHtml.toString())
-                }
+          radioItem.hint.foreach { hint =>
+            s"must contain a hint for the value ${radioItem.value.get}" in {
+              val element = {
+                val id = if (index == 0) s"$fieldId-item-hint" else s"${fieldId}_$index-item-hint"
+                getElementById(doc, id)
+              }
+              assertElementContainsText(element, hint.content.asHtml.toString())
             }
+          }
 
-            s"must not have ${radioItem.value.get} checked when rendered with no form" in {
-              assert(!doc.getElementById(radioItem.id.get).hasAttr("checked"))
-            }
+          s"must not have ${radioItem.value.get} checked when rendered with no form" in
+            assert(!doc.getElementById(radioItem.id.get).hasAttr("checked"))
         }
 
-        behave like pageWithoutErrorSummary()
+        behave.like(pageWithoutErrorSummary())
       }
 
-      values foreach {
-        value =>
-          s"when rendered with a value of $value" - {
-            behave like answeredRadioPage(value)
-          }
+      values.foreach { value =>
+        s"when rendered with a value of $value" -
+          behave.like(answeredRadioPage(value))
       }
 
-      behave like pageWithErrorSummary()
+      behave.like(pageWithErrorSummary())
     }
   // scalastyle:on method.length
 
@@ -94,31 +87,26 @@ trait RadioViewBehaviours[T] extends QuestionViewBehaviours[T] {
     val filledForm = form.fill(answer)
     val doc        = parseView(applyView(filledForm))
 
-    radioItems(fieldId, Some(answer)) foreach {
-      radioItem =>
-        if (radioItem.value.get == answer.toString) {
-          s"must have ${radioItem.value.get} checked" in {
-            assert(doc.getElementById(radioItem.id.get).hasAttr("checked"))
-          }
-        } else {
-          s"must have ${radioItem.value.get} unchecked" in {
-            assert(!doc.getElementById(radioItem.id.get).hasAttr("checked"))
-          }
-        }
+    radioItems(fieldId, Some(answer)).foreach { radioItem =>
+      if (radioItem.value.get == answer.toString) {
+        s"must have ${radioItem.value.get} checked" in
+          assert(doc.getElementById(radioItem.id.get).hasAttr("checked"))
+      } else {
+        s"must have ${radioItem.value.get} unchecked" in
+          assert(!doc.getElementById(radioItem.id.get).hasAttr("checked"))
+      }
     }
 
-    behave like pageWithoutErrorSummary()
+    behave.like(pageWithoutErrorSummary())
   }
 
   def pageWithoutRadioItems(doc: Document): Unit =
     "page without radio items" - {
-      "must not render radio inputs" in {
+      "must not render radio inputs" in
         assertElementDoesNotExist(doc, "govuk-radios__input")
-      }
 
-      "must not render a hint" in {
+      "must not render a hint" in
         assertElementDoesNotExist(doc, "govuk-hint")
-      }
     }
 
 }

@@ -36,7 +36,11 @@ import views.html.departure.GuaranteeRejectedNotAmendableView
 
 import scala.concurrent.Future
 
-class GuaranteeRejectedNotAmendableControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GuaranteeRejectedNotAmendableControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService                        = mock[DepartureMessageService]
   private val mockGuaranteeRejectedNotAmendableViewModelProvider = mock[GuaranteeRejectedNotAmendableViewModelProvider]
@@ -53,7 +57,8 @@ class GuaranteeRejectedNotAmendableControllerSpec extends SpecBase with AppWithD
     super
       .guiceApplicationBuilder()
       .overrides(
-        bind[GuaranteeRejectedNotAmendableViewModelProvider].toInstance(mockGuaranteeRejectedNotAmendableViewModelProvider),
+        bind[GuaranteeRejectedNotAmendableViewModelProvider]
+          .toInstance(mockGuaranteeRejectedNotAmendableViewModelProvider),
         bind[DepartureMessageService].toInstance(mockDepartureMessageService),
         bind[FunctionalErrorsService].toInstance(mockFunctionalErrorsService)
       )
@@ -64,33 +69,35 @@ class GuaranteeRejectedNotAmendableControllerSpec extends SpecBase with AppWithD
 
     "onPageLoad" - {
 
-      "must return OK and the correct view for a GET" in {
-        forAll(arbitrary[CC055CType], listWithMaxLength[GuaranteeReference](), arbitrary[GuaranteeRejectedNotAmendableViewModel]) {
-          (message, guaranteeReferences, viewModel) =>
-            when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
-              .thenReturn(Future.successful(message))
+      "must return OK and the correct view for a GET" in
+        forAll(
+          arbitrary[CC055CType],
+          listWithMaxLength[GuaranteeReference](),
+          arbitrary[GuaranteeRejectedNotAmendableViewModel]
+        ) { (message, guaranteeReferences, viewModel) =>
+          when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
+            .thenReturn(Future.successful(message))
 
-            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-              .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-            when(mockFunctionalErrorsService.convertGuaranteeReferences(any())(any(), any()))
-              .thenReturn(Future.successful(guaranteeReferences))
+          when(mockFunctionalErrorsService.convertGuaranteeReferences(any())(any(), any()))
+            .thenReturn(Future.successful(guaranteeReferences))
 
-            when(mockGuaranteeRejectedNotAmendableViewModelProvider.apply(any(), any(), any(), any())(any()))
-              .thenReturn(viewModel)
+          when(mockGuaranteeRejectedNotAmendableViewModelProvider.apply(any(), any(), any(), any())(any()))
+            .thenReturn(viewModel)
 
-            val request = FakeRequest(GET, controller)
+          val request = FakeRequest(GET, controller)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual OK
+          status(result) mustEqual OK
 
-            val view = injector.instanceOf[GuaranteeRejectedNotAmendableView]
+          val view = injector.instanceOf[GuaranteeRejectedNotAmendableView]
 
-            contentAsString(result) mustEqual
-              view(viewModel, departureIdP5, messageId)(request, messages).toString
+          contentAsString(result) mustEqual
+            view(viewModel, departureIdP5, messageId)(request, messages).toString
         }
-      }
     }
   }
 

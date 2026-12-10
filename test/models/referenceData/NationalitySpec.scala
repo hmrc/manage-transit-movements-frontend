@@ -26,11 +26,11 @@ class NationalitySpec extends SpecBase {
     "deserialize from JSON correctly" in {
       val json = Json.parse(
         """
-                |{
-                |  "key": "UK",
-                |  "value": "United Kingdom"
-                |}
-                |""".stripMargin
+          |{
+          |  "key": "UK",
+          |  "value": "United Kingdom"
+          |}
+          |""".stripMargin
       )
 
       val expectedNationality = Nationality(
@@ -74,4 +74,5 @@ class NationalitySpec extends SpecBase {
       result.mustEqual(orderedNationalities)
     }
   }
+
 }

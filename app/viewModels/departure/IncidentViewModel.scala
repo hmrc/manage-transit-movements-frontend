@@ -32,11 +32,11 @@ import viewModels.sections.Section.StaticSection
 import scala.concurrent.{ExecutionContext, Future}
 
 case class IncidentViewModel(
-  lrn: String,
-  customsOffice: CustomsOffice,
-  isMultipleIncidents: Boolean,
-  sections: Seq[Section],
-  incidentIndex: Index
+    lrn: String,
+    customsOffice: CustomsOffice,
+    isMultipleIncidents: Boolean,
+    sections: Seq[Section],
+    incidentIndex: Index
 ) extends ViewModelWithCustomsOffice {
 
   override val prefix: String = "departure.notification.incident.index.customsOfficeContact"
@@ -60,12 +60,12 @@ object IncidentViewModel {
   class IncidentViewModelProvider {
 
     def apply(
-      data: CC182CType,
-      referenceDataService: ReferenceDataService,
-      referenceNumbers: DepartureReferenceNumbers,
-      customsOffice: CustomsOffice,
-      isMultipleIncidents: Boolean,
-      incidentIndex: Index
+        data: CC182CType,
+        referenceDataService: ReferenceDataService,
+        referenceNumbers: DepartureReferenceNumbers,
+        customsOffice: CustomsOffice,
+        isMultipleIncidents: Boolean,
+        incidentIndex: Index
     )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier): Future[IncidentViewModel] = {
 
       val incident = data.Consignment.Incident(incidentIndex.position)
@@ -73,17 +73,15 @@ object IncidentViewModel {
 
       val incidentInformationSectionFuture = helper.incidentInformationSection
       val transhipmentSectionFuture: Future[Option[StaticSection]] =
-        incident.Transhipment.map {
-          transhipment =>
-            val helper = new IncidentP5TranshipmentHelper(transhipment, referenceDataService)
-            helper.replacementMeansOfTransportSection
+        incident.Transhipment.map { transhipment =>
+          val helper = new IncidentP5TranshipmentHelper(transhipment, referenceDataService)
+          helper.replacementMeansOfTransportSection
         }.sequence
 
       val endorsementSectionFuture: Future[Option[StaticSection]] =
-        incident.Endorsement.map {
-          endorsement =>
-            val helper = new IncidentEndorsementP5Helper(endorsement, referenceDataService)
-            helper.endorsementSection
+        incident.Endorsement.map { endorsement =>
+          val helper = new IncidentEndorsementP5Helper(endorsement, referenceDataService)
+          helper.endorsementSection
         }.sequence
 
       for {

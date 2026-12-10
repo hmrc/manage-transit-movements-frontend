@@ -25,7 +25,7 @@ import play.api.Application
 import play.api.cache.AsyncCacheApi
 import play.api.i18n.{Messages, MessagesApi}
 import play.api.inject.guice.GuiceApplicationBuilder
-import play.api.inject.{bind, Injector}
+import play.api.inject.{Injector, bind}
 import play.api.mvc.AnyContent
 import play.api.test.FakeRequest
 

@@ -19,7 +19,7 @@ package models.arrival
 import cats.data.NonEmptyList
 import models.arrival.ArrivalMessageType.ArrivalNotification
 import models.nonEmptyListReads
-import play.api.libs.json.{__, JsonValidationError, Reads}
+import play.api.libs.json.{JsonValidationError, Reads, __}
 
 case class LatestArrivalMessage(latestMessage: ArrivalMessage, ie007Id: String)
 
@@ -29,24 +29,22 @@ object LatestArrivalMessage {
     (__ \ "messages")
       .read[NonEmptyList[ArrivalMessage]]
       .map(_.sorted)
-      .map {
-        messages =>
-          (
-            messages,
-            messages.find {
-              case ArrivalMessage(_, _, ArrivalNotification, _) => true
-              case _                                            => false
-            }
-          )
+      .map { messages =>
+        (
+          messages,
+          messages.find {
+            case ArrivalMessage(_, _, ArrivalNotification, _) => true
+            case _                                            => false
+          }
+        )
       }
       .collect {
         JsonValidationError("could not find IE007 message")
-      } {
-        case (messages, Some(message)) =>
-          LatestArrivalMessage(
-            latestMessage = messages.head,
-            ie007Id = message.messageId
-          )
+      } { case (messages, Some(message)) =>
+        LatestArrivalMessage(
+          latestMessage = messages.head,
+          ie007Id = message.messageId
+        )
       }
 
 }

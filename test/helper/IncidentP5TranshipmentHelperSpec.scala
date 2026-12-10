@@ -32,7 +32,11 @@ import viewModels.sections.Section.StaticSection
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IncidentP5TranshipmentHelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentP5TranshipmentHelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val refDataService: ReferenceDataService = mock[ReferenceDataService]
 
@@ -64,13 +68,12 @@ class IncidentP5TranshipmentHelperSpec extends SpecBase with AppWithDefaultMockF
 
         "must throw an exception when ref data look up cannot find description" in {
           val refDataService: ReferenceDataService = mock[ReferenceDataService]
-          when(refDataService.getNationality(any())(any(), any())).thenReturn(Future.failed(new NoReferenceDataFoundException("")))
+          when(refDataService.getNationality(any())(any(), any()))
+            .thenReturn(Future.failed(new NoReferenceDataFoundException("")))
 
           val helper = new IncidentP5TranshipmentHelper(transhipment, refDataService)
 
-          whenReady(helper.registeredCountryRow.failed) {
-            result => result mustBe a[NoReferenceDataFoundException]
-          }
+          whenReady(helper.registeredCountryRow.failed)(result => result mustBe a[NoReferenceDataFoundException])
         }
       }
 
@@ -98,9 +101,7 @@ class IncidentP5TranshipmentHelperSpec extends SpecBase with AppWithDefaultMockF
 
           val helper = new IncidentP5TranshipmentHelper(transhipment, refDataService)
 
-          whenReady(helper.identificationTypeRow.failed) {
-            result => result mustBe a[NoReferenceDataFoundException]
-          }
+          whenReady(helper.identificationTypeRow.failed)(result => result mustBe a[NoReferenceDataFoundException])
         }
       }
 

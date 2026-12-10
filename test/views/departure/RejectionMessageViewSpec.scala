@@ -39,9 +39,9 @@ class RejectionMessageViewSpec
   override val tables: Seq[Table] = Seq(viewModel.table)
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): RejectionMessageViewModel =
     viewModel.copy(
       functionalErrors = {
@@ -61,36 +61,38 @@ class RejectionMessageViewSpec
     applyView(viewModel, None)
 
   private def applyView(
-    viewModel: RejectionMessageViewModel,
-    mrn: Option[String]
+      viewModel: RejectionMessageViewModel,
+      mrn: Option[String]
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[RejectionMessageView]
       .apply(viewModel, departureIdP5, messageId, mrn)(fakeRequest, messages)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithoutFormAction()
+  behave.like(pageWithoutFormAction())
 
-  behave like pageWithCaption(viewModel.caption)
+  behave.like(pageWithCaption(viewModel.caption))
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithSpecificContent("paragraph-1", viewModel.paragraph1)
+  behave.like(pageWithSpecificContent("paragraph-1", viewModel.paragraph1))
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph2,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph2,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithSubmitButton("Amend errors")
+  behave.like(pageWithSubmitButton("Amend errors"))
 
   "when hyperlink is not defined" - {
     "must not render link" in {
@@ -102,11 +104,13 @@ class RejectionMessageViewSpec
   "when hyperlink is defined" - {
     val hyperlink     = nonEmptyString.sample.value
     val doc: Document = parseView(applyView(viewModel.copy(hyperlink = Some(hyperlink)), None))
-    behave like pageWithLink(
-      doc,
-      "departure-link",
-      hyperlink,
-      frontendAppConfig.departure
+    behave.like(
+      pageWithLink(
+        doc,
+        "departure-link",
+        hyperlink,
+        frontendAppConfig.departure
+      )
     )
   }
 
@@ -137,10 +141,13 @@ class RejectionMessageViewSpec
 
       val doc = parseView(view)
 
-      behave like pageWithoutLink(
-        doc,
-        "helpdesk-link"
+      behave.like(
+        pageWithoutLink(
+          doc,
+          "helpdesk-link"
+        )
       )
     }
   }
+
 }

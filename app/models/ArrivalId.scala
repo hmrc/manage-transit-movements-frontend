@@ -24,7 +24,7 @@ import scala.language.implicitConversions
 case class ArrivalId(index: Int)
 
 object ArrivalId {
-  implicit def reads: Reads[ArrivalId] = __.read[Int] map ArrivalId.apply
+  implicit def reads: Reads[ArrivalId] = __.read[Int].map(ArrivalId.apply)
 
   implicit def writes(arrivalId: ArrivalId): JsNumber = JsNumber(arrivalId.index)
 

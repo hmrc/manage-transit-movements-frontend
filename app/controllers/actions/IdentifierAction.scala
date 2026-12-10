@@ -37,9 +37,9 @@ import scala.concurrent.{ExecutionContext, Future}
 trait IdentifierAction extends ActionFunction[Request, IdentifierRequest]
 
 class AuthenticatedIdentifierAction @Inject() (
-  override val authConnector: AuthConnector,
-  config: FrontendAppConfig,
-  enrolmentStoreConnector: EnrolmentStoreConnector
+    override val authConnector: AuthConnector,
+    config: FrontendAppConfig,
+    enrolmentStoreConnector: EnrolmentStoreConnector
 )(implicit val executionContext: ExecutionContext)
     extends IdentifierAction
     with AuthorisedFunctions
@@ -52,54 +52,52 @@ class AuthenticatedIdentifierAction @Inject() (
 
     val validEnrolments = config.enrolments
 
-    val predicate = validEnrolments.foldLeft[Predicate](EmptyPredicate) {
-      case (acc, enrolment) =>
-        acc.or(enrolment.toPredicate)
+    val predicate = validEnrolments.foldLeft[Predicate](EmptyPredicate) { case (acc, enrolment) =>
+      acc.or(enrolment.toPredicate)
     }
 
     authorised(predicate)
-      .retrieve(Retrievals.authorisedEnrolments and Retrievals.groupIdentifier) {
-        case enrolments ~ maybeGroupId =>
-          def checkEnrolment(e: Enrolment)(implicit hc: HeaderCarrier): Future[Option[Either[Result, Result]]] =
-            enrolments.enrolments
-              .filter(_.isActivated)
-              .find(_.key.equals(e.key)) match {
-              case Some(enrolment) =>
-                enrolment.getIdentifier(e.identifierKey) match {
-                  case Some(enrolmentIdentifier) =>
-                    block(IdentifierRequest(request, enrolmentIdentifier.value)).map(Right(_)).map(Some(_))
-                  case None =>
-                    Future.successful(Some(Left(Redirect(routes.UnauthorisedController.onPageLoad()))))
-                }
-              case None =>
-                maybeGroupId match {
-                  case Some(groupId) =>
-                    enrolmentStoreConnector.checkGroupEnrolments(groupId, e.key).map {
-                      case true =>
-                        Some(Left(Redirect(routes.UnauthorisedWithGroupAccessController.onPageLoad())))
-                      case false =>
-                        None
-                    }
-                  case None =>
-                    Future.successful(None)
-                }
-            }
-
-          def rec(enrolments: List[Enrolment], results: List[Result] = Nil): Future[Result] = enrolments match {
-            case Nil =>
-              Future.successful(results.headOption.getOrElse(Redirect(config.eccEnrolmentSplashPage)))
-            case head :: tail =>
-              checkEnrolment(head)
-                .flatMap {
-                  case Some(Right(onEnrolmentFound))   => Future.successful(onEnrolmentFound)
-                  case Some(Left(onEnrolmentNotFound)) => rec(tail, results :+ onEnrolmentNotFound)
-                  case None                            => rec(tail, results)
-                }
+      .retrieve(Retrievals.authorisedEnrolments.and(Retrievals.groupIdentifier)) { case enrolments ~ maybeGroupId =>
+        def checkEnrolment(e: Enrolment)(implicit hc: HeaderCarrier): Future[Option[Either[Result, Result]]] =
+          enrolments.enrolments
+            .filter(_.isActivated)
+            .find(_.key.equals(e.key)) match {
+            case Some(enrolment) =>
+              enrolment.getIdentifier(e.identifierKey) match {
+                case Some(enrolmentIdentifier) =>
+                  block(IdentifierRequest(request, enrolmentIdentifier.value)).map(Right(_)).map(Some(_))
+                case None =>
+                  Future.successful(Some(Left(Redirect(routes.UnauthorisedController.onPageLoad()))))
+              }
+            case None =>
+              maybeGroupId match {
+                case Some(groupId) =>
+                  enrolmentStoreConnector.checkGroupEnrolments(groupId, e.key).map {
+                    case true =>
+                      Some(Left(Redirect(routes.UnauthorisedWithGroupAccessController.onPageLoad())))
+                    case false =>
+                      None
+                  }
+                case None =>
+                  Future.successful(None)
+              }
           }
 
-          rec(validEnrolments.toList)
+        def rec(enrolments: List[Enrolment], results: List[Result] = Nil): Future[Result] = enrolments match {
+          case Nil =>
+            Future.successful(results.headOption.getOrElse(Redirect(config.eccEnrolmentSplashPage)))
+          case head :: tail =>
+            checkEnrolment(head)
+              .flatMap {
+                case Some(Right(onEnrolmentFound))   => Future.successful(onEnrolmentFound)
+                case Some(Left(onEnrolmentNotFound)) => rec(tail, results :+ onEnrolmentNotFound)
+                case None                            => rec(tail, results)
+              }
+        }
+
+        rec(validEnrolments.toList)
       }
-  } recover {
+  }.recover {
     case _: NoActiveSession =>
       Redirect(config.loginUrl, Map("continue" -> Seq(config.loginContinueUrl)))
     case _: AuthorisationException =>

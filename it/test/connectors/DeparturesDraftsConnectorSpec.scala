@@ -29,7 +29,11 @@ import play.api.libs.json.Json
 
 import java.time.LocalDateTime
 
-class DeparturesDraftsConnectorSpec extends ItSpecBase with WireMockServerHandler with ScalaCheckPropertyChecks with Generators {
+class DeparturesDraftsConnectorSpec
+    extends ItSpecBase
+    with WireMockServerHandler
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private lazy val connector: DeparturesDraftsConnector = app.injector.instanceOf[DeparturesDraftsConnector]
   private val startUrl                                  = "manage-transit-movements-departure-cache"
@@ -71,21 +75,19 @@ class DeparturesDraftsConnectorSpec extends ItSpecBase with WireMockServerHandle
         connector.lrnFuzzySearch(partialLRN, Limit(maxSearchResults)).futureValue.value mustEqual expectedResult
       }
 
-      "must return none for 4xx/5xx response" in {
-        forAll(errorResponses) {
-          errorResponse =>
-            server.stubFor(
-              get(urlEqualTo(url))
-                .willReturn(
-                  aResponse()
-                    .withStatus(errorResponse)
-                )
-            )
+      "must return none for 4xx/5xx response" in
+        forAll(errorResponses) { errorResponse =>
+          server.stubFor(
+            get(urlEqualTo(url))
+              .willReturn(
+                aResponse()
+                  .withStatus(errorResponse)
+              )
+          )
 
-            val expectedResult = None
-            connector.lrnFuzzySearch(partialLRN, Limit(maxSearchResults)).futureValue mustEqual expectedResult
+          val expectedResult = None
+          connector.lrnFuzzySearch(partialLRN, Limit(maxSearchResults)).futureValue mustEqual expectedResult
         }
-      }
     }
 
     "deleteDraftDeparture" - {
@@ -150,27 +152,25 @@ class DeparturesDraftsConnectorSpec extends ItSpecBase with WireMockServerHandle
         connector.getDraftDeparturesAvailability().futureValue mustEqual Availability.Empty
       }
 
-      "must return unavailable for 4xx/5xx response" in {
-        forAll(errorResponses) {
-          errorResponse =>
-            server.stubFor(
-              get(urlEqualTo(url))
-                .willReturn(
-                  aResponse()
-                    .withStatus(errorResponse)
-                )
-            )
+      "must return unavailable for 4xx/5xx response" in
+        forAll(errorResponses) { errorResponse =>
+          server.stubFor(
+            get(urlEqualTo(url))
+              .willReturn(
+                aResponse()
+                  .withStatus(errorResponse)
+              )
+          )
 
-            connector.getDraftDeparturesAvailability().futureValue mustEqual Availability.Unavailable
+          connector.getDraftDeparturesAvailability().futureValue mustEqual Availability.Unavailable
         }
-      }
     }
 
     "checkLock" - {
       val url = s"/manage-transit-movements-departure-cache/user-answers/$lrn/lock"
 
       "must return Unlocked when status is Ok (200)" in {
-        server.stubFor(get(urlEqualTo(url)) `willReturn` aResponse().withStatus(OK))
+        server.stubFor(get(urlEqualTo(url)).`willReturn`(aResponse().withStatus(OK)))
 
         val result: LockCheck = connector.checkLock(lrn.value).futureValue
 
@@ -178,24 +178,21 @@ class DeparturesDraftsConnectorSpec extends ItSpecBase with WireMockServerHandle
       }
 
       "must return Locked when status is Locked (423)" in {
-        server.stubFor(get(urlEqualTo(url)) `willReturn` aResponse().withStatus(LOCKED))
+        server.stubFor(get(urlEqualTo(url)).`willReturn`(aResponse().withStatus(LOCKED)))
 
         val result: LockCheck = connector.checkLock(lrn.value).futureValue
 
         result mustEqual LockCheck.Locked
       }
 
-      "return LockCheckFailure for other 4xx/5xx responses" in {
+      "return LockCheckFailure for other 4xx/5xx responses" in
+        forAll(Gen.choose(400: Int, 599: Int).retryUntil(_ != LOCKED)) { errorStatus =>
+          server.stubFor(get(urlEqualTo(url)).`willReturn`(aResponse().withStatus(errorStatus)))
 
-        forAll(Gen.choose(400: Int, 599: Int).retryUntil(_ != LOCKED)) {
-          errorStatus =>
-            server.stubFor(get(urlEqualTo(url)) `willReturn` aResponse().withStatus(errorStatus))
+          val result: LockCheck = connector.checkLock(lrn.value).futureValue
 
-            val result: LockCheck = connector.checkLock(lrn.value).futureValue
-
-            result mustEqual LockCheck.LockCheckFailure
+          result mustEqual LockCheck.LockCheckFailure
         }
-      }
     }
   }
 

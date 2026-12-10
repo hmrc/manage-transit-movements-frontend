@@ -17,27 +17,26 @@
 package models.departure
 
 import models.Movement
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 import java.time.LocalDateTime
 
 case class DepartureMovement(
-  departureId: String,
-  movementReferenceNumber: Option[String],
-  localReferenceNumber: String,
-  updated: LocalDateTime
+    departureId: String,
+    movementReferenceNumber: Option[String],
+    localReferenceNumber: String,
+    updated: LocalDateTime
 ) extends Movement
 
 object DepartureMovement {
 
   implicit lazy val reads: Reads[DepartureMovement] = {
     import play.api.libs.functional.syntax.*
-    (
-      (__ \ "id").read[String] and
-        (__ \ "movementReferenceNumber").readNullable[String] and
-        (__ \ "localReferenceNumber").read[String] and
-        (__ \ "updated").read[LocalDateTime]
-    )(DepartureMovement.apply)
+    (__ \ "id")
+      .read[String]
+      .and((__ \ "movementReferenceNumber").readNullable[String])
+      .and((__ \ "localReferenceNumber").read[String])
+      .and((__ \ "updated").read[LocalDateTime])(DepartureMovement.apply)
   }
 
 }

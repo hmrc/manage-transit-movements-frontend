@@ -40,54 +40,56 @@ class IntentionToControlViewSpec extends CheckYourAnswersViewBehaviours with Gen
       .instanceOf[IntentionToControlView]
       .apply(intentionToControlViewModel, departureIdP5, messageId)(fakeRequest, messages)
 
-  override def summaryLists: Seq[SummaryList] = sections.map(
-    section => SummaryList(section.rows)
+  override def summaryLists: Seq[SummaryList] = sections.map(section => SummaryList(section.rows))
+
+  behave.like(pageWithTitle())
+
+  behave.like(pageWithBackLink())
+
+  behave.like(pageWithHeading())
+
+  behave.like(pageWithCaption(s"LRN: $lrn"))
+
+  behave.like(pageWithSummaryLists())
+
+  behave.like(pageWithoutFormAction())
+
+  behave.like(pageWithoutSubmitButton())
+
+  "must render section titles when rows are non-empty" -
+    sections.foreach(_.sectionTitle.map(sectionTitle => behave.like(pageWithContent("h2", sectionTitle))))
+
+  behave.like(
+    pageWithSpecificContent(
+      "subheading",
+      "What happens next"
+    )
   )
 
-  behave like pageWithTitle()
-
-  behave like pageWithBackLink()
-
-  behave like pageWithHeading()
-
-  behave like pageWithCaption(s"LRN: $lrn")
-
-  behave like pageWithSummaryLists()
-
-  behave like pageWithoutFormAction()
-
-  behave like pageWithoutSubmitButton()
-
-  "must render section titles when rows are non-empty" - {
-    sections.foreach(_.sectionTitle.map {
-      sectionTitle =>
-        behave like pageWithContent("h2", sectionTitle)
-    })
-  }
-
-  behave like pageWithSpecificContent(
-    "subheading",
-    "What happens next"
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph1",
+      "Customs are intending to place this movement under control and have requested you complete your pre-lodged declaration."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph1",
-    "Customs are intending to place this movement under control and have requested you complete your pre-lodged declaration."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph2",
+      "While awaiting your response, the goods will remain under supervision at the office of departure."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph2",
-    "While awaiting your response, the goods will remain under supervision at the office of departure."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph3",
+      "Once Customs have reviewed the information you provide, they will notify you with the outcome."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph3",
-    "Once Customs have reviewed the information you provide, they will notify you with the outcome."
-  )
+  behave.like(pageWithSubmitButton("Complete pre-lodged declaration"))
 
-  behave like pageWithSubmitButton("Complete pre-lodged declaration")
-
-  "must render what happens next section" in {
+  "must render what happens next section" in
     assertRenderedById(doc, "what-happens-next")
-  }
+
 }

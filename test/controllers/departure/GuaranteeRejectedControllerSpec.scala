@@ -36,7 +36,11 @@ import views.html.departure.GuaranteeRejectedView
 
 import scala.concurrent.Future
 
-class GuaranteeRejectedControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GuaranteeRejectedControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService             = mock[DepartureMessageService]
   private val mockAmendmentService: AmendmentService  = mock[AmendmentService]
@@ -67,65 +71,73 @@ class GuaranteeRejectedControllerSpec extends SpecBase with AppWithDefaultMockFi
 
     "onPageLoad" - {
       "when rejection is amendable" - {
-        "must return OK and the correct view for a GET" in {
-          forAll(arbitrary[CC055CType], listWithMaxLength[GuaranteeReference](), arbitrary[GuaranteeRejectedViewModel]) {
-            (message, guaranteeReferences, viewModel) =>
-              when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
-                .thenReturn(Future.successful(message))
+        "must return OK and the correct view for a GET" in
+          forAll(
+            arbitrary[CC055CType],
+            listWithMaxLength[GuaranteeReference](),
+            arbitrary[GuaranteeRejectedViewModel]
+          ) { (message, guaranteeReferences, viewModel) =>
+            when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
+              .thenReturn(Future.successful(message))
 
-              when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-                .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+              .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-              when(mockFunctionalErrorsService.convertGuaranteeReferences(any())(any(), any()))
-                .thenReturn(Future.successful(guaranteeReferences))
+            when(mockFunctionalErrorsService.convertGuaranteeReferences(any())(any(), any()))
+              .thenReturn(Future.successful(guaranteeReferences))
 
-              when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any())) `thenReturn` Future.successful(true)
+            when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
+              .`thenReturn`(Future.successful(true))
 
-              when(mockGuaranteeRejectionViewModelProvider.apply(any(), any(), any(), any())(any()))
-                .thenReturn(viewModel)
+            when(mockGuaranteeRejectionViewModelProvider.apply(any(), any(), any(), any())(any()))
+              .thenReturn(viewModel)
 
-              val request = FakeRequest(GET, controller)
+            val request = FakeRequest(GET, controller)
 
-              val result = route(app, request).value
+            val result = route(app, request).value
 
-              status(result) mustEqual OK
+            status(result) mustEqual OK
 
-              val view = injector.instanceOf[GuaranteeRejectedView]
+            val view = injector.instanceOf[GuaranteeRejectedView]
 
-              contentAsString(result) mustEqual
-                view(viewModel, departureIdP5, messageId)(request, messages).toString
+            contentAsString(result) mustEqual
+              view(viewModel, departureIdP5, messageId)(request, messages).toString
           }
-        }
       }
 
       "when rejection is not amendable" - {
-        "must redirect to GuaranteeRejectedNotAmendableController" in {
-          forAll(arbitrary[CC055CType], listWithMaxLength[GuaranteeReference](), arbitrary[GuaranteeRejectedViewModel]) {
-            (message, guaranteeReferences, viewModel) =>
-              when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
-                .thenReturn(Future.successful(message))
+        "must redirect to GuaranteeRejectedNotAmendableController" in
+          forAll(
+            arbitrary[CC055CType],
+            listWithMaxLength[GuaranteeReference](),
+            arbitrary[GuaranteeRejectedViewModel]
+          ) { (message, guaranteeReferences, viewModel) =>
+            when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
+              .thenReturn(Future.successful(message))
 
-              when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-                .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+              .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-              when(mockFunctionalErrorsService.convertGuaranteeReferences(any())(any(), any()))
-                .thenReturn(Future.successful(guaranteeReferences))
+            when(mockFunctionalErrorsService.convertGuaranteeReferences(any())(any(), any()))
+              .thenReturn(Future.successful(guaranteeReferences))
 
-              when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any())) `thenReturn` Future.successful(false)
+            when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
+              .`thenReturn`(Future.successful(false))
 
-              when(mockGuaranteeRejectionViewModelProvider.apply(any(), any(), any(), any())(any()))
-                .thenReturn(viewModel)
+            when(mockGuaranteeRejectionViewModelProvider.apply(any(), any(), any(), any())(any()))
+              .thenReturn(viewModel)
 
-              val request = FakeRequest(GET, controller)
+            val request = FakeRequest(GET, controller)
 
-              val result = route(app, request).value
+            val result = route(app, request).value
 
-              status(result) mustEqual SEE_OTHER
+            status(result) mustEqual SEE_OTHER
 
-              redirectLocation(result).value mustEqual
-                controllers.departure.routes.GuaranteeRejectedNotAmendableController.onPageLoad(departureIdP5, messageId).url
+            redirectLocation(result).value mustEqual
+              controllers.departure.routes.GuaranteeRejectedNotAmendableController
+                .onPageLoad(departureIdP5, messageId)
+                .url
           }
-        }
       }
     }
 
@@ -133,47 +145,44 @@ class GuaranteeRejectedControllerSpec extends SpecBase with AppWithDefaultMockFi
 
       lazy val controller = routes.GuaranteeRejectedController.onSubmit(departureIdP5, messageId).url
 
-      "must redirect to NewLocalReferenceNumber page on success" in {
-        forAll(arbitrary[CC055CType]) {
-          message =>
-            when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
-              .thenReturn(Future.successful(message))
+      "must redirect to NewLocalReferenceNumber page on success" in
+        forAll(arbitrary[CC055CType]) { message =>
+          when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
+            .thenReturn(Future.successful(message))
 
-            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-              .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-            when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
-              .thenReturn(Future.successful(httpResponse(OK)))
+          when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
+            .thenReturn(Future.successful(httpResponse(OK)))
 
-            val request = FakeRequest(POST, controller)
+          val request = FakeRequest(POST, controller)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual frontendAppConfig.departureFrontendTaskListUrl(lrn.value)
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual frontendAppConfig.departureFrontendTaskListUrl(lrn.value)
         }
-      }
 
-      "must redirect to technical difficulties page on failure" in {
-        forAll(arbitrary[CC055CType]) {
-          message =>
-            when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
-              .thenReturn(Future.successful(message))
+      "must redirect to technical difficulties page on failure" in
+        forAll(arbitrary[CC055CType]) { message =>
+          when(mockDepartureMessageService.getMessage[CC055CType](any(), any())(any(), any(), any()))
+            .thenReturn(Future.successful(message))
 
-            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-              .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-            when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
-              .thenReturn(Future.successful(httpResponse(INTERNAL_SERVER_ERROR)))
+          when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
+            .thenReturn(Future.successful(httpResponse(INTERNAL_SERVER_ERROR)))
 
-            val request = FakeRequest(POST, controller)
+          val request = FakeRequest(POST, controller)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
         }
-      }
     }
   }
+
 }

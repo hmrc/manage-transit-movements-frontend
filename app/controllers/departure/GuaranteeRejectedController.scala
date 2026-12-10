@@ -32,21 +32,21 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class GuaranteeRejectedController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  view: GuaranteeRejectedView,
-  viewModelProvider: GuaranteeRejectedViewModelProvider,
-  service: AmendmentService,
-  frontendAppConfig: FrontendAppConfig,
-  functionalErrorsService: FunctionalErrorsService
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    view: GuaranteeRejectedView,
+    viewModelProvider: GuaranteeRejectedViewModelProvider,
+    service: AmendmentService,
+    frontendAppConfig: FrontendAppConfig,
+    functionalErrorsService: FunctionalErrorsService
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC055CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC055CType](departureId, messageId)).async {
       implicit request =>
         functionalErrorsService.convertGuaranteeReferences(request.messageData.GuaranteeReference).flatMap {
           guaranteeReferences =>
@@ -61,13 +61,17 @@ class GuaranteeRejectedController @Inject() (
               case true =>
                 Ok(view(viewModel, departureId, messageId))
               case false =>
-                Redirect(controllers.departure.routes.GuaranteeRejectedNotAmendableController.onPageLoad(departureId, messageId).url)
+                Redirect(
+                  controllers.departure.routes.GuaranteeRejectedNotAmendableController
+                    .onPageLoad(departureId, messageId)
+                    .url
+                )
             }
         }
     }
 
   def onSubmit(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC055CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC055CType](departureId, messageId)).async {
       implicit request =>
         val lrn = request.referenceNumbers.localReferenceNumber
         service.handleErrors(lrn, IE055Rejection(departureId)).map {

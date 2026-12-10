@@ -24,9 +24,7 @@ import viewModels.sections.Section.StaticSection
 
 import javax.xml.datatype.XMLGregorianCalendar
 
-class RecoveryNotificationHelper(ie035: CC035CType)(implicit
-  messages: Messages
-) extends DeparturesP5MessageHelper {
+class RecoveryNotificationHelper(ie035: CC035CType)(implicit messages: Messages) extends DeparturesP5MessageHelper {
 
   def buildMRNRow: Option[SummaryListRow] = buildRowFromAnswer[String](
     answer = Some(ie035.TransitOperation.MRN),

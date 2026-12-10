@@ -29,6 +29,6 @@ object Availability {
   sealed trait Available extends Availability
 
   case object Unavailable extends Availability
-  case object Empty extends Available
-  case object NonEmpty extends Available
+  case object Empty       extends Available
+  case object NonEmpty    extends Available
 }

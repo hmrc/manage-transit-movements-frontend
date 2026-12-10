@@ -26,25 +26,27 @@ class DepartureMessageSpec extends SpecBase {
 
   "must deserialise" in {
 
-    val json = Json.parse("""
-          |{
-          |    "_links": {
-          |        "self": {
-          |            "href": "/customs/transits/movements/departures/64450051db689fad/messages/6445005176e4e834"
-          |        },
-          |        "departure": {
-          |            "href": "/customs/transits/movements/departures/64450051db689fad"
-          |        }
-          |    },
-          |    "id": "6445005176e4e834",
-          |    "received": "2023-04-23T09:54:25.000Z",
-          |    "type": "IE056",
-          |    "status" : "Success",
-          |    "body": {
-          |        "n1:CC056C": {}
-          |    }
-          |}
-          |""".stripMargin)
+    val json = Json.parse(
+      """
+        |{
+        |    "_links": {
+        |        "self": {
+        |            "href": "/customs/transits/movements/departures/64450051db689fad/messages/6445005176e4e834"
+        |        },
+        |        "departure": {
+        |            "href": "/customs/transits/movements/departures/64450051db689fad"
+        |        }
+        |    },
+        |    "id": "6445005176e4e834",
+        |    "received": "2023-04-23T09:54:25.000Z",
+        |    "type": "IE056",
+        |    "status" : "Success",
+        |    "body": {
+        |        "n1:CC056C": {}
+        |    }
+        |}
+        |""".stripMargin
+    )
 
     json.as[DepartureMessage] mustEqual DepartureMessage(
       messageId = "6445005176e4e834",

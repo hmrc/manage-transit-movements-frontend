@@ -38,11 +38,11 @@ class RequestedDocumentTypeSpec extends SpecBase with ScalaCheckPropertyChecks w
     "must deserialise" - {
       "when there is a requested document type" in {
         val json = Json.parse("""
-                  |    {
-                  |        "key": "C620",
-                  |        "value": "T2LF document"
-                  |    }
-                  |""".stripMargin)
+                                |    {
+                                |        "key": "C620",
+                                |        "value": "T2LF document"
+                                |    }
+                                |""".stripMargin)
 
         implicit val reads: Reads[RequestedDocumentType] = RequestedDocumentType.reads
 

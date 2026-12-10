@@ -42,8 +42,16 @@ trait PaginationViewModel[T] {
       messages("numberOfMovements.plural", "<b>0</b>")
     } else if (paginated) {
       searchParam match {
-        case Some(value) => messages("pagination.results.search", s"<b>${results.from}</b>", s"<b>${results.to}</b>", s"<b>${results.count}</b>", value)
-        case None        => messages("pagination.results", s"<b>${results.from}</b>", s"<b>${results.to}</b>", s"<b>${results.count}</b>")
+        case Some(value) =>
+          messages(
+            "pagination.results.search",
+            s"<b>${results.from}</b>",
+            s"<b>${results.to}</b>",
+            s"<b>${results.count}</b>",
+            value
+          )
+        case None =>
+          messages("pagination.results", s"<b>${results.from}</b>", s"<b>${results.to}</b>", s"<b>${results.count}</b>")
       }
     } else {
       (searchParam, results.count) match {
@@ -74,21 +82,21 @@ trait PaginationViewModel[T] {
       )
     }
 
-    val items = (1 to results.totalPages).foldLeft[Seq[PaginationItem]](Nil) {
-      (acc, page) =>
-        if (page == 1 || (page >= currentPage - 1 && page <= currentPage + 1) || page == results.totalPages) {
-          acc :+ PaginationItem(
-            href = href(page).url,
-            number = Some(page.toString),
-            current = Some(page == currentPage)
-          )
-        } else if (acc.lastOption.flatMap(_.ellipsis).contains(true)) {
-          acc
-        } else {
-          acc :+ PaginationItem(ellipsis = Some(true))
-        }
+    val items = (1 to results.totalPages).foldLeft[Seq[PaginationItem]](Nil) { (acc, page) =>
+      if (page == 1 || (page >= currentPage - 1 && page <= currentPage + 1) || page == results.totalPages) {
+        acc :+ PaginationItem(
+          href = href(page).url,
+          number = Some(page.toString),
+          current = Some(page == currentPage)
+        )
+      } else if (acc.lastOption.flatMap(_.ellipsis).contains(true)) {
+        acc
+      } else {
+        acc :+ PaginationItem(ellipsis = Some(true))
+      }
     }
 
     Pagination(Some(items), previous, next)
   }
+
 }

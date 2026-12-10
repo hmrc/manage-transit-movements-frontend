@@ -36,10 +36,10 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
   private val draftDeparturesHref = nonEmptyString.sample.value
 
   def applyView(
-    application: Application,
-    arrivalsFeature: Feature,
-    departuresFeature: Feature,
-    draftDeparturesFeature: Feature
+      application: Application,
+      arrivalsFeature: Feature,
+      departuresFeature: Feature,
+      draftDeparturesFeature: Feature
   ): HtmlFormat.Appendable =
     application.injector
       .instanceOf[WhatDoYouWantToDoView]
@@ -50,28 +50,32 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
   override val prefix: String = "whatDoYouWantToDo"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithoutBackLink()
+  behave.like(pageWithoutBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("h2", "Arrivals")
+  behave.like(pageWithContent("h2", "Arrivals"))
 
-  behave like pageWithContent("h2", "Departures")
+  behave.like(pageWithContent("h2", "Departures"))
 
-  behave like pageWithLink(
-    doc,
-    "make-arrival-notification",
-    "Make an arrival notification",
-    "http://localhost:10121/manage-transit-movements/arrivals"
+  behave.like(
+    pageWithLink(
+      doc,
+      "make-arrival-notification",
+      "Make an arrival notification",
+      "http://localhost:10121/manage-transit-movements/arrivals"
+    )
   )
 
-  behave like pageWithLink(
-    doc,
-    "make-departure-declaration",
-    "Make a departure declaration",
-    "http://localhost:10120/manage-transit-movements/departures"
+  behave.like(
+    pageWithLink(
+      doc,
+      "make-departure-declaration",
+      "Make a departure declaration",
+      "http://localhost:10120/manage-transit-movements/departures"
+    )
   )
 
   "arrivals" - {
@@ -80,7 +84,7 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithContent(doc, "p", "View arrival notifications is currently unavailable")
+      behave.like(pageWithContent(doc, "p", "View arrival notifications is currently unavailable"))
     }
 
     "none" - {
@@ -88,7 +92,7 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithContent(doc, "p", "You have no arrival notifications")
+      behave.like(pageWithContent(doc, "p", "You have no arrival notifications"))
     }
 
     "available" - {
@@ -96,11 +100,13 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithLink(
-        doc,
-        "view-arrival-notifications",
-        "View arrival notifications",
-        arrivalsHref
+      behave.like(
+        pageWithLink(
+          doc,
+          "view-arrival-notifications",
+          "View arrival notifications",
+          arrivalsHref
+        )
       )
     }
   }
@@ -111,7 +117,7 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithContent(doc, "p", "View departure declarations is currently unavailable")
+      behave.like(pageWithContent(doc, "p", "View departure declarations is currently unavailable"))
     }
 
     "none" - {
@@ -119,7 +125,7 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithContent(doc, "p", "You have no departure declarations")
+      behave.like(pageWithContent(doc, "p", "You have no departure declarations"))
     }
 
     "available" - {
@@ -127,11 +133,13 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithLink(
-        doc,
-        "view-departure-declarations",
-        "View departure declarations",
-        departuresHref
+      behave.like(
+        pageWithLink(
+          doc,
+          "view-departure-declarations",
+          "View departure declarations",
+          departuresHref
+        )
       )
     }
   }
@@ -142,7 +150,7 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithContent(doc, "p", "Draft departure declarations unavailable")
+      behave.like(pageWithContent(doc, "p", "Draft departure declarations unavailable"))
     }
 
     "none" - {
@@ -150,7 +158,7 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithContent(doc, "p", "You have no draft departure declarations")
+      behave.like(pageWithContent(doc, "p", "You have no draft departure declarations"))
     }
 
     "available" - {
@@ -158,11 +166,13 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
 
       val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-      behave like pageWithLink(
-        doc,
-        "view-draft-departures",
-        "View draft departure declarations",
-        draftDeparturesHref
+      behave.like(
+        pageWithLink(
+          doc,
+          "view-draft-departures",
+          "View draft departure declarations",
+          draftDeparturesHref
+        )
       )
     }
   }
@@ -184,16 +194,18 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
       running(app) {
         val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-        behave like pageWithContent(doc, "h2", "Guarantees")
+        behave.like(pageWithContent(doc, "h2", "Guarantees"))
 
-        behave like pageWithLink(
-          doc,
-          "check-guarantee-balance",
-          "Check your guarantee balance",
-          href
+        behave.like(
+          pageWithLink(
+            doc,
+            "check-guarantee-balance",
+            "Check your guarantee balance",
+            href
+          )
         )
 
-        behave like pageWithoutContent(doc, "p", paragraph)
+        behave.like(pageWithoutContent(doc, "p", paragraph))
       }
     }
 
@@ -208,10 +220,11 @@ class WhatDoYouWantToDoViewSpec extends ViewBehaviours with Generators {
       running(app) {
         val doc = parseView(applyView(app, arrivalsFeature, departuresFeature, draftDeparturesFeature))
 
-        behave like pageWithoutContent(doc, "h2", "Guarantees")
-        behave like pageWithoutLink(doc, "check-guarantee-balance")
-        behave like pageWithoutContent(doc, "p", paragraph)
+        behave.like(pageWithoutContent(doc, "h2", "Guarantees"))
+        behave.like(pageWithoutLink(doc, "check-guarantee-balance"))
+        behave.like(pageWithoutContent(doc, "p", paragraph))
       }
     }
   }
+
 }

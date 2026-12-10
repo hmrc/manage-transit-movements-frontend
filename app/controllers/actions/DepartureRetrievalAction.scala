@@ -26,7 +26,7 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class DepartureRetrievalActionProvider @Inject() (
-  departureMessageService: DepartureMessageService
+    departureMessageService: DepartureMessageService
 )(implicit ec: ExecutionContext) {
 
   def apply(departureId: String): ActionTransformer[IdentifierRequest, DepartureRetrievalRequest] =
@@ -34,8 +34,8 @@ class DepartureRetrievalActionProvider @Inject() (
 
 }
 
-class DepartureRetrievalAction(departureId: String, departureMessageService: DepartureMessageService)(implicit
-  protected val executionContext: ExecutionContext
+class DepartureRetrievalAction(departureId: String, departureMessageService: DepartureMessageService)(
+    implicit protected val executionContext: ExecutionContext
 ) extends ActionTransformer[IdentifierRequest, DepartureRetrievalRequest] {
 
   override protected def transform[A](request: IdentifierRequest[A]): Future[DepartureRetrievalRequest[A]] = {

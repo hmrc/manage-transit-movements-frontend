@@ -35,25 +35,30 @@ import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 import scala.reflect.ClassTag
 
-class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpClientV2, cache: AsyncCacheApi) extends Logging {
+class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpClientV2, cache: AsyncCacheApi)
+    extends Logging {
 
-  private def get[T](url: URL)(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Responses[T]] =
+  private def get[T](
+      url: URL
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Responses[T]] =
     http
       .get(url)
       .setHeader(HeaderNames.Accept -> "application/vnd.hmrc.2.0+json")
       .execute[Responses[T]]
 
   // https://www.playframework.com/documentation/2.6.x/ScalaCache#Accessing-the-Cache-API
-  private def getOrElseUpdate[T: ClassTag](url: URL)(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Response[T]] =
+  private def getOrElseUpdate[T: ClassTag](
+      url: URL
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Response[T]] =
     cache.getOrElseUpdate[Response[T]](url.toString, config.asyncCacheApiExpiration.seconds) {
       get[T](url).map(_.map(_.head))
     }
 
   def getCustomsOffice(
-    customsOfficeId: String
+      customsOfficeId: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[CustomsOffice]] = {
-    val queryParams                                = CustomsOffice.queryParameters(customsOfficeId)
-    val url                                        = url"${config.customsReferenceDataUrl}/lists/CustomsOffices?$queryParams"
+    val queryParams = CustomsOffice.queryParameters(customsOfficeId)
+    val url         = url"${config.customsReferenceDataUrl}/lists/CustomsOffices?$queryParams"
     implicit val reads: Reads[List[CustomsOffice]] = CustomsOffice.listReads
     getOrElseUpdate[CustomsOffice](url)
   }
@@ -65,7 +70,9 @@ class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpCli
     getOrElseUpdate[Country](url)
   }
 
-  def getCountryCodesOptOut(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
+  def getCountryCodesOptOut(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
     val queryParams                    = Country.queryParams(code)
     val url                            = url"${config.customsReferenceDataUrl}/lists/CountryCodesOptOut?$queryParams"
     implicit val reads: Reads[Country] = Country.reads
@@ -73,25 +80,25 @@ class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpCli
   }
 
   def getQualifierOfIdentification(
-    qualifier: String
+      qualifier: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[QualifierOfIdentification]] = {
-    val queryParams                                      = QualifierOfIdentification.queryParams(qualifier)
-    val url                                              = url"${config.customsReferenceDataUrl}/lists/QualifierOfTheIdentification?$queryParams"
+    val queryParams = QualifierOfIdentification.queryParams(qualifier)
+    val url         = url"${config.customsReferenceDataUrl}/lists/QualifierOfTheIdentification?$queryParams"
     implicit val reads: Reads[QualifierOfIdentification] = QualifierOfIdentification.reads
     getOrElseUpdate[QualifierOfIdentification](url)
   }
 
   def getIdentificationType(
-    `type`: String
+      `type`: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[IdentificationType]] = {
-    val queryParams                               = IdentificationType.queryParams(`type`)
-    val url                                       = url"${config.customsReferenceDataUrl}/lists/TypeOfIdentificationOfMeansOfTransport?$queryParams"
+    val queryParams = IdentificationType.queryParams(`type`)
+    val url         = url"${config.customsReferenceDataUrl}/lists/TypeOfIdentificationOfMeansOfTransport?$queryParams"
     implicit val reads: Reads[IdentificationType] = IdentificationType.reads
     getOrElseUpdate[IdentificationType](url)
   }
 
   def getNationality(
-    code: String
+      code: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Nationality]] = {
     val queryParams                        = Nationality.queryParams(code)
     val url                                = url"${config.customsReferenceDataUrl}/lists/Nationality?$queryParams"
@@ -100,7 +107,7 @@ class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpCli
   }
 
   def getIncidentCode(
-    code: String
+      code: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[IncidentCode]] = {
     val queryParams                         = IncidentCode.queryParams(code)
     val url                                 = url"${config.customsReferenceDataUrl}/lists/IncidentCode?$queryParams"
@@ -115,35 +122,46 @@ class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpCli
     getOrElseUpdate[ControlType](url)
   }
 
-  def getRequestedDocumentType(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[RequestedDocumentType]] = {
-    val queryParams                                  = RequestedDocumentType.queryParams(code)
-    val url                                          = url"${config.customsReferenceDataUrl}/lists/RequestedDocumentType?$queryParams"
+  def getRequestedDocumentType(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[RequestedDocumentType]] = {
+    val queryParams = RequestedDocumentType.queryParams(code)
+    val url         = url"${config.customsReferenceDataUrl}/lists/RequestedDocumentType?$queryParams"
     implicit val reads: Reads[RequestedDocumentType] = RequestedDocumentType.reads
     getOrElseUpdate[RequestedDocumentType](url)
   }
 
-  def getFunctionalErrorCodesIeCA(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[FunctionalErrorWithDesc]] = {
-    val queryParams                                    = FunctionalErrorWithDesc.queryParams(code)
-    val url                                            = url"${config.customsReferenceDataUrl}/lists/FunctionalErrorCodesIeCA?$queryParams"
+  def getFunctionalErrorCodesIeCA(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[FunctionalErrorWithDesc]] = {
+    val queryParams = FunctionalErrorWithDesc.queryParams(code)
+    val url         = url"${config.customsReferenceDataUrl}/lists/FunctionalErrorCodesIeCA?$queryParams"
     implicit val reads: Reads[FunctionalErrorWithDesc] = FunctionalErrorWithDesc.reads
     getOrElseUpdate[FunctionalErrorWithDesc](url)
   }
 
-  def getFunctionErrorCodesTED(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[FunctionalErrorWithDesc]] = {
-    val queryParams                                    = FunctionalErrorWithDesc.queryParams(code)
-    val url                                            = url"${config.customsReferenceDataUrl}/lists/FunctionErrorCodesTED?$queryParams"
+  def getFunctionErrorCodesTED(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[FunctionalErrorWithDesc]] = {
+    val queryParams = FunctionalErrorWithDesc.queryParams(code)
+    val url         = url"${config.customsReferenceDataUrl}/lists/FunctionErrorCodesTED?$queryParams"
     implicit val reads: Reads[FunctionalErrorWithDesc] = FunctionalErrorWithDesc.reads
     getOrElseUpdate[FunctionalErrorWithDesc](url)
   }
 
-  def getInvalidGuaranteeReason(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[InvalidGuaranteeReason]] = {
-    val queryParams                                   = InvalidGuaranteeReason.queryParams(code)
-    val url                                           = url"${config.customsReferenceDataUrl}/lists/InvalidGuaranteeReason?$queryParams"
+  def getInvalidGuaranteeReason(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[InvalidGuaranteeReason]] = {
+    val queryParams = InvalidGuaranteeReason.queryParams(code)
+    val url         = url"${config.customsReferenceDataUrl}/lists/InvalidGuaranteeReason?$queryParams"
     implicit val reads: Reads[InvalidGuaranteeReason] = InvalidGuaranteeReason.reads
     getOrElseUpdate[InvalidGuaranteeReason](url)
   }
 
-  implicit def responseHandlerGeneric[A](implicit reads: Reads[List[A]], order: Order[A]): HttpReads[Either[Exception, NonEmptySet[A]]] =
+  implicit def responseHandlerGeneric[A](
+      implicit reads: Reads[List[A]],
+      order: Order[A]
+  ): HttpReads[Either[Exception, NonEmptySet[A]]] =
     (_: String, url: String, response: HttpResponse) =>
       response.status match {
         case OK =>
@@ -167,5 +185,7 @@ object ReferenceDataConnector {
   private type Responses[T] = Either[Exception, NonEmptySet[T]]
   type Response[T]          = Either[Exception, T]
 
-  class NoReferenceDataFoundException(url: String) extends Exception(s"The reference data call was successful but the response body is empty: $url")
+  class NoReferenceDataFoundException(url: String)
+      extends Exception(s"The reference data call was successful but the response body is empty: $url")
+
 }

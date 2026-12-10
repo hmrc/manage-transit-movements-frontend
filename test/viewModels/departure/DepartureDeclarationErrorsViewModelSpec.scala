@@ -31,7 +31,11 @@ import viewModels.departure.DepartureDeclarationErrorsViewModel.DepartureDeclara
 
 import scala.concurrent.Future
 
-class DepartureDeclarationErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class DepartureDeclarationErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
   val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =

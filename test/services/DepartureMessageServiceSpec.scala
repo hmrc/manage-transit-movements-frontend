@@ -383,69 +383,64 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
         result mustEqual expectedResult
       }
 
-      "must return OtherMovementAndMessage for any other message" in {
-
+      "must return OtherMovementAndMessage for any other message" in
         DepartureMessageType.values
-          .filterNot(
-            value =>
-              value == DeclarationAmendmentAccepted ||
-                value == RejectedByOfficeOfDeparture ||
-                value == GoodsUnderControl ||
-                value == DeclarationSent ||
-                value == IncidentDuringTransit ||
-                value == InvalidMRN
+          .filterNot(value =>
+            value == DeclarationAmendmentAccepted ||
+              value == RejectedByOfficeOfDeparture ||
+              value == GoodsUnderControl ||
+              value == DeclarationSent ||
+              value == IncidentDuringTransit ||
+              value == InvalidMRN
           )
-          .map {
-
-            messageType =>
-              val latestDepartureMessage = DepartureMovementMessages(
-                NonEmptyList.one(
-                  DepartureMessage(
-                    "messageId1",
-                    dateTimeNow,
-                    messageType,
-                    MessageStatus.Success
-                  )
-                ),
-                "messageId2"
-              )
-
-              val departureMovements = DepartureMovements(
-                departureMovements = Seq(
-                  DepartureMovement(
-                    "AB123",
-                    Some("MRN"),
-                    "LRN",
-                    dateTimeNow
-                  )
-                ),
-                totalCount = 1
-              )
-
-              val ie015 = arbitrary[IE015].sample.value
-
-              when(mockMovementConnector.getMessages(any())(any())).thenReturn(
-                Future.successful(latestDepartureMessage)
-              )
-
-              when(mockMovementConnector.getMessage[IE015](any(), any())(any(), any(), any())).thenReturn(
-                Future.successful(ie015)
-              )
-
-              val result = departureMessageService.getLatestMessagesForMovements(departureMovements).futureValue
-
-              val expectedResult: Seq[MovementAndMessages] = Seq(
-                OtherMovementAndMessages(
-                  "AB123",
-                  "LRN",
+          .map { messageType =>
+            val latestDepartureMessage = DepartureMovementMessages(
+              NonEmptyList.one(
+                DepartureMessage(
+                  "messageId1",
                   dateTimeNow,
-                  latestDepartureMessage
+                  messageType,
+                  MessageStatus.Success
                 )
-              )
+              ),
+              "messageId2"
+            )
 
-              result mustEqual expectedResult
+            val departureMovements = DepartureMovements(
+              departureMovements = Seq(
+                DepartureMovement(
+                  "AB123",
+                  Some("MRN"),
+                  "LRN",
+                  dateTimeNow
+                )
+              ),
+              totalCount = 1
+            )
+
+            val ie015 = arbitrary[IE015].sample.value
+
+            when(mockMovementConnector.getMessages(any())(any())).thenReturn(
+              Future.successful(latestDepartureMessage)
+            )
+
+            when(mockMovementConnector.getMessage[IE015](any(), any())(any(), any(), any())).thenReturn(
+              Future.successful(ie015)
+            )
+
+            val result = departureMessageService.getLatestMessagesForMovements(departureMovements).futureValue
+
+            val expectedResult: Seq[MovementAndMessages] = Seq(
+              OtherMovementAndMessages(
+                "AB123",
+                "LRN",
+                dateTimeNow,
+                latestDepartureMessage
+              )
+            )
+
+            result mustEqual expectedResult
           }
-      }
     }
 
     "getDepartureReferenceNumbers" - {
@@ -465,4 +460,5 @@ class DepartureMessageServiceSpec extends SpecBase with Generators {
       }
     }
   }
+
 }

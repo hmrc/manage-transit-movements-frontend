@@ -29,7 +29,9 @@ import viewModels.drafts.AllDraftDeparturesViewModel.DraftDepartureRow
 import views.behaviours.{PaginationViewBehaviours, SearchViewBehaviours}
 import views.html.departure.drafts.DashboardView
 
-class DashboardViewSpec extends SearchViewBehaviours with PaginationViewBehaviours[DepartureUserAnswerSummary, AllDraftDeparturesViewModel] {
+class DashboardViewSpec
+    extends SearchViewBehaviours
+    with PaginationViewBehaviours[DepartureUserAnswerSummary, AllDraftDeparturesViewModel] {
 
   override def form: Form[Option[String]] = new DeparturesSearchFormProvider()()
 
@@ -37,9 +39,9 @@ class DashboardViewSpec extends SearchViewBehaviours with PaginationViewBehaviou
     arbitraryAllDraftDeparturesViewModel.arbitrary.sample.value
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): AllDraftDeparturesViewModel =
     viewModel.copy(
       departures = {
@@ -58,10 +60,10 @@ class DashboardViewSpec extends SearchViewBehaviours with PaginationViewBehaviou
     viewWithSpecificPagination(form, viewModel)
 
   override def viewWithSpecificSearchResults(
-    numberOfSearchResults: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int,
-    searchParam: Option[String]
+      numberOfSearchResults: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int,
+      searchParam: Option[String]
   ): HtmlFormat.Appendable =
     viewWithSpecificPagination(
       form.fill(searchParam),
@@ -77,8 +79,8 @@ class DashboardViewSpec extends SearchViewBehaviours with PaginationViewBehaviou
     )
 
   private def viewWithSpecificPagination(
-    form: Form[Option[String]],
-    viewModel: AllDraftDeparturesViewModel
+      form: Form[Option[String]],
+      viewModel: AllDraftDeparturesViewModel
   ): HtmlFormat.Appendable =
     applyView(form, viewModel)
 
@@ -86,8 +88,8 @@ class DashboardViewSpec extends SearchViewBehaviours with PaginationViewBehaviou
     applyView(form, viewModel)
 
   private def applyView(
-    form: Form[Option[String]],
-    viewModel: AllDraftDeparturesViewModel
+      form: Form[Option[String]],
+      viewModel: AllDraftDeparturesViewModel
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[DashboardView]
@@ -95,21 +97,23 @@ class DashboardViewSpec extends SearchViewBehaviours with PaginationViewBehaviou
 
   override def view: HtmlFormat.Appendable = applyView(form, viewModel)
 
-  behave like pageWithFullWidth()
+  behave.like(pageWithFullWidth())
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithSearch(
-    "Search by local reference number (LRN)",
-    "No results found",
-    viewModel.numberOfItemsPerPage
+  behave.like(
+    pageWithSearch(
+      "Search by local reference number (LRN)",
+      "No results found",
+      viewModel.numberOfItemsPerPage
+    )
   )
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
   val drafts: Seq[DepartureUserAnswerSummary] = viewModel.items
 
@@ -125,56 +129,53 @@ class DashboardViewSpec extends SearchViewBehaviours with PaginationViewBehaviou
     tableHeaders.size mustEqual 3
   }
 
-  "must generate correct data in each row" - {
-    rows.toList.zipWithIndex.foreach {
-      case (row, rowIndex) =>
-        val draft: DepartureUserAnswerSummary = drafts(rowIndex)
+  "must generate correct data in each row" -
+    rows.toList.zipWithIndex.foreach { case (row, rowIndex) =>
+      val draft: DepartureUserAnswerSummary = drafts(rowIndex)
 
-        s"when row ${rowIndex + 1}" - {
+      s"when row ${rowIndex + 1}" - {
 
-          def elementWithVisibleText(element: Element, text: String): Unit =
-            element.ownText() mustEqual text
+        def elementWithVisibleText(element: Element, text: String): Unit =
+          element.ownText() mustEqual text
 
-          "Local reference number" - {
+        "Local reference number" - {
 
-            val lrn     = row.selectFirst("td[data-testrole*=-lrn]")
-            val lrnLink = lrn.getElementsByClass("govuk-link").head
+          val lrn     = row.selectFirst("td[data-testrole*=-lrn]")
+          val lrnLink = lrn.getElementsByClass("govuk-link").head
 
-            "must display correct text" in {
-              behave like elementWithVisibleText(lrnLink, draft.lrn.toString)
-            }
+          "must display correct text" in
+            behave.like(elementWithVisibleText(lrnLink, draft.lrn.toString))
 
-            "must have correct href" in {
+          "must have correct href" in {
 
-              val redirectLink = s"${frontendAppConfig.departure}/drafts/${draft.lrn}"
-              lrnLink.attr("href") mustEqual redirectLink
-            }
-          }
-
-          "must display correct days remaining" in {
-            val daysToComplete = row.selectFirst("td[data-testrole*=-daysToComplete]")
-
-            behave like elementWithVisibleText(daysToComplete, draft.expiresInDays.toString)
-          }
-
-          "Delete" - {
-
-            val delete     = row.selectFirst("td[data-testrole*=-delete]")
-            val deleteLink = delete.getElementsByClass("govuk-link").head
-
-            "must display correct text" in {
-              behave like elementWithVisibleText(deleteLink, s"${messages(s"$prefix.table.action.delete")}")
-              val hiddenText = deleteLink.getElementsByClass("govuk-visually-hidden").head
-              hiddenText.text() mustEqual s"Local Reference Number (LRN) ${draft.lrn}"
-            }
-
-            "must have correct href" in {
-              deleteLink.attr("href") mustEqual viewModel.deleteDraftUrl(DraftDepartureRow(draft)).url
-            }
+            val redirectLink = s"${frontendAppConfig.departure}/drafts/${draft.lrn}"
+            lrnLink.attr("href") mustEqual redirectLink
           }
         }
+
+        "must display correct days remaining" in {
+          val daysToComplete = row.selectFirst("td[data-testrole*=-daysToComplete]")
+
+          behave.like(elementWithVisibleText(daysToComplete, draft.expiresInDays.toString))
+        }
+
+        "Delete" - {
+
+          val delete     = row.selectFirst("td[data-testrole*=-delete]")
+          val deleteLink = delete.getElementsByClass("govuk-link").head
+
+          "must display correct text" in {
+            behave.like(elementWithVisibleText(deleteLink, s"${messages(s"$prefix.table.action.delete")}"))
+            val hiddenText = deleteLink.getElementsByClass("govuk-visually-hidden").head
+            hiddenText.text() mustEqual s"Local Reference Number (LRN) ${draft.lrn}"
+          }
+
+          "must have correct href" in {
+            deleteLink.attr("href") mustEqual viewModel.deleteDraftUrl(DraftDepartureRow(draft)).url
+          }
+        }
+      }
     }
-  }
 
   "panel" - {
 

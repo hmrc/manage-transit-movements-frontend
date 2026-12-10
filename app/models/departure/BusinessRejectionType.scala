@@ -38,9 +38,7 @@ object BusinessRejectionType {
     def apply(ie056: CC056CType): DepartureBusinessRejectionType =
       DepartureBusinessRejectionType.apply(ie056.TransitOperation.businessRejectionType)
 
-    implicit val writes: Writes[DepartureBusinessRejectionType] = Writes {
-      x => JsString(x.value)
-    }
+    implicit val writes: Writes[DepartureBusinessRejectionType] = Writes(x => JsString(x.value))
 
   }
 

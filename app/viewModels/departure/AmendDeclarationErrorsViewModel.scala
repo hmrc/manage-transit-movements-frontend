@@ -30,6 +30,7 @@ case class AmendDeclarationErrorsViewModel(lrn: String, mrn: Option[String]) {
 
   def hyperlink(implicit messages: Messages): Option[String] =
     Some(messages("amend.declaration.errors.message.hyperlink.text"))
+
 }
 
 object AmendDeclarationErrorsViewModel {

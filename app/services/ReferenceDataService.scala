@@ -25,7 +25,9 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class ReferenceDataService @Inject() (connector: ReferenceDataConnector) {
 
-  def getCustomsOffice(customsOfficeId: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[CustomsOffice] =
+  def getCustomsOffice(
+      customsOfficeId: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[CustomsOffice] =
     connector
       .getCustomsOffice(customsOfficeId)
       .map(_.resolve())
@@ -35,7 +37,9 @@ class ReferenceDataService @Inject() (connector: ReferenceDataConnector) {
       .getCountry(code)
       .map(_.resolve())
 
-  def getIdentificationType(`type`: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[IdentificationType] =
+  def getIdentificationType(
+      `type`: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[IdentificationType] =
     connector
       .getIdentificationType(`type`)
       .map(_.resolve())
@@ -45,7 +49,9 @@ class ReferenceDataService @Inject() (connector: ReferenceDataConnector) {
       .getNationality(code)
       .map(_.resolve())
 
-  def getQualifierOfIdentification(qualifier: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[QualifierOfIdentification] =
+  def getQualifierOfIdentification(
+      qualifier: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[QualifierOfIdentification] =
     connector
       .getQualifierOfIdentification(qualifier)
       .map(_.resolve())
@@ -56,13 +62,20 @@ class ReferenceDataService @Inject() (connector: ReferenceDataConnector) {
   def getIncidentCode(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[IncidentCode] =
     connector.getIncidentCode(code).map(_.resolve())
 
-  def getRequestedDocumentType(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[RequestedDocumentType] =
+  def getRequestedDocumentType(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[RequestedDocumentType] =
     connector.getRequestedDocumentType(code).map(_.resolve())
 
-  def getFunctionalError(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[FunctionalErrorWithDesc] =
+  def getFunctionalError(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[FunctionalErrorWithDesc] =
     connector.getFunctionalErrorCodesIeCA(code).map(_.resolve())
 
-  def getFunctionalErrorForSender(code: String, messageSender: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[FunctionalErrorWithDesc] = {
+  def getFunctionalErrorForSender(
+      code: String,
+      messageSender: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[FunctionalErrorWithDesc] = {
     val country = messageSender.takeRight(2)
 
     for {
@@ -76,6 +89,9 @@ class ReferenceDataService @Inject() (connector: ReferenceDataConnector) {
     } yield response.resolve()
   }
 
-  def getInvalidGuaranteeReason(code: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[InvalidGuaranteeReason] =
+  def getInvalidGuaranteeReason(
+      code: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[InvalidGuaranteeReason] =
     connector.getInvalidGuaranteeReason(code).map(_.resolve())
+
 }

@@ -19,7 +19,7 @@ package models.referenceData
 import cats.Order
 import models.referenceData.RichComparison
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json.{__, Json, OFormat, Reads}
+import play.api.libs.json.{Json, OFormat, Reads, __}
 
 case class IdentificationType(`type`: String, description: String) {
   override def toString: String = s"$description - ${`type`}"
@@ -28,15 +28,14 @@ case class IdentificationType(`type`: String, description: String) {
 object IdentificationType {
 
   val reads: Reads[IdentificationType] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(IdentificationType.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(IdentificationType.apply)
 
   implicit val format: OFormat[IdentificationType] = Json.format[IdentificationType]
 
-  implicit val order: Order[IdentificationType] = (x: IdentificationType, y: IdentificationType) => (x, y).compareBy(_.description, _.`type`)
+  implicit val order: Order[IdentificationType] = (x: IdentificationType, y: IdentificationType) =>
+    (x, y).compareBy(_.description, _.`type`)
 
   def queryParams(`type`: String): Seq[(String, String)] =
     Seq("keys" -> `type`)
+
 }

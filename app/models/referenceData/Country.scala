@@ -18,7 +18,7 @@ package models.referenceData
 
 import cats.Order
 import play.api.libs.functional.syntax.*
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 case class Country(code: String, description: String) {
   override def toString: String = s"$description - $code"
@@ -27,10 +27,7 @@ case class Country(code: String, description: String) {
 object Country {
 
   val reads: Reads[Country] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(Country.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(Country.apply)
 
   implicit val order: Order[Country] = (x: Country, y: Country) => (x, y).compareBy(_.description, _.code)
 

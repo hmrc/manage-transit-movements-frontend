@@ -28,7 +28,11 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.GoodsNotReleasedP5Helper
 import viewModels.sections.Section.StaticSection
 
-class GoodsNotReleasedP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GoodsNotReleasedP5HelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -36,35 +40,32 @@ class GoodsNotReleasedP5HelperSpec extends SpecBase with AppWithDefaultMockFixtu
 
   "GoodsNotReleasedP5Helper" - {
 
-    "must return a complete section" in {
-      forAll(arbitrary[CC051CType].map {
-        x =>
-          x
-            .copy(TransitOperation =
-              x.TransitOperation.copy(
-                MRN = "someMRN",
-                declarationSubmissionDateAndTime = XMLCalendar("2014-06-09T16:15:04"),
-                noReleaseMotivationCode = "releaseMotivationCode",
-                noReleaseMotivationText = "releaseMotivationText"
-              )
-            )
-      }) {
-        message =>
-          val helper = new GoodsNotReleasedP5Helper(message)
-
-          val result = helper.buildDetailsSection
-
-          result mustEqual StaticSection(
-            sectionTitle = None,
-            rows = List(
-              SummaryListRow(Key(Text("Movement Reference Number (MRN)")), Value(Text("someMRN"))),
-              SummaryListRow(Key(Text("Date and time declaration sent")), Value(Text("09 June 2014 at 4:15pm"))),
-              SummaryListRow(Key(Text("Reason")), Value(Text("releaseMotivationCode"))),
-              SummaryListRow(Key(Text("Description")), Value(Text("releaseMotivationText")))
+    "must return a complete section" in
+      forAll(arbitrary[CC051CType].map { x =>
+        x
+          .copy(TransitOperation =
+            x.TransitOperation.copy(
+              MRN = "someMRN",
+              declarationSubmissionDateAndTime = XMLCalendar("2014-06-09T16:15:04"),
+              noReleaseMotivationCode = "releaseMotivationCode",
+              noReleaseMotivationText = "releaseMotivationText"
             )
           )
+      }) { message =>
+        val helper = new GoodsNotReleasedP5Helper(message)
+
+        val result = helper.buildDetailsSection
+
+        result mustEqual StaticSection(
+          sectionTitle = None,
+          rows = List(
+            SummaryListRow(Key(Text("Movement Reference Number (MRN)")), Value(Text("someMRN"))),
+            SummaryListRow(Key(Text("Date and time declaration sent")), Value(Text("09 June 2014 at 4:15pm"))),
+            SummaryListRow(Key(Text("Reason")), Value(Text("releaseMotivationCode"))),
+            SummaryListRow(Key(Text("Description")), Value(Text("releaseMotivationText")))
+          )
+        )
       }
-    }
   }
 
 }

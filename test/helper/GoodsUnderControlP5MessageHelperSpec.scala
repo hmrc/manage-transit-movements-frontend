@@ -39,7 +39,11 @@ import viewModels.sections.Section.StaticSection
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GoodsUnderControlP5MessageHelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
   val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
@@ -49,43 +53,34 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
 
   "GoodsUnderControlP5MessageHelper" - {
     "buildLRNRow" - {
-      "must return None" in {
-        forAll(arbitrary[CC060CType].map {
-          x =>
-            x.copy(TransitOperation = x.TransitOperation.copy(LRN = None))
-        }) {
+      "must return None" in
+        forAll(arbitrary[CC060CType].map(x => x.copy(TransitOperation = x.TransitOperation.copy(LRN = None)))) {
           message =>
             val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
             val result = helper.buildLRNRow
             result must not be defined
         }
-      }
 
-      "must return SummaryListRow" in {
-        forAll(Gen.alphaNumStr) {
-          lrn =>
-            forAll(arbitrary[CC060CType].map {
-              x =>
-                x.copy(TransitOperation = x.TransitOperation.copy(LRN = Some(lrn)))
-            }) {
-              message =>
-                val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+      "must return SummaryListRow" in
+        forAll(Gen.alphaNumStr) { lrn =>
+          forAll(arbitrary[CC060CType].map(x => x.copy(TransitOperation = x.TransitOperation.copy(LRN = Some(lrn))))) {
+            message =>
+              val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-                val result = helper.buildLRNRow
+              val result = helper.buildLRNRow
 
-                result.value mustEqual SummaryListRow(key = Key("Local Reference Number (LRN)".toText), value = Value(lrn.toText))
-            }
+              result.value mustEqual SummaryListRow(
+                key = Key("Local Reference Number (LRN)".toText),
+                value = Value(lrn.toText)
+              )
+          }
         }
-      }
     }
 
     "buildMRNRow" - {
-      "must return None" in {
-        forAll(arbitrary[CC060CType].map {
-          x =>
-            x.copy(TransitOperation = x.TransitOperation.copy(MRN = None))
-        }) {
+      "must return None" in
+        forAll(arbitrary[CC060CType].map(x => x.copy(TransitOperation = x.TransitOperation.copy(MRN = None)))) {
           message =>
             val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
@@ -93,24 +88,21 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
 
             result must not be defined
         }
-      }
 
-      "must return SummaryListRow" in {
-        forAll(Gen.alphaNumStr) {
-          mrn =>
-            forAll(arbitrary[CC060CType].map {
-              x =>
-                x.copy(TransitOperation = x.TransitOperation.copy(MRN = Some(mrn)))
-            }) {
-              message =>
-                val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+      "must return SummaryListRow" in
+        forAll(Gen.alphaNumStr) { mrn =>
+          forAll(arbitrary[CC060CType].map(x => x.copy(TransitOperation = x.TransitOperation.copy(MRN = Some(mrn))))) {
+            message =>
+              val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-                val result = helper.buildMRNRow
+              val result = helper.buildMRNRow
 
-                result.value mustEqual SummaryListRow(key = Key("Movement Reference Number (MRN)".toText), value = Value(mrn.toText))
-            }
+              result.value mustEqual SummaryListRow(
+                key = Key("Movement Reference Number (MRN)".toText),
+                value = Value(mrn.toText)
+              )
+          }
         }
-      }
     }
 
     "buildDateTimeControllerRow" - {
@@ -118,16 +110,19 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
       "must return SummaryListRow" in {
         val controlNotificationDateAndTime = XMLCalendar("2014-06-09T16:15:04")
 
-        forAll(arbitrary[CC060CType].map {
-          x =>
-            x.copy(TransitOperation = x.TransitOperation.copy(controlNotificationDateAndTime = controlNotificationDateAndTime))
-        }) {
-          message =>
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+        forAll(arbitrary[CC060CType].map { x =>
+          x.copy(TransitOperation =
+            x.TransitOperation.copy(controlNotificationDateAndTime = controlNotificationDateAndTime)
+          )
+        }) { message =>
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.buildDateTimeControlRow
+          val result = helper.buildDateTimeControlRow
 
-            result.value mustEqual SummaryListRow(key = Key("Date and time of control".toText), value = Value("09 June 2014 at 4:15pm".toText))
+          result.value mustEqual SummaryListRow(
+            key = Key("Date and time of control".toText),
+            value = Value("09 June 2014 at 4:15pm".toText)
+          )
         }
       }
     }
@@ -135,60 +130,53 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
     "buildOfficeOfDepartureRow" - {
 
       "must return SummaryListRow with customs office id and code" - {
-        "when reference data call returns a customs office" in {
-          forAll(Gen.alphaNumStr) {
-            customsOfficeId =>
-              forAll(arbitrary[CC060CType].map {
-                x =>
-                  x.copy(CustomsOfficeOfDeparture = x.CustomsOfficeOfDeparture.copy(referenceNumber = customsOfficeId))
-              }) {
-                message =>
-                  when(mockReferenceDataService.getCustomsOffice(eqTo(customsOfficeId))(any(), any()))
-                    .thenReturn(Future.successful(CustomsOffice("22323323", "Office", None, None)))
-
-                  val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
-
-                  val result = helper.buildOfficeOfDepartureRow.futureValue
-
-                  result.value mustEqual SummaryListRow(key = Key("Office of departure".toText), value = Value("Office (22323323)".toText))
-              }
-          }
-        }
-      }
-
-      "must throw an exception" - {
-        "when reference data call returns None" in {
-          forAll(arbitrary[CC060CType]) {
-            message =>
-              val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
-
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-                .thenReturn(Future.failed(new NoReferenceDataFoundException("")))
+        "when reference data call returns a customs office" in
+          forAll(Gen.alphaNumStr) { customsOfficeId =>
+            forAll(arbitrary[CC060CType].map { x =>
+              x.copy(CustomsOfficeOfDeparture = x.CustomsOfficeOfDeparture.copy(referenceNumber = customsOfficeId))
+            }) { message =>
+              when(mockReferenceDataService.getCustomsOffice(eqTo(customsOfficeId))(any(), any()))
+                .thenReturn(Future.successful(CustomsOffice("22323323", "Office", None, None)))
 
               val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-              whenReady(helper.buildOfficeOfDepartureRow.failed) {
-                result => result mustBe a[NoReferenceDataFoundException]
-              }
+              val result = helper.buildOfficeOfDepartureRow.futureValue
+
+              result.value mustEqual SummaryListRow(
+                key = Key("Office of departure".toText),
+                value = Value("Office (22323323)".toText)
+              )
+            }
           }
-        }
+      }
+
+      "must throw an exception" - {
+        "when reference data call returns None" in
+          forAll(arbitrary[CC060CType]) { message =>
+            val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
+
+            when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+              .thenReturn(Future.failed(new NoReferenceDataFoundException("")))
+
+            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+
+            whenReady(helper.buildOfficeOfDepartureRow.failed)(result => result mustBe a[NoReferenceDataFoundException])
+          }
       }
     }
 
     "controlInformationSection" - {
 
-      "must return empty Sequence of Sections" in {
+      "must return empty Sequence of Sections" in
         forAll(arbitrary[CC060CType].map {
           _.copy(TypeOfControls = Nil)
-        }) {
-          message =>
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+        }) { message =>
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.controlInformationSection().futureValue
+          val result = helper.controlInformationSection().futureValue
 
-            result mustEqual Seq.empty
+          result mustEqual Seq.empty
         }
-      }
 
       "must return Sequence of Sections when one typeOfControl is found in referenceData" in {
 
@@ -205,23 +193,30 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
 
         forAll(arbitrary[CC060CType].map {
           _.copy(TypeOfControls = typeOfControls)
-        }) {
-          message =>
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+        }) { message =>
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.controlInformationSection().futureValue
+          val result = helper.controlInformationSection().futureValue
 
-            val firstRow =
-              Seq(SummaryListRow(key = Key("Type".toText), value = Value("44 - Nature and characteristics of the goods".toText)))
-
-            val secondRow = Seq(
-              SummaryListRow(key = Key("Type".toText), value = Value("45".toText)),
-              SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
+          val firstRow =
+            Seq(
+              SummaryListRow(
+                key = Key("Type".toText),
+                value = Value("44 - Nature and characteristics of the goods".toText)
+              )
             )
 
-            val seqSummaryRow = Seq(StaticSection(Some("Control information 1"), firstRow), StaticSection(Some("Control information 2"), secondRow))
+          val secondRow = Seq(
+            SummaryListRow(key = Key("Type".toText), value = Value("45".toText)),
+            SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
+          )
 
-            result mustEqual seqSummaryRow
+          val seqSummaryRow = Seq(
+            StaticSection(Some("Control information 1"), firstRow),
+            StaticSection(Some("Control information 2"), secondRow)
+          )
+
+          result mustEqual seqSummaryRow
         }
       }
 
@@ -240,41 +235,41 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
 
         forAll(arbitrary[CC060CType].map {
           _.copy(TypeOfControls = typeOfControls)
-        }) {
-          message =>
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+        }) { message =>
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.controlInformationSection().futureValue
+          val result = helper.controlInformationSection().futureValue
 
-            val firstRow =
-              Seq(SummaryListRow(key = Key("Type".toText), value = Value("44".toText)))
+          val firstRow =
+            Seq(SummaryListRow(key = Key("Type".toText), value = Value("44".toText)))
 
-            val secondRow = Seq(
-              SummaryListRow(key = Key("Type".toText), value = Value("45".toText)),
-              SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
-            )
+          val secondRow = Seq(
+            SummaryListRow(key = Key("Type".toText), value = Value("45".toText)),
+            SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
+          )
 
-            val seqSummaryRow = Seq(StaticSection(Some("Control information 1"), firstRow), StaticSection(Some("Control information 2"), secondRow))
+          val seqSummaryRow = Seq(
+            StaticSection(Some("Control information 1"), firstRow),
+            StaticSection(Some("Control information 2"), secondRow)
+          )
 
-            result mustEqual seqSummaryRow
+          result mustEqual seqSummaryRow
         }
       }
     }
 
     "documentSection" - {
 
-      "must return empty Sequence of Sections" in {
+      "must return empty Sequence of Sections" in
         forAll(arbitrary[CC060CType].map {
           _.copy(RequestedDocument = Nil)
-        }) {
-          message =>
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+        }) { message =>
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.documentSection().futureValue
+          val result = helper.documentSection().futureValue
 
-            result mustEqual Seq.empty
+          result mustEqual Seq.empty
         }
-      }
 
       "must return Sequence of Sections when RequestedDocumentType is found in referenceData" in {
 
@@ -287,28 +282,32 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
           RequestedDocumentType(2, "C620", Some("Desc1"))
         )
 
-        when(mockReferenceDataService.getRequestedDocumentType("C605")).thenReturn(Future.successful(requestedDocument1))
-        when(mockReferenceDataService.getRequestedDocumentType("C620")).thenReturn(Future.successful(requestedDocument2))
+        when(mockReferenceDataService.getRequestedDocumentType("C605"))
+          .thenReturn(Future.successful(requestedDocument1))
+        when(mockReferenceDataService.getRequestedDocumentType("C620"))
+          .thenReturn(Future.successful(requestedDocument2))
 
         forAll(arbitrary[CC060CType].map {
           _.copy(RequestedDocument = requestedDocuments)
-        }) {
-          message =>
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+        }) { message =>
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.documentSection().futureValue
+          val result = helper.documentSection().futureValue
 
-            val firstRow =
-              Seq(SummaryListRow(key = Key("Type".toText), value = Value("C605 - Information sheet INF3".toText)))
+          val firstRow =
+            Seq(SummaryListRow(key = Key("Type".toText), value = Value("C605 - Information sheet INF3".toText)))
 
-            val secondRow = Seq(
-              SummaryListRow(key = Key("Type".toText), value = Value("C620 - T2LF document".toText)),
-              SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
-            )
+          val secondRow = Seq(
+            SummaryListRow(key = Key("Type".toText), value = Value("C620 - T2LF document".toText)),
+            SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
+          )
 
-            val seqSummaryRow = Seq(StaticSection(Some("Requested document 1"), firstRow), StaticSection(Some("Requested document 2"), secondRow))
+          val seqSummaryRow = Seq(
+            StaticSection(Some("Requested document 1"), firstRow),
+            StaticSection(Some("Requested document 2"), secondRow)
+          )
 
-            result mustEqual seqSummaryRow
+          result mustEqual seqSummaryRow
         }
       }
 
@@ -323,28 +322,32 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
           RequestedDocumentType(2, "C620", Some("Desc1"))
         )
 
-        when(mockReferenceDataService.getRequestedDocumentType("C605")).thenReturn(Future.successful(requestedDocument1))
-        when(mockReferenceDataService.getRequestedDocumentType("C620")).thenReturn(Future.successful(requestedDocument2))
+        when(mockReferenceDataService.getRequestedDocumentType("C605"))
+          .thenReturn(Future.successful(requestedDocument1))
+        when(mockReferenceDataService.getRequestedDocumentType("C620"))
+          .thenReturn(Future.successful(requestedDocument2))
 
         forAll(arbitrary[CC060CType].map {
           _.copy(RequestedDocument = requestedDocuments)
-        }) {
-          message =>
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+        }) { message =>
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.documentSection().futureValue
+          val result = helper.documentSection().futureValue
 
-            val firstRow =
-              Seq(SummaryListRow(key = Key("Type".toText), value = Value("C605".toText)))
+          val firstRow =
+            Seq(SummaryListRow(key = Key("Type".toText), value = Value("C605".toText)))
 
-            val secondRow = Seq(
-              SummaryListRow(key = Key("Type".toText), value = Value("C620".toText)),
-              SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
-            )
+          val secondRow = Seq(
+            SummaryListRow(key = Key("Type".toText), value = Value("C620".toText)),
+            SummaryListRow(key = Key("Description".toText), value = Value("Desc1".toText))
+          )
 
-            val seqSummaryRow = Seq(StaticSection(Some("Requested document 1"), firstRow), StaticSection(Some("Requested document 2"), secondRow))
+          val seqSummaryRow = Seq(
+            StaticSection(Some("Requested document 1"), firstRow),
+            StaticSection(Some("Requested document 2"), secondRow)
+          )
 
-            result mustEqual seqSummaryRow
+          result mustEqual seqSummaryRow
         }
       }
 
@@ -352,34 +355,44 @@ class GoodsUnderControlP5MessageHelperSpec extends SpecBase with AppWithDefaultM
 
     "buildGoodsUnderControlSection" - {
 
-      "must return a Section" in {
-        forAll(arbitrary[CC060CType].map {
-          x =>
-            x
-              .copy(TransitOperation =
-                x.TransitOperation.copy(
-                  LRN = Some("LRN1"),
-                  MRN = Some("MRN1"),
-                  controlNotificationDateAndTime = XMLCalendar("2014-06-09T16:15:04")
-                )
+      "must return a Section" in
+        forAll(arbitrary[CC060CType].map { x =>
+          x
+            .copy(TransitOperation =
+              x.TransitOperation.copy(
+                LRN = Some("LRN1"),
+                MRN = Some("MRN1"),
+                controlNotificationDateAndTime = XMLCalendar("2014-06-09T16:15:04")
               )
-              .copy(CustomsOfficeOfDeparture = CustomsOfficeOfDepartureType05("22323323"))
-        }) {
-          message =>
-            when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(fakeCustomsOffice))
+            )
+            .copy(CustomsOfficeOfDeparture = CustomsOfficeOfDepartureType05("22323323"))
+        }) { message =>
+          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+            .thenReturn(Future.successful(fakeCustomsOffice))
 
-            val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
+          val helper = new GoodsUnderControlP5MessageHelper(message, mockReferenceDataService)
 
-            val result = helper.buildGoodsUnderControlSection().futureValue
+          val result = helper.buildGoodsUnderControlSection().futureValue
 
-            result.sectionTitle must not be defined
+          result.sectionTitle must not be defined
 
-            result.rows.head mustEqual SummaryListRow(key = Key("Local Reference Number (LRN)".toText), value = Value("LRN1".toText))
-            result.rows(1) mustEqual SummaryListRow(key = Key("Movement Reference Number (MRN)".toText), value = Value("MRN1".toText))
-            result.rows(2) mustEqual SummaryListRow(key = Key("Date and time of control".toText), value = Value("09 June 2014 at 4:15pm".toText))
-            result.rows(3) mustEqual SummaryListRow(key = Key("Office of departure".toText), value = Value("Customs Office (1234)".toText))
+          result.rows.head mustEqual SummaryListRow(
+            key = Key("Local Reference Number (LRN)".toText),
+            value = Value("LRN1".toText)
+          )
+          result.rows(1) mustEqual SummaryListRow(
+            key = Key("Movement Reference Number (MRN)".toText),
+            value = Value("MRN1".toText)
+          )
+          result.rows(2) mustEqual SummaryListRow(
+            key = Key("Date and time of control".toText),
+            value = Value("09 June 2014 at 4:15pm".toText)
+          )
+          result.rows(3) mustEqual SummaryListRow(
+            key = Key("Office of departure".toText),
+            value = Value("Customs Office (1234)".toText)
+          )
         }
-      }
     }
   }
 

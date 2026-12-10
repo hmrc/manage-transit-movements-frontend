@@ -52,6 +52,7 @@ class FunctionalErrorsServiceSpec extends SpecBase with AppWithDefaultMockFixtur
     reset(mockDepartureCacheConnector)
     reset(mockReferenceDataService)
   }
+
   import scala.concurrent.ExecutionContext
 
   "FunctionalErrorsService" - {
@@ -377,4 +378,5 @@ class FunctionalErrorsServiceSpec extends SpecBase with AppWithDefaultMockFixtur
       }
     }
   }
+
 }

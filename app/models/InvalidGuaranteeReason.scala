@@ -20,12 +20,13 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.table.TableRow
 
 case class InvalidGuaranteeReason(
-  error: String,
-  furtherInformation: Option[String]
+    error: String,
+    furtherInformation: Option[String]
 ) {
 
   def toTableRow: Seq[TableRow] = Seq(
     TableRow(Text(error)),
     TableRow(Text(furtherInformation.getOrElse("")))
   )
+
 }

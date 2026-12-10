@@ -36,7 +36,11 @@ import views.html.departure.GoodsUnderControlView
 
 import scala.concurrent.Future
 
-class GoodsUnderControlControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GoodsUnderControlControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockGoodsUnderControlViewModelProvider = mock[GoodsUnderControlViewModelProvider]
   private val mockReferenceDataService               = mock[ReferenceDataService]
@@ -62,53 +66,29 @@ class GoodsUnderControlControllerSpec extends SpecBase with AppWithDefaultMockFi
 
   "GoodsUnderControlP5 Controller" - {
 
-    "must return OK and the correct view for a GET when requestedDocuments" in {
-      forAll(listWithMaxLength[RequestedDocumentType]()) {
-        requestedDocuments =>
-          forAll(arbitrary[CC060CType].map(_.copy(RequestedDocument = requestedDocuments))) {
-            message =>
-              val goodsUnderControlRequestedDocumentsController: String =
-                controllers.departure.routes.GoodsUnderControlController.requestedDocuments(departureIdP5, messageId).url
+    "must return OK and the correct view for a GET when requestedDocuments" in
+      forAll(listWithMaxLength[RequestedDocumentType]()) { requestedDocuments =>
+        forAll(arbitrary[CC060CType].map(_.copy(RequestedDocument = requestedDocuments))) { message =>
+          val goodsUnderControlRequestedDocumentsController: String =
+            controllers.departure.routes.GoodsUnderControlController.requestedDocuments(departureIdP5, messageId).url
 
-              when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-              when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-                .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(customsOffice))
-              when(mockGoodsUnderControlViewModelProvider.apply(any(), any())(any(), any(), any()))
-                .thenReturn(Future.successful(GoodsUnderControlViewModel(sections, requestedDocuments = true, Some(lrn.toString), customsOffice)))
-
-              val goodsUnderControlViewModel = new GoodsUnderControlViewModel(sections, true, Some(lrn.toString), customsOffice)
-
-              val request = FakeRequest(GET, goodsUnderControlRequestedDocumentsController)
-
-              val result = route(app, request).value
-
-              status(result) mustEqual OK
-
-              val view = injector.instanceOf[GoodsUnderControlView]
-
-              contentAsString(result) mustEqual
-                view(goodsUnderControlViewModel, departureIdP5)(request, messages).toString
-          }
-      }
-    }
-
-    "must return OK and the correct view for a GET when noRequestedDocuments" in {
-      forAll(arbitrary[CC060CType].map(_.copy(RequestedDocument = Nil))) {
-        message =>
-          val goodsUnderControlNoRequestedDocumentsController: String =
-            controllers.departure.routes.GoodsUnderControlController.noRequestedDocuments(departureIdP5, messageId).url
-
-          when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
+          when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any()))
+            .thenReturn(Future.successful(message))
           when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
             .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(customsOffice))
+          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+            .thenReturn(Future.successful(customsOffice))
           when(mockGoodsUnderControlViewModelProvider.apply(any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(GoodsUnderControlViewModel(sections, requestedDocuments = false, Some(lrn.toString), customsOffice)))
+            .thenReturn(
+              Future.successful(
+                GoodsUnderControlViewModel(sections, requestedDocuments = true, Some(lrn.toString), customsOffice)
+              )
+            )
 
-          val goodsUnderControlViewModel = new GoodsUnderControlViewModel(sections, false, Some(lrn.toString), customsOffice)
+          val goodsUnderControlViewModel =
+            new GoodsUnderControlViewModel(sections, true, Some(lrn.toString), customsOffice)
 
-          val request = FakeRequest(GET, goodsUnderControlNoRequestedDocumentsController)
+          val request = FakeRequest(GET, goodsUnderControlRequestedDocumentsController)
 
           val result = route(app, request).value
 
@@ -118,8 +98,41 @@ class GoodsUnderControlControllerSpec extends SpecBase with AppWithDefaultMockFi
 
           contentAsString(result) mustEqual
             view(goodsUnderControlViewModel, departureIdP5)(request, messages).toString
+        }
       }
-    }
+
+    "must return OK and the correct view for a GET when noRequestedDocuments" in
+      forAll(arbitrary[CC060CType].map(_.copy(RequestedDocument = Nil))) { message =>
+        val goodsUnderControlNoRequestedDocumentsController: String =
+          controllers.departure.routes.GoodsUnderControlController.noRequestedDocuments(departureIdP5, messageId).url
+
+        when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+          .thenReturn(Future.successful(customsOffice))
+        when(mockGoodsUnderControlViewModelProvider.apply(any(), any())(any(), any(), any()))
+          .thenReturn(
+            Future.successful(
+              GoodsUnderControlViewModel(sections, requestedDocuments = false, Some(lrn.toString), customsOffice)
+            )
+          )
+
+        val goodsUnderControlViewModel =
+          new GoodsUnderControlViewModel(sections, false, Some(lrn.toString), customsOffice)
+
+        val request = FakeRequest(GET, goodsUnderControlNoRequestedDocumentsController)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual OK
+
+        val view = injector.instanceOf[GoodsUnderControlView]
+
+        contentAsString(result) mustEqual
+          view(goodsUnderControlViewModel, departureIdP5)(request, messages).toString
+      }
   }
 
 }

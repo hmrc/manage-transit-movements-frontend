@@ -30,29 +30,26 @@ import scala.concurrent.{ExecutionContext, Future}
 import generated.Generated_CC009CTypeFormat
 
 class DepartureNotCancelledController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  viewModelProvider: DepartureNotCancelledViewModelProvider,
-  view: DepartureNotCancelledView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    viewModelProvider: DepartureNotCancelledViewModelProvider,
+    view: DepartureNotCancelledView
 )(implicit val executionContext: ExecutionContext, frontendAppConfig: FrontendAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC009CType](departureId, messageId)).async {
-      implicit request =>
-        buildView(request.messageData, departureId, request.referenceNumbers.localReferenceNumber)
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC009CType](departureId, messageId)).async {
+      implicit request => buildView(request.messageData, departureId, request.referenceNumbers.localReferenceNumber)
     }
 
   private def buildView(
-    ie009: CC009CType,
-    departureId: String,
-    lrn: String
+      ie009: CC009CType,
+      departureId: String,
+      lrn: String
   )(implicit request: Request[?]): Future[Result] =
-    viewModelProvider.apply(ie009, departureId, lrn).map {
-      viewModel => Ok(view(viewModel))
-    }
+    viewModelProvider.apply(ie009, departureId, lrn).map(viewModel => Ok(view(viewModel)))
 
 }

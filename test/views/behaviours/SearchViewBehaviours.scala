@@ -22,23 +22,31 @@ import play.twirl.api.HtmlFormat
 
 trait SearchViewBehaviours extends InputTextViewBehaviours[Option[String]] with ScalaCheckPropertyChecks {
 
-  implicit override val arbitraryT: Arbitrary[Option[String]] = Arbitrary(Gen.some(nonEmptyString))
+  override implicit val arbitraryT: Arbitrary[Option[String]] = Arbitrary(Gen.some(nonEmptyString))
 
   override lazy val validValueString: String = validValue.value
 
-  def viewWithSpecificSearchResults(numberOfSearchResults: Int, currentPage: Int, numberOfItemsPerPage: Int, searchParam: Option[String]): HtmlFormat.Appendable
+  def viewWithSpecificSearchResults(
+      numberOfSearchResults: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int,
+      searchParam: Option[String]
+  ): HtmlFormat.Appendable
 
-  "must contain search div" in {
+  "must contain search div" in
     assertRenderedById(doc, "search")
-  }
 
-  def pageWithSearch(expectedLabelText: String, expectedNumberOfResultsFound: String, numberOfItemsPerPage: Int): Unit = {
+  def pageWithSearch(
+      expectedLabelText: String,
+      expectedNumberOfResultsFound: String,
+      numberOfItemsPerPage: Int
+  ): Unit = {
     "page with a search box" - {
-      behave like pageWithContent("label", expectedLabelText)
+      behave.like(pageWithContent("label", expectedLabelText))
 
-      behave like pageWithInputText()
+      behave.like(pageWithInputText())
 
-      behave like pageWithSubmitButton("Search")
+      behave.like(pageWithSubmitButton("Search"))
     }
 
     val searchParam = nonEmptyString.sample.value
@@ -58,22 +66,22 @@ trait SearchViewBehaviours extends InputTextViewBehaviours[Option[String]] with 
           boldWords(p) mustEqual Seq("1")
         }
 
-        "when there are multiple results" in {
-          forAll(Gen.choose(2, 1000)) {
-            retrieved =>
-              val doc = parseView(
-                viewWithSpecificSearchResults(numberOfSearchResults = retrieved,
-                                              currentPage = 1,
-                                              numberOfItemsPerPage = retrieved,
-                                              searchParam = Some(searchParam)
-                )
+        "when there are multiple results" in
+          forAll(Gen.choose(2, 1000)) { retrieved =>
+            val doc = parseView(
+              viewWithSpecificSearchResults(
+                numberOfSearchResults = retrieved,
+                currentPage = 1,
+                numberOfItemsPerPage = retrieved,
+                searchParam = Some(searchParam)
               )
-              val p = doc.getElementById("results-count")
-              p.text() mustEqual s"Showing $retrieved results matching $searchParam"
-              boldWords(p) mustEqual Seq(retrieved.toString)
+            )
+            val p = doc.getElementById("results-count")
+            p.text() mustEqual s"Showing $retrieved results matching $searchParam"
+            boldWords(p) mustEqual Seq(retrieved.toString)
           }
-        }
       }
     }
   }
+
 }

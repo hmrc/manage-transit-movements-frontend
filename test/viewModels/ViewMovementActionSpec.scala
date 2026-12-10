@@ -23,13 +23,11 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 class ViewMovementActionSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks {
 
   "id" - {
-    "must replace spaces with hyphens and append a reference number" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (href, ref) =>
-          val action = ViewMovementAction(href, "random message key")
-          action.id(ref) mustEqual s"random-message-key-$ref"
+    "must replace spaces with hyphens and append a reference number" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (href, ref) =>
+        val action = ViewMovementAction(href, "random message key")
+        action.id(ref) mustEqual s"random-message-key-$ref"
       }
-    }
   }
 
 }

@@ -26,16 +26,19 @@ import viewModels.pagination.PaginationViewModel
 
 // scalastyle:off method.length
 // scalastyle:off magic.number
-trait PaginationViewBehaviours[A, B <: PaginationViewModel[A]] extends ViewBehaviours with ScalaCheckPropertyChecks with Generators {
+trait PaginationViewBehaviours[A, B <: PaginationViewModel[A]]
+    extends ViewBehaviours
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   val movementsPerPage: Int
 
   val viewModel: B
 
   def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): B
 
   def viewWithSpecificPagination(viewModel: B): HtmlFormat.Appendable
@@ -108,34 +111,29 @@ trait PaginationViewBehaviours[A, B <: PaginationViewModel[A]] extends ViewBehav
             boldWords(p) mustEqual Seq("1")
           }
 
-          "when multiple movements" in {
-            forAll(Gen.choose(2, movementsPerPage)) {
-              numberOfMovements =>
-                val paginationViewModel = buildViewModel(numberOfMovements, 1, movementsPerPage)
-                val doc: Document       = parseView(viewWithSpecificPagination(paginationViewModel))
-                val p                   = doc.getElementById("results-count")
-                p.html() mustEqual paginationViewModel.status
-                boldWords(p) mustEqual Seq(numberOfMovements.toString)
+          "when multiple movements" in
+            forAll(Gen.choose(2, movementsPerPage)) { numberOfMovements =>
+              val paginationViewModel = buildViewModel(numberOfMovements, 1, movementsPerPage)
+              val doc: Document       = parseView(viewWithSpecificPagination(paginationViewModel))
+              val p                   = doc.getElementById("results-count")
+              p.html() mustEqual paginationViewModel.status
+              boldWords(p) mustEqual Seq(numberOfMovements.toString)
             }
-          }
         }
 
-        "when paginated" in {
-          forAll(Gen.choose(2, 10)) {
-            numberOfPages =>
-              val numberOfMovements = movementsPerPage * numberOfPages
-              forAll(Gen.choose(1, numberOfPages)) {
-                currentPage =>
-                  val to                  = currentPage * movementsPerPage
-                  val from                = to - movementsPerPage + 1
-                  val paginationViewModel = buildViewModel(numberOfMovements, currentPage, movementsPerPage)
-                  val doc: Document       = parseView(viewWithSpecificPagination(paginationViewModel))
-                  val p                   = doc.getElementById("results-count")
-                  p.html() mustEqual paginationViewModel.status
-                  boldWords(p) mustEqual Seq(from.toString, to.toString, numberOfMovements.toString)
-              }
+        "when paginated" in
+          forAll(Gen.choose(2, 10)) { numberOfPages =>
+            val numberOfMovements = movementsPerPage * numberOfPages
+            forAll(Gen.choose(1, numberOfPages)) { currentPage =>
+              val to                  = currentPage * movementsPerPage
+              val from                = to - movementsPerPage + 1
+              val paginationViewModel = buildViewModel(numberOfMovements, currentPage, movementsPerPage)
+              val doc: Document       = parseView(viewWithSpecificPagination(paginationViewModel))
+              val p                   = doc.getElementById("results-count")
+              p.html() mustEqual paginationViewModel.status
+              boldWords(p) mustEqual Seq(from.toString, to.toString, numberOfMovements.toString)
+            }
           }
-        }
       }
     }
 

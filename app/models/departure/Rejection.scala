@@ -27,24 +27,24 @@ sealed trait Rejection {
 object Rejection {
 
   case class IE055Rejection(
-    departureId: String
+      departureId: String
   ) extends Rejection
 
   object IE055Rejection {
 
-    implicit val writes: Writes[IE055Rejection] = Writes {
-      rejection =>
-        Json.obj(
-          "type"        -> "IE055",
-          "departureId" -> rejection.departureId
-        )
+    implicit val writes: Writes[IE055Rejection] = Writes { rejection =>
+      Json.obj(
+        "type"        -> "IE055",
+        "departureId" -> rejection.departureId
+      )
     }
+
   }
 
   case class IE056Rejection(
-    departureId: String,
-    businessRejectionType: DepartureBusinessRejectionType,
-    errorPointers: Seq[String]
+      departureId: String,
+      businessRejectionType: DepartureBusinessRejectionType,
+      errorPointers: Seq[String]
   ) extends Rejection
 
   object IE056Rejection {
@@ -56,20 +56,20 @@ object Rejection {
         errorPointers = ie056.FunctionalError.map(_.errorPointer)
       )
 
-    implicit val writes: Writes[IE056Rejection] = Writes {
-      rejection =>
-        Json.obj(
-          "type"                  -> "IE056",
-          "departureId"           -> rejection.departureId,
-          "businessRejectionType" -> rejection.businessRejectionType,
-          "errorPointers"         -> rejection.errorPointers
-        )
+    implicit val writes: Writes[IE056Rejection] = Writes { rejection =>
+      Json.obj(
+        "type"                  -> "IE056",
+        "departureId"           -> rejection.departureId,
+        "businessRejectionType" -> rejection.businessRejectionType,
+        "errorPointers"         -> rejection.errorPointers
+      )
     }
+
   }
 
   case class IE022Rejection(
-    departureId: String,
-    errorPointers: Seq[Option[String]]
+      departureId: String,
+      errorPointers: Seq[Option[String]]
   ) extends Rejection
 
   object IE022Rejection {
@@ -80,13 +80,14 @@ object Rejection {
         errorPointers = ie022.FunctionalError.map(_.errorPointer)
       )
 
-    implicit val writes: Writes[IE022Rejection] = Writes {
-      rejection =>
-        Json.obj(
-          "type"          -> "IE022",
-          "departureId"   -> rejection.departureId,
-          "errorPointers" -> rejection.errorPointers
-        )
+    implicit val writes: Writes[IE022Rejection] = Writes { rejection =>
+      Json.obj(
+        "type"          -> "IE022",
+        "departureId"   -> rejection.departureId,
+        "errorPointers" -> rejection.errorPointers
+      )
     }
+
   }
+
 }

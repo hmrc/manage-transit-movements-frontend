@@ -30,15 +30,13 @@ trait InputTextViewBehaviours[T] extends QuestionViewBehaviours[T] with Generato
     "page with an input text field" - {
       "when rendered" - {
 
-        "must contain an input field" in {
+        "must contain an input field" in
           assert(getElementsByTag(doc, "input").size > 0)
-        }
 
-        "must have the correct class govuk-input" in {
+        "must have the correct class govuk-input" in
           assert(getElementById(doc, "value").hasClass("govuk-input"))
-        }
 
-        behave like pageWithoutErrorSummary()
+        behave.like(pageWithoutErrorSummary())
       }
 
       "when rendered with a valid value" - {
@@ -48,10 +46,10 @@ trait InputTextViewBehaviours[T] extends QuestionViewBehaviours[T] with Generato
           docWithFilledForm.getElementById("value").attr("value") mustEqual validValueString
         }
 
-        behave like pageWithoutErrorSummary(docWithFilledForm)
+        behave.like(pageWithoutErrorSummary(docWithFilledForm))
       }
 
-      behave like pageWithErrorSummary()
+      behave.like(pageWithErrorSummary())
     }
 
 }

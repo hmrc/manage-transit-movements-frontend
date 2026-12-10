@@ -45,4 +45,5 @@ class SummaryListRowHelperSpec extends SpecBase with AppWithDefaultMockFixtures 
       actionItem.attributes("id") should be("id1")
     }
   }
+
 }

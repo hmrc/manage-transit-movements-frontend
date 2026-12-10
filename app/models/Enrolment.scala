@@ -32,11 +32,10 @@ case class Enrolment(key: String, identifierKey: String) {
 object Enrolment {
 
   implicit val configLoader: ConfigLoader[Seq[Enrolment]] = (config: Config, path: String) =>
-    config.getConfigList(path).toList.map {
-      enrolment =>
-        val key           = enrolment.getString("key")
-        val identifierKey = enrolment.getString("identifierKey")
-        Enrolment(key, identifierKey)
+    config.getConfigList(path).toList.map { enrolment =>
+      val key           = enrolment.getString("key")
+      val identifierKey = enrolment.getString("identifierKey")
+      Enrolment(key, identifierKey)
     }
 
 }

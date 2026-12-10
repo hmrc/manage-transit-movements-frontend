@@ -38,9 +38,9 @@ class UnloadingRemarkWithFunctionalErrorsViewSpec
   override val tables: Seq[Table] = Seq(viewModel.table)
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): UnloadingRemarkWithFunctionalErrorsViewModel =
     viewModel.copy(
       functionalErrors = {
@@ -56,46 +56,52 @@ class UnloadingRemarkWithFunctionalErrorsViewSpec
 
   override def view: HtmlFormat.Appendable = applyView(viewModel)
 
-  override def viewWithSpecificPagination(viewModel: UnloadingRemarkWithFunctionalErrorsViewModel): HtmlFormat.Appendable =
+  override def viewWithSpecificPagination(
+      viewModel: UnloadingRemarkWithFunctionalErrorsViewModel
+  ): HtmlFormat.Appendable =
     applyView(viewModel)
 
   private def applyView(
-    viewModel: UnloadingRemarkWithFunctionalErrorsViewModel
+      viewModel: UnloadingRemarkWithFunctionalErrorsViewModel
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[UnloadingRemarkWithFunctionalErrorsView]
       .apply(viewModel, arrivalIdP5, messageId)(fakeRequest, messages)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithoutFormAction()
+  behave.like(pageWithoutFormAction())
 
-  behave like pageWithoutSubmitButton()
+  behave.like(pageWithoutSubmitButton())
 
-  behave like pageWithCaption(viewModel.caption)
+  behave.like(pageWithCaption(viewModel.caption))
 
-  behave like pageWithSpecificContent("paragraph-1", viewModel.paragraph1)
+  behave.like(pageWithSpecificContent("paragraph-1", viewModel.paragraph1))
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph2,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph2,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithSubmitButton("Make unloading remarks")
+  behave.like(pageWithSubmitButton("Make unloading remarks"))
 
-  behave like pageWithLink(
-    "arrival-link",
-    viewModel.hyperlink,
-    routes.ViewAllArrivalsController.onPageLoad(None, None).url
+  behave.like(
+    pageWithLink(
+      "arrival-link",
+      viewModel.hyperlink,
+      routes.ViewAllArrivalsController.onPageLoad(None, None).url
+    )
   )
 
 }

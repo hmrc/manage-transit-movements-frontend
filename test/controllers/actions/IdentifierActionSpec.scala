@@ -30,7 +30,7 @@ import play.api.mvc.{Action, AnyContent, Results}
 import play.api.test.Helpers._
 import uk.gov.hmrc.auth.core._
 import uk.gov.hmrc.auth.core.authorise.{AlternatePredicate, EmptyPredicate, Predicate}
-import uk.gov.hmrc.auth.core.retrieve.{~, Retrieval}
+import uk.gov.hmrc.auth.core.retrieve.{Retrieval, ~}
 import uk.gov.hmrc.auth.{core => authClient}
 import uk.gov.hmrc.http.HeaderCarrier
 
@@ -40,11 +40,12 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
 
   private class Harness(authAction: IdentifierAction) {
 
-    def onPageLoad(f: IdentifierRequest[AnyContent] => Unit): Action[AnyContent] = (stubControllerComponents().actionBuilder andThen authAction) {
-      request =>
+    def onPageLoad(f: IdentifierRequest[AnyContent] => Unit): Action[AnyContent] =
+      stubControllerComponents().actionBuilder.andThen(authAction) { request =>
         f(request)
         Results.Ok
-    }
+      }
+
   }
 
   private val mockAuthConnector: AuthConnector                     = mock[AuthConnector]
@@ -67,17 +68,18 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
 
     "when only new enrolment accepted" - {
 
-      def applicationBuilderWithFake(authorisationException: AuthorisationException): Application = guiceApplicationBuilder()
-        .overrides(
-          bind[EnrolmentStoreConnector].toInstance(mockEnrolmentStoreConnector),
-          bind[AuthConnector].toInstance(new FakeFailingAuthConnector(authorisationException))
-        )
-        .configure(
-          "enrolments.0.key"           -> NEW_ENROLMENT_KEY,
-          "enrolments.0.identifierKey" -> NEW_ENROLMENT_ID_KEY,
-          "enrolments.0.legacy"        -> false
-        )
-        .build()
+      def applicationBuilderWithFake(authorisationException: AuthorisationException): Application =
+        guiceApplicationBuilder()
+          .overrides(
+            bind[EnrolmentStoreConnector].toInstance(mockEnrolmentStoreConnector),
+            bind[AuthConnector].toInstance(new FakeFailingAuthConnector(authorisationException))
+          )
+          .configure(
+            "enrolments.0.key"           -> NEW_ENROLMENT_KEY,
+            "enrolments.0.identifierKey" -> NEW_ENROLMENT_ID_KEY,
+            "enrolments.0.legacy"        -> false
+          )
+          .build()
 
       val applicationBuilderWithMock: Application = guiceApplicationBuilder()
         .overrides(
@@ -107,9 +109,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val app        = applicationBuilderWithFake(new MissingBearerToken)
           val authAction = app.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).get must startWith(frontendAppConfig.loginUrl)
@@ -121,9 +121,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val app        = applicationBuilderWithFake(new BearerTokenExpired)
           val authAction = app.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).get must startWith(frontendAppConfig.loginUrl)
@@ -135,9 +133,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val app        = applicationBuilderWithFake(new InsufficientEnrolments)
           val authAction = app.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedController.onPageLoad().url
@@ -149,9 +145,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val app        = applicationBuilderWithFake(new InsufficientConfidenceLevel)
           val authAction = app.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedController.onPageLoad().url
@@ -163,9 +157,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val app        = applicationBuilderWithFake(new UnsupportedAuthProvider)
           val authAction = app.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedController.onPageLoad().url
@@ -177,9 +169,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val app        = applicationBuilderWithFake(new UnsupportedAffinityGroup)
           val authAction = app.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedController.onPageLoad().url
@@ -191,9 +181,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val app        = applicationBuilderWithFake(new UnsupportedCredentialRole)
           val authAction = app.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedController.onPageLoad().url
@@ -215,9 +203,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
 
           val authAction = applicationBuilderWithMock.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedController.onPageLoad().url
@@ -243,9 +229,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
 
           val authAction = applicationBuilderWithMock.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedWithGroupAccessController.onPageLoad().url
@@ -264,9 +248,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
 
           val authAction = applicationBuilderWithMock.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.UnauthorisedWithGroupAccessController.onPageLoad().url
@@ -285,9 +267,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
 
           val authAction = applicationBuilderWithMock.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual frontendAppConfig.eccEnrolmentSplashPage
@@ -306,9 +286,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
 
           val authAction = applicationBuilderWithMock.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
-          val result = controller.onPageLoad(
-            _ => ()
-          )(fakeRequest)
+          val result     = controller.onPageLoad(_ => ())(fakeRequest)
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual frontendAppConfig.eccEnrolmentSplashPage
@@ -333,10 +311,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
           val authAction = applicationBuilderWithMock.injector.instanceOf[AuthenticatedIdentifierAction]
           val controller = new Harness(authAction)
           val result = controller
-            .onPageLoad {
-              request =>
-                request.eoriNumber mustEqual "456"
-            }
+            .onPageLoad(request => request.eoriNumber mustEqual "456")
             .apply(fakeRequest)
 
           status(result) mustEqual OK
@@ -352,6 +327,7 @@ class IdentifierActionSpec extends SpecBase with AppWithDefaultMockFixtures {
     reset(mockAuthConnector)
     reset(mockEnrolmentStoreConnector)
   }
+
 }
 
 object AuthActionSpec {
@@ -365,6 +341,10 @@ object AuthActionSpec {
 class FakeFailingAuthConnector @Inject() (exceptionToReturn: Throwable) extends AuthConnector {
   val serviceUrl: String = ""
 
-  override def authorise[A](predicate: Predicate, retrieval: Retrieval[A])(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[A] =
+  override def authorise[A](predicate: Predicate, retrieval: Retrieval[A])(
+      implicit hc: HeaderCarrier,
+      ec: ExecutionContext
+  ): Future[A] =
     Future.failed(exceptionToReturn)
+
 }
