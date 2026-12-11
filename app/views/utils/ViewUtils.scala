@@ -36,9 +36,8 @@ object ViewUtils {
       label = Label(
         content = messages(label).toText
       ),
-      errorMessage = field.error.map {
-        e =>
-          ErrorMessage.errorMessageWithDefaultStringsTranslated(content = Text(messages(e.message, e.args*)))
+      errorMessage = field.error.map { e =>
+        ErrorMessage.errorMessageWithDefaultStringsTranslated(content = Text(messages(e.message, e.args*)))
       },
       inputType = "search",
       classes = "govuk-!-width-one-half"
@@ -54,9 +53,11 @@ object ViewUtils {
       }
 
     def withLegend(legend: String, legendIsVisible: Boolean = true): Radios = {
-      val legendClass = if (legendIsVisible) "govuk-fieldset__legend--m" else "govuk-visually-hidden govuk-!-display-inline"
+      val legendClass =
+        if (legendIsVisible) "govuk-fieldset__legend--m" else "govuk-visually-hidden govuk-!-display-inline"
       radios.copy(
-        fieldset = Some(Fieldset(legend = Some(Legend(content = Text(legend), classes = legendClass, isPageHeading = false))))
+        fieldset =
+          Some(Fieldset(legend = Some(Legend(content = Text(legend), classes = legendClass, isPageHeading = false))))
       )
     }
 

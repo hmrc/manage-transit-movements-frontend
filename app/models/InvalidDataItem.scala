@@ -69,7 +69,8 @@ object InvalidDataItem {
       *   the string broken up into a value that is easier to read by:
       *   - Capitalising the first letter
       *   - Retaining consecutive uppercase characters (i.e. acronyms like UCR)
-      *   - Replacing individual uppercase characters with a space and the character in lowercase (i.e. the start of a new word)
+      *   - Replacing individual uppercase characters with a space and the character in lowercase (i.e. the start of a
+      *     new word)
       */
     def separate(str: String): String = {
       @tailrec
@@ -91,4 +92,5 @@ object InvalidDataItem {
 
   implicit val reads: Reads[InvalidDataItem] =
     __.read[JsString].map(_.value).map(InvalidDataItem.apply)
+
 }

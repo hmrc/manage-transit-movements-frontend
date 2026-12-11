@@ -29,16 +29,18 @@ class DraftLockedViewSpec extends ViewBehaviours {
 
   override val prefix: String = "departure.drafts.dashboard.draftLocked"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    "Another person from your organisation is currently working on this declaration. You cannot delete it until they’re finished."
+  behave.like(
+    pageWithContent(
+      "p",
+      "Another person from your organisation is currently working on this declaration. You cannot delete it until they’re finished."
+    )
   )
 
-  behave like pageWithSubmitButton("Return to drafts")
+  behave.like(pageWithSubmitButton("Return to drafts"))
 }

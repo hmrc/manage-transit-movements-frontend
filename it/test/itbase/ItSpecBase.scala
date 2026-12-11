@@ -26,7 +26,13 @@ import play.api.Application
 import play.api.inject.guice.GuiceApplicationBuilder
 import uk.gov.hmrc.http.HeaderCarrier
 
-trait ItSpecBase extends AnyFreeSpec with Matchers with ScalaFutures with OptionValues with GuiceOneServerPerSuite with IntegrationPatience {
+trait ItSpecBase
+    extends AnyFreeSpec
+    with Matchers
+    with ScalaFutures
+    with OptionValues
+    with GuiceOneServerPerSuite
+    with IntegrationPatience {
 
   val lrn: LocalReferenceNumber = LocalReferenceNumber("ABCD1234567890123")
   val mrn: String               = "ABCD1234567890123"
@@ -41,7 +47,8 @@ trait ItSpecBase extends AnyFreeSpec with Matchers with ScalaFutures with Option
     new GuiceApplicationBuilder()
       .configure("metrics.enabled" -> false)
 
-  final override def fakeApplication(): Application =
+  override final def fakeApplication(): Application =
     guiceApplicationBuilder()
       .build()
+
 }

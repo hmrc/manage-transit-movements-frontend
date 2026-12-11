@@ -103,4 +103,5 @@ class ReviewPrelodgedDeclarationErrorsViewModelSpec extends SpecBase with AppWit
       }
     }
   }
+
 }

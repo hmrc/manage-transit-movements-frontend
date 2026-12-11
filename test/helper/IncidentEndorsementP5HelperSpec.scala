@@ -34,7 +34,11 @@ import viewModels.sections.Section.StaticSection
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IncidentEndorsementP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentEndorsementP5HelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val refDataService: ReferenceDataService = mock[ReferenceDataService]
 

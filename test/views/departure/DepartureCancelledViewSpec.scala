@@ -31,20 +31,26 @@ class DepartureCancelledViewSpec extends CheckYourAnswersViewBehaviours with Gen
   override def viewWithSections(sections: Seq[Section]): HtmlFormat.Appendable =
     injector
       .instanceOf[DepartureCancelledView]
-      .apply(DepartureCancelledViewModel(sections, "AB123", CustomsOffice("CD123", "", None, None)))(fakeRequest, messages, frontendAppConfig)
+      .apply(DepartureCancelledViewModel(sections, "AB123", CustomsOffice("CD123", "", None, None)))(
+        fakeRequest,
+        messages,
+        frontendAppConfig
+      )
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "If you have any questions, contact Customs office CD123.")
+  behave.like(pageWithContent("p", "If you have any questions, contact Customs office CD123."))
 
-  behave like pageWithLink(
-    id = "link",
-    expectedText = "Make another departure declaration",
-    expectedHref = frontendAppConfig.departure
+  behave.like(
+    pageWithLink(
+      id = "link",
+      expectedText = "Make another departure declaration",
+      expectedHref = frontendAppConfig.departure
+    )
   )
 
 }

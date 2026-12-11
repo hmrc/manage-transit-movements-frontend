@@ -37,9 +37,9 @@ class ArrivalNotificationWithFunctionalErrorsViewSpec
   override val tables: Seq[Table] = Seq(viewModel.table)
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): ArrivalNotificationWithFunctionalErrorsViewModel =
     viewModel.copy(
       functionalErrors = {
@@ -55,45 +55,52 @@ class ArrivalNotificationWithFunctionalErrorsViewSpec
 
   override def view: HtmlFormat.Appendable = applyView(viewModel)
 
-  override def viewWithSpecificPagination(viewModel: ArrivalNotificationWithFunctionalErrorsViewModel): HtmlFormat.Appendable =
+  override def viewWithSpecificPagination(
+      viewModel: ArrivalNotificationWithFunctionalErrorsViewModel
+  ): HtmlFormat.Appendable =
     applyView(viewModel)
 
   private def applyView(
-    viewModel: ArrivalNotificationWithFunctionalErrorsViewModel
+      viewModel: ArrivalNotificationWithFunctionalErrorsViewModel
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[ArrivalNotificationWithFunctionalErrorsView]
       .apply(viewModel, arrivalIdP5)(fakeRequest, messages, frontendAppConfig)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithCaption(viewModel.caption)
+  behave.like(pageWithCaption(viewModel.caption))
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithoutFormAction()
+  behave.like(pageWithoutFormAction())
 
-  behave like pageWithoutSubmitButton()
+  behave.like(pageWithoutSubmitButton())
 
-  behave like pageWithSpecificContent("paragraph-1", viewModel.paragraph1)
+  behave.like(pageWithSpecificContent("paragraph-1", viewModel.paragraph1))
 
-  behave like pageWithSpecificContent("paragraph-2", viewModel.paragraph2)
+  behave.like(pageWithSpecificContent("paragraph-2", viewModel.paragraph2))
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph3,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph3,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    "arrival-link",
-    viewModel.hyperlink,
-    frontendAppConfig.arrival
+  behave.like(
+    pageWithLink(
+      "arrival-link",
+      viewModel.hyperlink,
+      frontendAppConfig.arrival
+    )
   )
+
 }

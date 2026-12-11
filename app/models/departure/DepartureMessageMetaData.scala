@@ -16,7 +16,7 @@
 
 package models.departure
 
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 import java.time.LocalDateTime
 
@@ -26,11 +26,12 @@ object DepartureMessageMetaData {
 
   implicit lazy val reads: Reads[DepartureMessageMetaData] = {
     import play.api.libs.functional.syntax.*
-    (
-      (__ \ "received").read[LocalDateTime] and
-        (__ \ "type").read[DepartureMessageType] and
-        (__ \ "_links" \ "self" \ "href").read[String].map(_.replace("/customs/transits/", ""))
-    )(DepartureMessageMetaData.apply)
+    (__ \ "received")
+      .read[LocalDateTime]
+      .and((__ \ "type").read[DepartureMessageType])
+      .and((__ \ "_links" \ "self" \ "href").read[String].map(_.replace("/customs/transits/", "")))(
+        DepartureMessageMetaData.apply
+      )
   }
 
 }

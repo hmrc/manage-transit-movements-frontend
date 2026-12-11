@@ -32,55 +32,55 @@ class DepartureMovementMessagesSpec extends SpecBase {
 
       val json =
         Json.parse(s"""
-            |{
-            |   "messages":[
-            |     {
-            |         "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/departures/1/message/messageId1.1"
-            |             }
-            |         },
-            |         "id":"messageId1.1",
-            |         "received":"2022-11-10T09:32:51.459Z",
-            |         "type":"IE015",
-            |         "status" : "Failed"
-            |      },
-            |      {
-            |         "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/departures/1/message/messageId1.2"
-            |             }
-            |         },
-            |         "id":"messageId1.2",
-            |         "received":"2022-11-10T10:32:51.459Z",
-            |         "type":"IE015",
-            |         "status" : "Success"
-            |      },
-            |      {
-            |       "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/departures/1/message/messageId2"
-            |             }
-            |         },
-            |         "id":"messageId2",
-            |         "received":"2022-11-10T11:32:51.459Z",
-            |         "type":"IE028",
-            |         "status" : "Success"
-            |      },
-            |      {
-            |        "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/departures/1/message/messageId3"
-            |             }
-            |         },
-            |         "id":"messageId3",
-            |         "received":"2022-11-10T12:32:51.459Z",
-            |         "type":"IE029",
-            |         "status" : "Success"
-            |      }
-            |   ]
-            |}
-            |""".stripMargin)
+                      |{
+                      |   "messages":[
+                      |     {
+                      |         "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/departures/1/message/messageId1.1"
+                      |             }
+                      |         },
+                      |         "id":"messageId1.1",
+                      |         "received":"2022-11-10T09:32:51.459Z",
+                      |         "type":"IE015",
+                      |         "status" : "Failed"
+                      |      },
+                      |      {
+                      |         "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/departures/1/message/messageId1.2"
+                      |             }
+                      |         },
+                      |         "id":"messageId1.2",
+                      |         "received":"2022-11-10T10:32:51.459Z",
+                      |         "type":"IE015",
+                      |         "status" : "Success"
+                      |      },
+                      |      {
+                      |       "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/departures/1/message/messageId2"
+                      |             }
+                      |         },
+                      |         "id":"messageId2",
+                      |         "received":"2022-11-10T11:32:51.459Z",
+                      |         "type":"IE028",
+                      |         "status" : "Success"
+                      |      },
+                      |      {
+                      |        "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/departures/1/message/messageId3"
+                      |             }
+                      |         },
+                      |         "id":"messageId3",
+                      |         "received":"2022-11-10T12:32:51.459Z",
+                      |         "type":"IE029",
+                      |         "status" : "Success"
+                      |      }
+                      |   ]
+                      |}
+                      |""".stripMargin)
 
       val expectedResult = DepartureMovementMessages(
         NonEmptyList.of(
@@ -121,44 +121,44 @@ class DepartureMovementMessagesSpec extends SpecBase {
 
       val json =
         Json.parse(s"""
-            |{
-            |   "messages":[
-            |      {
-            |        "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/departures/1/message/messageId1"
-            |             }
-            |         },
-            |         "id":"messageId1",
-            |         "received":"2022-11-10T10:32:51.459Z",
-            |         "type":"IE015",
-            |         "status" : "Success"
-            |      },
-            |      {
-            |        "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/departures/1/message/messageId2"
-            |             }
-            |         },
-            |         "id":"messageId2",
-            |         "received":"2022-11-10T11:32:51.459Z",
-            |         "type":"IE028",
-            |         "status" : "Success"
-            |      },
-            |      {
-            |         "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/departures/1/message/messageId3"
-            |             }
-            |         },
-            |         "id":"messageId3",
-            |         "received":"2022-11-10T12:32:51.459Z",
-            |         "type":"IE029",
-            |         "status" : "Success"
-            |      }
-            |   ]
-            |}
-            |""".stripMargin)
+                      |{
+                      |   "messages":[
+                      |      {
+                      |        "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/departures/1/message/messageId1"
+                      |             }
+                      |         },
+                      |         "id":"messageId1",
+                      |         "received":"2022-11-10T10:32:51.459Z",
+                      |         "type":"IE015",
+                      |         "status" : "Success"
+                      |      },
+                      |      {
+                      |        "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/departures/1/message/messageId2"
+                      |             }
+                      |         },
+                      |         "id":"messageId2",
+                      |         "received":"2022-11-10T11:32:51.459Z",
+                      |         "type":"IE028",
+                      |         "status" : "Success"
+                      |      },
+                      |      {
+                      |         "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/departures/1/message/messageId3"
+                      |             }
+                      |         },
+                      |         "id":"messageId3",
+                      |         "received":"2022-11-10T12:32:51.459Z",
+                      |         "type":"IE029",
+                      |         "status" : "Success"
+                      |      }
+                      |   ]
+                      |}
+                      |""".stripMargin)
 
       val expectedResult = DepartureMovementMessages(
         NonEmptyList.of(

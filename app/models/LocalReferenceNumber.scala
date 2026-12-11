@@ -35,18 +35,14 @@ object LocalReferenceNumber {
     }
 
   implicit val reads: Reads[LocalReferenceNumber] =
-    __.read[String].flatMap {
-      str =>
-        LocalReferenceNumber.format(str) match {
-          case Some(lrn) => Reads.pure(lrn)
-          case None      => Reads.failed(s"Invalid Local Reference Number $str")
-        }
+    __.read[String].flatMap { str =>
+      LocalReferenceNumber.format(str) match {
+        case Some(lrn) => Reads.pure(lrn)
+        case None      => Reads.failed(s"Invalid Local Reference Number $str")
+      }
     }
 
-  implicit val writes: Writes[LocalReferenceNumber] = Writes {
-    lrn =>
-      JsString(lrn.value)
-  }
+  implicit val writes: Writes[LocalReferenceNumber] = Writes(lrn => JsString(lrn.value))
 
   implicit lazy val pathBindable: PathBindable[LocalReferenceNumber] = new PathBindable[LocalReferenceNumber] {
 

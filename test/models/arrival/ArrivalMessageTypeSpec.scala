@@ -26,19 +26,15 @@ import play.api.libs.json.{JsError, JsString, JsSuccess, Json}
 class ArrivalMessageTypeSpec extends SpecBase with Generators {
 
   "must deserialize" - {
-    "when given a valid message type" in {
-      forAll(Gen.oneOf(ArrivalMessageType.values)) {
-        arrivalStatus =>
-          JsString(arrivalStatus.toString).validate[ArrivalMessageType] mustEqual JsSuccess(arrivalStatus)
+    "when given a valid message type" in
+      forAll(Gen.oneOf(ArrivalMessageType.values)) { arrivalStatus =>
+        JsString(arrivalStatus.toString).validate[ArrivalMessageType] mustEqual JsSuccess(arrivalStatus)
       }
-    }
 
-    "when given an invalid message type" in {
-      forAll(nonEmptyString) {
-        str =>
-          JsString(str).validate[ArrivalMessageType] mustEqual JsSuccess(UnknownMessageType(str))
+    "when given an invalid message type" in
+      forAll(nonEmptyString) { str =>
+        JsString(str).validate[ArrivalMessageType] mustEqual JsSuccess(UnknownMessageType(str))
       }
-    }
   }
 
   "must not deserialize" - {

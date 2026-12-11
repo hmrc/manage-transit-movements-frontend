@@ -22,7 +22,11 @@ import models.referenceData.CustomsOffice
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import viewModels.departure.CancellationNotificationErrorsViewModel.CancellationNotificationErrorsViewModelProvider
 
-class CancellationNotificationErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class CancellationNotificationErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "CancellationNotificationErrorsViewModel" - {
 
@@ -58,7 +62,9 @@ class CancellationNotificationErrorsViewModelSpec extends SpecBase with AppWithD
         "must return correct message" in {
           val customsOfficeName = "custName"
           val telephoneNo       = Some("123")
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)
+          ).customsOfficeContent
 
           result mustEqual s"Try cancelling the declaration again. Or for more information, contact Customs at $customsOfficeName on ${telephoneNo.get}."
         }
@@ -67,7 +73,9 @@ class CancellationNotificationErrorsViewModelSpec extends SpecBase with AppWithD
       "when customs office found with name and no telephone number" - {
         "must return correct message" in {
           val customsOfficeName = "custName"
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, None, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, None, None)
+          ).customsOfficeContent
 
           result mustEqual s"Try cancelling the declaration again. Or for more information, contact Customs at $customsOfficeName."
         }
@@ -77,7 +85,9 @@ class CancellationNotificationErrorsViewModelSpec extends SpecBase with AppWithD
         "must return correct message" in {
           val customsOfficeName = ""
           val telephoneNo       = Some("123")
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)
+          ).customsOfficeContent
 
           result mustEqual s"Try cancelling the declaration again. Or for more information, contact Customs office $customsReferenceId on ${telephoneNo.get}."
         }
@@ -86,7 +96,9 @@ class CancellationNotificationErrorsViewModelSpec extends SpecBase with AppWithD
       "when customs office found with no telephone number and empty name" - {
         "must return correct message" in {
           val customsOfficeName = ""
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, None, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, None, None)
+          ).customsOfficeContent
 
           result mustEqual s"Try cancelling the declaration again. Or for more information, contact Customs office $customsReferenceId."
         }

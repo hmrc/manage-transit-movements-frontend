@@ -20,7 +20,11 @@ import base.{AppWithDefaultMockFixtures, SpecBase}
 import generators.Generators
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class ViewAllArrivalMovementsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with Generators with ScalaCheckPropertyChecks {
+class ViewAllArrivalMovementsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with Generators
+    with ScalaCheckPropertyChecks {
 
   "Display correct title" - {
 
@@ -52,4 +56,5 @@ class ViewAllArrivalMovementsViewModelSpec extends SpecBase with AppWithDefaultM
       viewModel.heading mustEqual "Arrival notifications"
     }
   }
+
 }

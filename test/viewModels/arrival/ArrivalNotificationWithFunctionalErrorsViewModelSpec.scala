@@ -23,7 +23,11 @@ import models.FunctionalErrors.FunctionalErrorsWithoutSection
 import models.InvalidDataItem
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class ArrivalNotificationWithFunctionalErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ArrivalNotificationWithFunctionalErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mrnString = "MRNAB123"
 

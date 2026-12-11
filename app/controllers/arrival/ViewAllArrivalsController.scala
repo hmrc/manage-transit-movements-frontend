@@ -35,48 +35,46 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ViewAllArrivalsController @Inject() (
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  arrivalMessageService: ArrivalMessageService,
-  arrivalMovementP5Connector: ArrivalMovementConnector,
-  formProvider: ArrivalsSearchFormProvider,
-  view: ViewAllArrivalsView
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    arrivalMessageService: ArrivalMessageService,
+    arrivalMovementP5Connector: ArrivalMovementConnector,
+    formProvider: ArrivalsSearchFormProvider,
+    view: ViewAllArrivalsView
 )(implicit ec: ExecutionContext, appConfig: FrontendAppConfig, paginationConfig: PaginationAppConfig, clock: Clock)
     extends FrontendController(cc)
     with I18nSupport {
 
   private val form = formProvider()
 
-  def onPageLoad(page: Option[Int], mrn: Option[String]): Action[AnyContent] = (Action andThen actions.identify()).async {
-    implicit request =>
-      buildView(form.fillAndValidate(mrn), page, mrn)
-  }
+  def onPageLoad(page: Option[Int], mrn: Option[String]): Action[AnyContent] =
+    Action.andThen(actions.identify()).async(implicit request => buildView(form.fillAndValidate(mrn), page, mrn))
 
-  def onSubmit(page: Option[Int]): Action[AnyContent] = (Action andThen actions.identify()).async {
-    implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => buildView(formWithErrors, page, None),
-          value => {
-            val mrn: Option[String] = value.filter(_.trim.nonEmpty)
-            Future.successful(Redirect(routes.ViewAllArrivalsController.onPageLoad(None, mrn)))
-          }
-        )
+  def onSubmit(page: Option[Int]): Action[AnyContent] = Action.andThen(actions.identify()).async { implicit request =>
+    form
+      .bindFromRequest()
+      .fold(
+        formWithErrors => buildView(formWithErrors, page, None),
+        value => {
+          val mrn: Option[String] = value.filter(_.trim.nonEmpty)
+          Future.successful(Redirect(routes.ViewAllArrivalsController.onPageLoad(None, mrn)))
+        }
+      )
   }
 
   private def buildView(
-    form: Form[Option[String]],
-    page: Option[Int],
-    searchParam: Option[String]
+      form: Form[Option[String]],
+      page: Option[Int],
+      searchParam: Option[String]
   )(implicit request: IdentifierRequest[?]): Future[Result] = {
     val currentPage = page.getOrElse(1)
 
     def getMovements(searchParam: Option[String])(block: HtmlFormat.Appendable => Result): Future[Result] =
-      arrivalMovementP5Connector.getAllMovementsForSearchQuery(currentPage, paginationConfig.numberOfMovements, searchParam).flatMap {
-        case Some(movements) =>
-          arrivalMessageService.getLatestMessagesForMovements(movements).map {
-            movementsAndMessages =>
+      arrivalMovementP5Connector
+        .getAllMovementsForSearchQuery(currentPage, paginationConfig.numberOfMovements, searchParam)
+        .flatMap {
+          case Some(movements) =>
+            arrivalMessageService.getLatestMessagesForMovements(movements).map { movementsAndMessages =>
               // TODO - pass `movementsAndMessages` into view model and do the mapping in there
               val arrivals: Seq[ViewArrival] = movementsAndMessages.map(ViewArrival(_))
 
@@ -89,10 +87,10 @@ class ViewAllArrivalsController @Inject() (
               )
 
               block(view(form, viewModel))
-          }
-        case None =>
-          Future.successful(Redirect(controllers.routes.ErrorController.technicalDifficulties()))
-      }
+            }
+          case None =>
+            Future.successful(Redirect(controllers.routes.ErrorController.technicalDifficulties()))
+        }
 
     if (form.hasErrors) {
       getMovements(None)(BadRequest(_))
@@ -100,4 +98,5 @@ class ViewAllArrivalsController @Inject() (
       getMovements(searchParam)(Ok(_))
     }
   }
+
 }

@@ -23,6 +23,6 @@ object LockCheck {
   sealed trait LockCheckSuccess extends LockCheck
 
   case object LockCheckFailure extends LockCheck
-  case object Locked extends LockCheckSuccess
-  case object Unlocked extends LockCheckSuccess
+  case object Locked           extends LockCheckSuccess
+  case object Unlocked         extends LockCheckSuccess
 }

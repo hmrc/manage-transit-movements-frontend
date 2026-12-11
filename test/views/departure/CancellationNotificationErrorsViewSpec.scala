@@ -33,20 +33,22 @@ class CancellationNotificationErrorsViewSpec extends ViewBehaviours {
 
   override val prefix: String = "cancellation.notification.errors.message"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithCaption("LRN: AB123")
+  behave.like(pageWithCaption("LRN: AB123"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "There are one or more errors with the cancellation of this declaration.")
+  behave.like(pageWithContent("p", "There are one or more errors with the cancellation of this declaration."))
 
-  behave like pageWithLink(
-    id = "view-departure-declaration",
-    expectedText = "View departure declarations",
-    expectedHref = controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url
+  behave.like(
+    pageWithLink(
+      id = "view-departure-declaration",
+      expectedText = "View departure declarations",
+      expectedHref = controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url
+    )
   )
 
 }

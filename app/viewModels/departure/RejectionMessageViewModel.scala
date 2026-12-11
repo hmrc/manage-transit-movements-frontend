@@ -25,34 +25,35 @@ import play.api.mvc.Call
 import viewModels.pagination.ErrorPaginationViewModel
 
 case class RejectionMessageViewModel(
-  title: String,
-  heading: String,
-  caption: String,
-  paragraph1Prefix: String,
-  paragraph1: String,
-  paragraph2: String,
-  hyperlink: Option[String],
-  functionalErrors: FunctionalErrorsWithSection,
-  currentPage: Int,
-  numberOfItemsPerPage: Int,
-  departureId: String,
-  messageId: String
+    title: String,
+    heading: String,
+    caption: String,
+    paragraph1Prefix: String,
+    paragraph1: String,
+    paragraph2: String,
+    hyperlink: Option[String],
+    functionalErrors: FunctionalErrorsWithSection,
+    currentPage: Int,
+    numberOfItemsPerPage: Int,
+    departureId: String,
+    messageId: String
 ) extends ErrorPaginationViewModel[FunctionalErrorWithSection, FunctionalErrorsWithSection] {
 
   override def href(page: Int): Call =
     routes.RejectionMessageController.onPageLoad(Some(page), departureId, messageId)
+
 }
 
 object RejectionMessageViewModel {
 
   def apply(
-    functionalErrors: FunctionalErrorsWithSection,
-    lrn: String,
-    businessRejectionType: DepartureBusinessRejectionType,
-    currentPage: Option[Int],
-    numberOfErrorsPerPage: Int,
-    departureId: String,
-    messageId: String
+      functionalErrors: FunctionalErrorsWithSection,
+      lrn: String,
+      businessRejectionType: DepartureBusinessRejectionType,
+      currentPage: Option[Int],
+      numberOfErrorsPerPage: Int,
+      departureId: String,
+      messageId: String
   )(implicit messages: Messages): RejectionMessageViewModel = {
 
     val multipleErrors: Boolean = functionalErrors.multipleErrors
@@ -94,4 +95,5 @@ object RejectionMessageViewModel {
       messageId = messageId
     )
   }
+
 }

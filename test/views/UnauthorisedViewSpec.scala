@@ -27,11 +27,11 @@ class UnauthorisedViewSpec extends ViewBehaviours {
 
   override val prefix: String = "unauthorised"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithoutBackLink()
+  behave.like(pageWithoutBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "You must have an account with an activated EORI number.")
+  behave.like(pageWithContent("p", "You must have an account with an activated EORI number."))
 }

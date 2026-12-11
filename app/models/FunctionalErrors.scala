@@ -47,9 +47,12 @@ sealed trait FunctionalErrors[T <: FunctionalError] {
 
 object FunctionalErrors {
 
-  case class FunctionalErrorsWithSection(value: Seq[FunctionalErrorWithSection]) extends FunctionalErrors[FunctionalErrorWithSection] {
+  case class FunctionalErrorsWithSection(value: Seq[FunctionalErrorWithSection])
+      extends FunctionalErrors[FunctionalErrorWithSection] {
 
-    override def update(f: Seq[FunctionalErrorWithSection] => Seq[FunctionalErrorWithSection]): FunctionalErrors[FunctionalErrorWithSection] =
+    override def update(
+        f: Seq[FunctionalErrorWithSection] => Seq[FunctionalErrorWithSection]
+    ): FunctionalErrors[FunctionalErrorWithSection] =
       this.copy(value = f(value))
 
     override def head(implicit messages: Messages): Seq[HeadCell] = Seq(
@@ -59,17 +62,22 @@ object FunctionalErrors {
       HeadCell(Text(messages("error.table.pointer"))),
       HeadCell(Text(messages("error.table.attributeValue")))
     )
+
   }
 
   object FunctionalErrorsWithSection {
 
     implicit val reads: Reads[FunctionalErrorsWithSection] =
       __.read[Seq[FunctionalErrorWithSection]].map(FunctionalErrorsWithSection.apply)
+
   }
 
-  case class FunctionalErrorsWithoutSection(value: Seq[FunctionalErrorWithoutSection]) extends FunctionalErrors[FunctionalErrorWithoutSection] {
+  case class FunctionalErrorsWithoutSection(value: Seq[FunctionalErrorWithoutSection])
+      extends FunctionalErrors[FunctionalErrorWithoutSection] {
 
-    override def update(f: Seq[FunctionalErrorWithoutSection] => Seq[FunctionalErrorWithoutSection]): FunctionalErrors[FunctionalErrorWithoutSection] =
+    override def update(
+        f: Seq[FunctionalErrorWithoutSection] => Seq[FunctionalErrorWithoutSection]
+    ): FunctionalErrors[FunctionalErrorWithoutSection] =
       this.copy(value = f(value))
 
     override def head(implicit messages: Messages): Seq[HeadCell] = Seq(
@@ -78,5 +86,7 @@ object FunctionalErrors {
       HeadCell(Text(messages("error.table.pointer"))),
       HeadCell(Text(messages("error.table.attributeValue")))
     )
+
   }
+
 }

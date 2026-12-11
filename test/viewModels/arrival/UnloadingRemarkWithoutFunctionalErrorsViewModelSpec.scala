@@ -22,7 +22,11 @@ import models.referenceData.CustomsOffice
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import viewModels.arrival.UnloadingRemarkWithoutFunctionalErrorsViewModel.UnloadingRemarkWithoutFunctionalErrorsViewModelProvider
 
-class UnloadingRemarkWithoutFunctionalErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class UnloadingRemarkWithoutFunctionalErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "UnloadingRemarkWithoutFunctionalErrorsViewModel" - {
 
@@ -59,7 +63,9 @@ class UnloadingRemarkWithoutFunctionalErrorsViewModelSpec extends SpecBase with 
           val customsOfficeName = "custName"
           val telephoneNo       = Some("123")
           val email             = Some("test123@email.com")
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, email)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, email)
+          ).customsOfficeContent
 
           result mustEqual s"Try making the unloading remarks again. Or for more information, contact Customs at $customsOfficeName on ${telephoneNo.get}."
         }
@@ -68,7 +74,9 @@ class UnloadingRemarkWithoutFunctionalErrorsViewModelSpec extends SpecBase with 
       "when customs office found with name and no telephone number" - {
         "must return correct message" in {
           val customsOfficeName = "custName"
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, None, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, None, None)
+          ).customsOfficeContent
 
           result mustEqual s"Try making the unloading remarks again. Or for more information, contact Customs at $customsOfficeName."
         }
@@ -78,7 +86,9 @@ class UnloadingRemarkWithoutFunctionalErrorsViewModelSpec extends SpecBase with 
         "must return correct message" in {
           val customsOfficeName = ""
           val telephoneNo       = Some("123")
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, telephoneNo, None)
+          ).customsOfficeContent
 
           result mustEqual s"Try making the unloading remarks again. Or for more information, contact Customs office $customsReferenceId on ${telephoneNo.get}."
         }
@@ -87,7 +97,9 @@ class UnloadingRemarkWithoutFunctionalErrorsViewModelSpec extends SpecBase with 
       "when customs office found with no telephone number and empty name" - {
         "must return correct message" in {
           val customsOfficeName = ""
-          val result            = viewModel(customsOffice = CustomsOffice(customsReferenceId, customsOfficeName, None, None)).customsOfficeContent
+          val result = viewModel(customsOffice =
+            CustomsOffice(customsReferenceId, customsOfficeName, None, None)
+          ).customsOfficeContent
 
           result mustEqual s"Try making the unloading remarks again. Or for more information, contact Customs office $customsReferenceId."
         }

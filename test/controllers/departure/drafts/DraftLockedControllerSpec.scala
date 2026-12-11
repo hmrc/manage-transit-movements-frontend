@@ -52,7 +52,10 @@ class DraftLockedControllerSpec extends SpecBase with AppWithDefaultMockFixtures
       val result = route(app, request).value
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual controllers.departure.drafts.routes.DashboardController.onPageLoad(None, None).url
+      redirectLocation(result).value mustEqual controllers.departure.drafts.routes.DashboardController
+        .onPageLoad(None, None)
+        .url
     }
   }
+
 }

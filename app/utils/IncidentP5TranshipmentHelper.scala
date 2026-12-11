@@ -27,8 +27,8 @@ import viewModels.sections.Section.StaticSection
 import scala.concurrent.{ExecutionContext, Future}
 
 class IncidentP5TranshipmentHelper(
-  transhipment: TranshipmentType,
-  refDataService: ReferenceDataService
+    transhipment: TranshipmentType,
+    refDataService: ReferenceDataService
 )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier)
     extends DeparturesP5MessageHelper
     with Logging {
@@ -45,29 +45,27 @@ class IncidentP5TranshipmentHelper(
   def identificationTypeRow: Future[Option[SummaryListRow]] =
     refDataService
       .getIdentificationType(transhipment.TransportMeans.typeOfIdentification)
-      .map {
-        identificationType =>
-          buildRowFromAnswer[String](
-            answer = Some(identificationType.description),
-            formatAnswer = formatAsText,
-            prefix = "departure.notification.incident.index.identificationType",
-            id = None,
-            call = None
-          )
+      .map { identificationType =>
+        buildRowFromAnswer[String](
+          answer = Some(identificationType.description),
+          formatAnswer = formatAsText,
+          prefix = "departure.notification.incident.index.identificationType",
+          id = None,
+          call = None
+        )
       }
 
   def registeredCountryRow: Future[Option[SummaryListRow]] =
     refDataService
       .getNationality(transhipment.TransportMeans.nationality)
-      .map {
-        nationality =>
-          buildRowFromAnswer[String](
-            answer = Some(nationality.description),
-            formatAnswer = formatAsText,
-            prefix = "departure.notification.incident.index.registeredCountry",
-            id = None,
-            call = None
-          )
+      .map { nationality =>
+        buildRowFromAnswer[String](
+          answer = Some(nationality.description),
+          formatAnswer = formatAsText,
+          prefix = "departure.notification.incident.index.registeredCountry",
+          id = None,
+          call = None
+        )
       }
 
   def replacementMeansOfTransportSection: Future[StaticSection] =

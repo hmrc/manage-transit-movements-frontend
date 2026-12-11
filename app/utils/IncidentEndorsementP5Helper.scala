@@ -28,8 +28,8 @@ import javax.xml.datatype.XMLGregorianCalendar
 import scala.concurrent.{ExecutionContext, Future}
 
 class IncidentEndorsementP5Helper(
-  endorsementType: EndorsementType02,
-  refDataService: ReferenceDataService
+    endorsementType: EndorsementType02,
+    refDataService: ReferenceDataService
 )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier)
     extends DeparturesP5MessageHelper
     with Logging {
@@ -55,15 +55,14 @@ class IncidentEndorsementP5Helper(
   def endorsementCountryRow: Future[Option[SummaryListRow]] =
     refDataService
       .getCountry(endorsementType.country)
-      .map {
-        country =>
-          buildRowFromAnswer[String](
-            answer = Some(country.description),
-            formatAnswer = formatAsText,
-            prefix = "departure.notification.incident.index.endorsementCountry",
-            id = None,
-            call = None
-          )
+      .map { country =>
+        buildRowFromAnswer[String](
+          answer = Some(country.description),
+          formatAnswer = formatAsText,
+          prefix = "departure.notification.incident.index.endorsementCountry",
+          id = None,
+          call = None
+        )
       }
 
   def locationRow: Option[SummaryListRow] =

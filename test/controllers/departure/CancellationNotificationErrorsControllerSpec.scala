@@ -34,13 +34,18 @@ import views.html.departure.CancellationNotificationErrorsView
 
 import scala.concurrent.Future
 
-class CancellationNotificationErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class CancellationNotificationErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService               = mock[DepartureMessageService]
   private val mockCacheService: DepartureCacheConnector = mock[DepartureCacheConnector]
   private val mockReferenceDataService                  = mock[ReferenceDataService]
 
-  lazy val controllerRoute: String = controllers.departure.routes.CancellationNotificationErrorsController.onPageLoad(departureIdP5, messageId).url
+  lazy val controllerRoute: String =
+    controllers.departure.routes.CancellationNotificationErrorsController.onPageLoad(departureIdP5, messageId).url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -58,46 +63,48 @@ class CancellationNotificationErrorsControllerSpec extends SpecBase with AppWith
 
   "CancellationNotificationErrorsController" - {
 
-    "must return OK and the correct view for a GET when no Errors" in {
-      forAll(arbitrary[CC056CType].map(_.copy(FunctionalError = Nil))) {
-        message =>
-          when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any())).thenReturn(Future.successful(departureReferenceNumbers))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(fakeCustomsOffice))
+    "must return OK and the correct view for a GET when no Errors" in
+      forAll(arbitrary[CC056CType].map(_.copy(FunctionalError = Nil))) { message =>
+        when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(departureReferenceNumbers))
+        when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+          .thenReturn(Future.successful(fakeCustomsOffice))
 
-          val cancellationNotificationErrorsP5ViewModel = new CancellationNotificationErrorsViewModel(lrn.value, fakeCustomsOffice)
+        val cancellationNotificationErrorsP5ViewModel =
+          new CancellationNotificationErrorsViewModel(lrn.value, fakeCustomsOffice)
+
+        val request = FakeRequest(GET, controllerRoute)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual OK
+
+        val view = injector.instanceOf[CancellationNotificationErrorsView]
+
+        contentAsString(result) mustEqual
+          view(cancellationNotificationErrorsP5ViewModel)(request, messages).toString
+      }
+
+    "must redirect to technical difficulties page when functionalErrors is between 1 to 10" in
+      forAll(listWithMaxLength[FunctionalErrorType02]()) { functionalErrors =>
+        forAll(arbitrary[CC056CType].map(_.copy(FunctionalError = functionalErrors))) { message =>
+          when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
+            .thenReturn(Future.successful(message))
+          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+            .thenReturn(Future.successful(departureReferenceNumbers))
+          when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+            .thenReturn(Future.successful(fakeCustomsOffice))
 
           val request = FakeRequest(GET, controllerRoute)
 
           val result = route(app, request).value
 
-          status(result) mustEqual OK
-
-          val view = injector.instanceOf[CancellationNotificationErrorsView]
-
-          contentAsString(result) mustEqual
-            view(cancellationNotificationErrorsP5ViewModel)(request, messages).toString
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
+        }
       }
-    }
-
-    "must redirect to technical difficulties page when functionalErrors is between 1 to 10" in {
-      forAll(listWithMaxLength[FunctionalErrorType02]()) {
-        functionalErrors =>
-          forAll(arbitrary[CC056CType].map(_.copy(FunctionalError = functionalErrors))) {
-            message =>
-              when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-              when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any())).thenReturn(Future.successful(departureReferenceNumbers))
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(fakeCustomsOffice))
-
-              val request = FakeRequest(GET, controllerRoute)
-
-              val result = route(app, request).value
-
-              status(result) mustEqual SEE_OTHER
-              redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
-          }
-      }
-    }
   }
 
 }

@@ -27,19 +27,15 @@ class AvailabilitySpec extends SpecBase with ScalaCheckPropertyChecks with Gener
   "apply" - {
 
     "must return NonEmpty" - {
-      "when non-empty list of departures" in {
-        forAll(listWithMaxLength[Seq[DepartureMovement]]()) {
-          departures =>
-            Availability.apply(Some(departures)) mustEqual Availability.NonEmpty
+      "when non-empty list of departures" in
+        forAll(listWithMaxLength[Seq[DepartureMovement]]()) { departures =>
+          Availability.apply(Some(departures)) mustEqual Availability.NonEmpty
         }
-      }
 
-      "when non-empty list of arrivals" in {
-        forAll(listWithMaxLength[Seq[ArrivalMovement]]()) {
-          arrivals =>
-            Availability.apply(Some(arrivals)) mustEqual Availability.NonEmpty
+      "when non-empty list of arrivals" in
+        forAll(listWithMaxLength[Seq[ArrivalMovement]]()) { arrivals =>
+          Availability.apply(Some(arrivals)) mustEqual Availability.NonEmpty
         }
-      }
     }
 
     "must return Empty" - {

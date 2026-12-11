@@ -24,17 +24,17 @@ import play.api.mvc.Call
 import viewModels.pagination.ErrorPaginationViewModel
 
 case class ReviewCancellationErrorsViewModel(
-  title: String,
-  heading: String,
-  caption: String,
-  paragraph1: String,
-  paragraph2: String,
-  hyperlink: String,
-  functionalErrors: FunctionalErrorsWithoutSection,
-  currentPage: Int,
-  numberOfItemsPerPage: Int,
-  departureId: String,
-  messageId: String
+    title: String,
+    heading: String,
+    caption: String,
+    paragraph1: String,
+    paragraph2: String,
+    hyperlink: String,
+    functionalErrors: FunctionalErrorsWithoutSection,
+    currentPage: Int,
+    numberOfItemsPerPage: Int,
+    departureId: String,
+    messageId: String
 ) extends ErrorPaginationViewModel[FunctionalErrorWithoutSection, FunctionalErrorsWithoutSection] {
 
   override def href(page: Int): Call =
@@ -42,17 +42,18 @@ case class ReviewCancellationErrorsViewModel(
 
   val viewDeparturesLink: String =
     routes.ViewAllDeparturesController.onPageLoad(None, None).url
+
 }
 
 object ReviewCancellationErrorsViewModel {
 
   def apply(
-    functionalErrors: FunctionalErrorsWithoutSection,
-    lrn: String,
-    currentPage: Option[Int],
-    numberOfErrorsPerPage: Int,
-    departureId: String,
-    messageId: String
+      functionalErrors: FunctionalErrorsWithoutSection,
+      lrn: String,
+      currentPage: Option[Int],
+      numberOfErrorsPerPage: Int,
+      departureId: String,
+      messageId: String
   )(implicit messages: Messages): ReviewCancellationErrorsViewModel = {
 
     val multipleErrors: Boolean = functionalErrors.multipleErrors
@@ -83,4 +84,5 @@ object ReviewCancellationErrorsViewModel {
       messageId = messageId
     )
   }
+
 }

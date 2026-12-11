@@ -30,9 +30,12 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps}
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class DeparturesDraftsConnector @Inject() (config: FrontendAppConfig, http: HttpClientV2)(implicit ec: ExecutionContext) extends Logging {
+class DeparturesDraftsConnector @Inject() (config: FrontendAppConfig, http: HttpClientV2)(implicit ec: ExecutionContext)
+    extends Logging {
 
-  private def getDeparturesSummary(queryParams: Seq[(String, String)])(implicit hc: HeaderCarrier): Future[Option[DeparturesSummary]] = {
+  private def getDeparturesSummary(
+      queryParams: Seq[(String, String)]
+  )(implicit hc: HeaderCarrier): Future[Option[DeparturesSummary]] = {
     val url = url"${config.departureCacheUrl}/user-answers?${queryParams :+ ("state" -> "notSubmitted")}"
 
     http
@@ -52,7 +55,9 @@ class DeparturesDraftsConnector @Inject() (config: FrontendAppConfig, http: Http
   def getAllDeparturesSummary(limit: Limit, skip: Skip)(implicit hc: HeaderCarrier): Future[Option[DeparturesSummary]] =
     getDeparturesSummary(Seq("limit" -> limit.value.toString, "skip" -> skip.value.toString))
 
-  def getLRNs(partialLRN: String, skip: Skip, limit: Limit)(implicit hc: HeaderCarrier): Future[Option[DeparturesSummary]] =
+  def getLRNs(partialLRN: String, skip: Skip, limit: Limit)(
+      implicit hc: HeaderCarrier
+  ): Future[Option[DeparturesSummary]] =
     getDeparturesSummary(Seq("lrn" -> partialLRN, "limit" -> limit.value.toString, "skip" -> skip.value.toString))
 
   def lrnFuzzySearch(lrn: String, limit: Limit)(implicit hc: HeaderCarrier): Future[Option[DeparturesSummary]] =

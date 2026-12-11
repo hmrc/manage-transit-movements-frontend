@@ -32,7 +32,11 @@ import views.html.WhatDoYouWantToDoView
 
 import scala.concurrent.Future
 
-class WhatDoYouWantToDoControllerSpec extends SpecBase with ScalaCheckPropertyChecks with AppWithDefaultMockFixtures with Generators {
+class WhatDoYouWantToDoControllerSpec
+    extends SpecBase
+    with ScalaCheckPropertyChecks
+    with AppWithDefaultMockFixtures
+    with Generators {
 
   private lazy val mockWhatDoYouWantToDoService: WhatDoYouWantToDoService = mock[WhatDoYouWantToDoService]
 
@@ -50,42 +54,39 @@ class WhatDoYouWantToDoControllerSpec extends SpecBase with ScalaCheckPropertyCh
 
   "WhatDoYouWantToDo Controller" - {
 
-    "must return OK and the correct view for a GET" in {
-
+    "must return OK and the correct view for a GET" in
       forAll(
         arbitrary[Feature],
         arbitrary[Feature],
         arbitrary[Feature]
-      ) {
-        (arrivalsFeature, departuresFeature, draftDeparturesFeature) =>
-          beforeEach()
+      ) { (arrivalsFeature, departuresFeature, draftDeparturesFeature) =>
+        beforeEach()
 
-          when(mockWhatDoYouWantToDoService.fetchArrivalsFeature()(any(), any()))
-            .thenReturn(Future.successful(arrivalsFeature))
+        when(mockWhatDoYouWantToDoService.fetchArrivalsFeature()(any(), any()))
+          .thenReturn(Future.successful(arrivalsFeature))
 
-          when(mockWhatDoYouWantToDoService.fetchDeparturesFeature()(any(), any()))
-            .thenReturn(Future.successful(departuresFeature))
+        when(mockWhatDoYouWantToDoService.fetchDeparturesFeature()(any(), any()))
+          .thenReturn(Future.successful(departuresFeature))
 
-          when(mockWhatDoYouWantToDoService.fetchDraftDepartureFeature()(any(), any()))
-            .thenReturn(Future.successful(draftDeparturesFeature))
+        when(mockWhatDoYouWantToDoService.fetchDraftDepartureFeature()(any(), any()))
+          .thenReturn(Future.successful(draftDeparturesFeature))
 
-          val request = FakeRequest(GET, routes.WhatDoYouWantToDoController.onPageLoad().url)
-          val result  = route(app, request).value
+        val request = FakeRequest(GET, routes.WhatDoYouWantToDoController.onPageLoad().url)
+        val result  = route(app, request).value
 
-          val view = injector.instanceOf[WhatDoYouWantToDoView]
+        val view = injector.instanceOf[WhatDoYouWantToDoView]
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          contentAsString(result) mustEqual
-            view(
-              arrivalsFeature,
-              departuresFeature,
-              draftDeparturesFeature
-            )(request, messages).toString
+        contentAsString(result) mustEqual
+          view(
+            arrivalsFeature,
+            departuresFeature,
+            draftDeparturesFeature
+          )(request, messages).toString
 
-          verify(mockWhatDoYouWantToDoService).fetchDraftDepartureFeature()(any(), any())
+        verify(mockWhatDoYouWantToDoService).fetchDraftDepartureFeature()(any(), any())
       }
-    }
   }
 
 }

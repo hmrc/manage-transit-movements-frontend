@@ -32,64 +32,65 @@ class GoodsUnderControlRequestedDocumentsViewSpec extends CheckYourAnswersViewBe
 
   override val prefix: String = "departure.ie060.message.requestedDocuments"
 
-  private val goodsUnderControlP5ViewModel: GoodsUnderControlViewModel = new GoodsUnderControlViewModel(sections, true, Some(lrn.toString), customsOffice)
+  private val goodsUnderControlP5ViewModel: GoodsUnderControlViewModel =
+    new GoodsUnderControlViewModel(sections, true, Some(lrn.toString), customsOffice)
 
   override def viewWithSections(sections: Seq[Section]): HtmlFormat.Appendable =
     injector
       .instanceOf[GoodsUnderControlView]
       .apply(goodsUnderControlP5ViewModel, departureIdP5)(fakeRequest, messages)
 
-  override def summaryLists: Seq[SummaryList] = sections.map(
-    section => SummaryList(section.rows)
+  override def summaryLists: Seq[SummaryList] = sections.map(section => SummaryList(section.rows))
+
+  behave.like(pageWithTitle())
+
+  behave.like(pageWithBackLink())
+
+  behave.like(pageWithCaption(s"LRN: $lrn"))
+
+  behave.like(pageWithHeading())
+
+  behave.like(pageWithSummaryLists())
+
+  behave.like(pageWithoutFormAction())
+
+  behave.like(pageWithoutSubmitButton())
+
+  "must render section titles when rows are non-empty" -
+    sections.foreach(_.sectionTitle.map(sectionTitle => behave.like(pageWithContent("h2", sectionTitle))))
+
+  behave.like(
+    pageWithSpecificContent(
+      "subheading",
+      "What happens next"
+    )
   )
 
-  behave like pageWithTitle()
-
-  behave like pageWithBackLink()
-
-  behave like pageWithCaption(s"LRN: $lrn")
-
-  behave like pageWithHeading()
-
-  behave like pageWithSummaryLists()
-
-  behave like pageWithoutFormAction()
-
-  behave like pageWithoutSubmitButton()
-
-  "must render section titles when rows are non-empty" - {
-    sections.foreach(_.sectionTitle.map {
-      sectionTitle =>
-        behave like pageWithContent("h2", sectionTitle)
-    })
-  }
-
-  behave like pageWithSpecificContent(
-    "subheading",
-    "What happens next"
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph1",
+      "Customs have placed this declaration under control and requested further documentation. This is because of a possible discrepancy or risk to health and safety."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph1",
-    "Customs have placed this declaration under control and requested further documentation. This is because of a possible discrepancy or risk to health and safety."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph2",
+      "While awaiting the documentation, the goods will remain under supervision at the customs office of departure."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph2",
-    "While awaiting the documentation, the goods will remain under supervision at the customs office of departure."
+  behave.like(
+    pageWithSpecificContent(
+      "paragraph3",
+      "You must contact the customs office of departure directly to share the requested documentation."
+    )
   )
 
-  behave like pageWithSpecificContent(
-    "paragraph3",
-    "You must contact the customs office of departure directly to share the requested documentation."
-  )
-
-  "must render what happens next" in {
+  "must render what happens next" in
     assertRenderedById(doc, "what-happens-next")
-  }
 
-  "must not render link" in {
+  "must not render link" in
     assertNotRenderedById(doc, "link-text")
-  }
 
 }

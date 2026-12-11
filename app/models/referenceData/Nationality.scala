@@ -19,7 +19,7 @@ package models.referenceData
 import cats.Order
 import models.referenceData.RichComparison
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 case class Nationality(code: String, description: String) {
 
@@ -30,13 +30,11 @@ case class Nationality(code: String, description: String) {
 object Nationality {
 
   val reads: Reads[Nationality] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(Nationality.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(Nationality.apply)
 
   implicit val order: Order[Nationality] = (x: Nationality, y: Nationality) => (x, y).compareBy(_.description, _.code)
 
   def queryParams(code: String): Seq[(String, String)] =
     Seq("keys" -> code)
+
 }

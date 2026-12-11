@@ -26,7 +26,11 @@ import uk.gov.hmrc.http.HttpResponse
 
 import scala.concurrent.Future
 
-class ManageDocumentsConnectorSpec extends ItSpecBase with WireMockServerHandler with ScalaCheckPropertyChecks with Generators {
+class ManageDocumentsConnectorSpec
+    extends ItSpecBase
+    with WireMockServerHandler
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val startUrl = "transit-movements-trader-manage-documents"
 
@@ -110,4 +114,5 @@ class ManageDocumentsConnectorSpec extends ItSpecBase with WireMockServerHandler
       }
     }
   }
+
 }

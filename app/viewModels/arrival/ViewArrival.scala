@@ -24,10 +24,10 @@ import viewModels.{ViewMovement, ViewMovementAction}
 import java.time.*
 
 final case class ViewArrival(
-  updatedDateTime: LocalDateTime,
-  movementReferenceNumber: String,
-  status: String,
-  actions: Seq[ViewMovementAction]
+    updatedDateTime: LocalDateTime,
+    movementReferenceNumber: String,
+    status: String,
+    actions: Seq[ViewMovementAction]
 ) extends ViewMovement {
 
   override val referenceNumber: String = movementReferenceNumber
@@ -35,7 +35,9 @@ final case class ViewArrival(
 
 object ViewArrival {
 
-  def apply(movementAndMessage: ArrivalMovementAndMessage)(implicit frontendAppConfig: FrontendAppConfig, clock: Clock): ViewArrival = {
+  def apply(
+      movementAndMessage: ArrivalMovementAndMessage
+  )(implicit frontendAppConfig: FrontendAppConfig, clock: Clock): ViewArrival = {
 
     val arrivalStatus: ArrivalStatusViewModel = ArrivalStatusViewModel(movementAndMessage)
 

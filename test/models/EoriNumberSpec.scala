@@ -43,4 +43,5 @@ class EoriNumberSpec extends SpecBase {
       json.validate[EoriNumber] mustEqual JsSuccess(expectedEoriNumber)
     }
   }
+
 }

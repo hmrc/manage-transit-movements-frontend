@@ -27,11 +27,11 @@ class QualifierOfIdentificationSpec extends SpecBase {
     "deserialize from JSON correctly" in {
       val json: JsValue = Json.parse(
         """
-                |{
-                |  "key": "Q1",
-                |  "value": "Primary Qualifier"
-                |}
-                |""".stripMargin
+          |{
+          |  "key": "Q1",
+          |  "value": "Primary Qualifier"
+          |}
+          |""".stripMargin
       )
 
       val expectedQualifier = QualifierOfIdentification(
@@ -75,4 +75,5 @@ class QualifierOfIdentificationSpec extends SpecBase {
       result.mustEqual(orderedQualifiers)
     }
   }
+
 }

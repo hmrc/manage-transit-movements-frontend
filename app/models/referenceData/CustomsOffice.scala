@@ -28,12 +28,11 @@ object CustomsOffice {
   implicit val format: OFormat[CustomsOffice] = Json.format[CustomsOffice]
 
   val reads: Reads[CustomsOffice] =
-    (
-      (__ \ "referenceNumber").read[String] and
-        (__ \ "customsOfficeLsd" \ "customsOfficeUsualName").read[String] and
-        (__ \ "phoneNumber").readNullable[String] and
-        (__ \ "emailAddress").readNullable[String]
-    )(CustomsOffice.apply)
+    (__ \ "referenceNumber")
+      .read[String]
+      .and((__ \ "customsOfficeLsd" \ "customsOfficeUsualName").read[String])
+      .and((__ \ "phoneNumber").readNullable[String])
+      .and((__ \ "emailAddress").readNullable[String])(CustomsOffice.apply)
 
   implicit val order: Order[CustomsOffice] = (x: CustomsOffice, y: CustomsOffice) => (x, y).compareBy(_.name, _.id)
 

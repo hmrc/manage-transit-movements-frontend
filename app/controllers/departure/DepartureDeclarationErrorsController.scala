@@ -31,18 +31,18 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC056CTypeFormat
 
 class DepartureDeclarationErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  viewModelProvider: DepartureDeclarationErrorsViewModelProvider,
-  view: DepartureDeclarationErrorsView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    viewModelProvider: DepartureDeclarationErrorsViewModelProvider,
+    view: DepartureDeclarationErrorsView
 )(implicit val executionContext: ExecutionContext, config: FrontendAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC056CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC056CType](departureId, messageId)) {
       implicit request =>
         if (request.messageData.FunctionalError.isEmpty) {
           Ok(

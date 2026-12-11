@@ -37,7 +37,11 @@ import javax.xml.datatype.XMLGregorianCalendar
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IncidentsDuringTransitP5HelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentsDuringTransitP5HelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
@@ -54,27 +58,35 @@ class IncidentsDuringTransitP5HelperSpec extends SpecBase with AppWithDefaultMoc
 
     "rows" - {
       "mrnRow" - {
-        "must return a row" in {
-          forAll(Gen.alphaNumStr) {
-            value =>
-              val modifiedCC182CType = CC182CType.copy(TransitOperation = CC182CType.TransitOperation.copy(MRN = value))
+        "must return a row" in
+          forAll(Gen.alphaNumStr) { value =>
+            val modifiedCC182CType = CC182CType.copy(TransitOperation = CC182CType.TransitOperation.copy(MRN = value))
 
-              val helper = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
-              val result = helper.mrnRow.value
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
+            val result = helper.mrnRow.value
 
-              result.key.value mustEqual "Movement Reference Number (MRN)"
-              result.value.value mustEqual value
-              result.actions must not be defined
+            result.key.value mustEqual "Movement Reference Number (MRN)"
+            result.value.value mustEqual value
+            result.actions must not be defined
           }
-        }
       }
 
       "dateTimeIncidentReportedRow" - {
         "must return a row with correct heading" - {
           "when isMultipleIncidents is false" in {
             val value: XMLGregorianCalendar = XMLCalendar("2024-07-14T20:59:00")
-            val modifiedCC182CType          = CC182CType.copy(TransitOperation = CC182CType.TransitOperation.copy(incidentNotificationDateAndTime = value))
-            val helper                      = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = false, mockReferenceDataService)
+            val modifiedCC182CType = CC182CType.copy(TransitOperation =
+              CC182CType.TransitOperation.copy(incidentNotificationDateAndTime = value)
+            )
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = false,
+              mockReferenceDataService
+            )
 
             val result = helper.dateTimeIncidentReportedRow.value
 
@@ -86,8 +98,14 @@ class IncidentsDuringTransitP5HelperSpec extends SpecBase with AppWithDefaultMoc
           "when isMultipleIncidents is true" in {
             val value: XMLGregorianCalendar = XMLCalendar("2024-07-08T20:59:00")
 
-            val modifiedCC182CType = CC182CType.copy(TransitOperation = CC182CType.TransitOperation.copy(incidentNotificationDateAndTime = value))
-            val helper             = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
+            val modifiedCC182CType = CC182CType.copy(TransitOperation =
+              CC182CType.TransitOperation.copy(incidentNotificationDateAndTime = value)
+            )
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
 
             val result = helper.dateTimeIncidentReportedRow.value
 
@@ -99,84 +117,98 @@ class IncidentsDuringTransitP5HelperSpec extends SpecBase with AppWithDefaultMoc
       }
 
       "customsOfficeOfIncidentRow" - {
-        "must return a row with name and code when reference data succeeds" in {
-          forAll(Gen.alphaNumStr) {
-            value =>
-              val customsOffice = CustomsOffice("XI000142", "Belfast", None, None)
+        "must return a row with name and code when reference data succeeds" in
+          forAll(Gen.alphaNumStr) { value =>
+            val customsOffice = CustomsOffice("XI000142", "Belfast", None, None)
 
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-                .thenReturn(Future.successful(customsOffice))
+            when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+              .thenReturn(Future.successful(customsOffice))
 
-              val modifiedCC182CType =
-                CC182CType.copy(CustomsOfficeOfIncidentRegistration = CC182CType.CustomsOfficeOfIncidentRegistration.copy(referenceNumber = value))
+            val modifiedCC182CType =
+              CC182CType.copy(CustomsOfficeOfIncidentRegistration =
+                CC182CType.CustomsOfficeOfIncidentRegistration.copy(referenceNumber = value)
+              )
 
-              val helper = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
-              val result = helper.customsOfficeOfIncidentRow.futureValue.value
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
+            val result = helper.customsOfficeOfIncidentRow.futureValue.value
 
-              result.key.value mustEqual "Customs office of incident"
-              result.value.value mustEqual "Belfast (XI000142)"
-              result.actions must not be defined
+            result.key.value mustEqual "Customs office of incident"
+            result.value.value mustEqual "Belfast (XI000142)"
+            result.actions must not be defined
           }
-        }
 
-        "must throw an exception when reference data call fails" in {
-          forAll(Gen.alphaNumStr) {
-            value =>
-              val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
+        "must throw an exception when reference data call fails" in
+          forAll(Gen.alphaNumStr) { value =>
+            val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-                .thenReturn(Future.failed(new NoReferenceDataFoundException("")))
+            when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+              .thenReturn(Future.failed(new NoReferenceDataFoundException("")))
 
-              val modifiedCC182CType =
-                CC182CType.copy(CustomsOfficeOfIncidentRegistration = CC182CType.CustomsOfficeOfIncidentRegistration.copy(referenceNumber = value))
+            val modifiedCC182CType =
+              CC182CType.copy(CustomsOfficeOfIncidentRegistration =
+                CC182CType.CustomsOfficeOfIncidentRegistration.copy(referenceNumber = value)
+              )
 
-              val helper = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
 
-              whenReady(helper.customsOfficeOfIncidentRow.failed) {
-                result => result mustBe a[NoReferenceDataFoundException]
-              }
+            whenReady(helper.customsOfficeOfIncidentRow.failed) { result =>
+              result mustBe a[NoReferenceDataFoundException]
+            }
           }
-        }
       }
 
       "officeOfDepartureRow" - {
-        "must return a row with name and code when reference data succeeds" in {
-          forAll(Gen.alphaNumStr) {
-            value =>
-              val customsOffice = CustomsOffice("XI000142", "Belfast", None, None)
+        "must return a row with name and code when reference data succeeds" in
+          forAll(Gen.alphaNumStr) { value =>
+            val customsOffice = CustomsOffice("XI000142", "Belfast", None, None)
 
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-                .thenReturn(Future.successful(customsOffice))
+            when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+              .thenReturn(Future.successful(customsOffice))
 
-              val modifiedCC182CType =
-                CC182CType.copy(CustomsOfficeOfDeparture = CC182CType.CustomsOfficeOfDeparture.copy(referenceNumber = value))
+            val modifiedCC182CType =
+              CC182CType.copy(CustomsOfficeOfDeparture =
+                CC182CType.CustomsOfficeOfDeparture.copy(referenceNumber = value)
+              )
 
-              val helper = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
-              val result = helper.officeOfDepartureRow.futureValue.value
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
+            val result = helper.officeOfDepartureRow.futureValue.value
 
-              result.key.value mustEqual "Office of departure"
-              result.value.value mustEqual "Belfast (XI000142)"
-              result.actions must not be defined
+            result.key.value mustEqual "Office of departure"
+            result.value.value mustEqual "Belfast (XI000142)"
+            result.actions must not be defined
           }
-        }
 
-        "must throw an exception when reference data fails" in {
-          forAll(Gen.alphaNumStr) {
-            value =>
-              val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
-              when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
-                .thenReturn(Future.failed(new NoReferenceDataFoundException("")))
+        "must throw an exception when reference data fails" in
+          forAll(Gen.alphaNumStr) { value =>
+            val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
+            when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+              .thenReturn(Future.failed(new NoReferenceDataFoundException("")))
 
-              val modifiedCC182CType =
-                CC182CType.copy(CustomsOfficeOfDeparture = CC182CType.CustomsOfficeOfDeparture.copy(referenceNumber = value))
+            val modifiedCC182CType =
+              CC182CType.copy(CustomsOfficeOfDeparture =
+                CC182CType.CustomsOfficeOfDeparture.copy(referenceNumber = value)
+              )
 
-              val helper = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
 
-              whenReady(helper.officeOfDepartureRow.failed) {
-                result => result mustBe a[NoReferenceDataFoundException]
-              }
+            whenReady(helper.officeOfDepartureRow.failed)(result => result mustBe a[NoReferenceDataFoundException])
           }
-        }
       }
     }
 
@@ -192,7 +224,8 @@ class IncidentsDuringTransitP5HelperSpec extends SpecBase with AppWithDefaultMoc
           when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
             .thenReturn(Future.successful(customsOffice))
 
-          val helper = new IncidentsDuringTransitP5Helper(CC182CType, isMultipleIncidents = true, mockReferenceDataService)
+          val helper =
+            new IncidentsDuringTransitP5Helper(CC182CType, isMultipleIncidents = true, mockReferenceDataService)
           val result = helper.incidentInformationSection.futureValue
 
           result mustBe a[StaticSection]
@@ -201,85 +234,90 @@ class IncidentsDuringTransitP5HelperSpec extends SpecBase with AppWithDefaultMoc
       }
 
       "incidentSection" - {
-        "must return a accordion section" in {
-          forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-            (code, text) =>
-              when(mockReferenceDataService.getIncidentCode(any())(any(), any()))
-                .thenReturn(Future.successful(incident))
+        "must return a accordion section" in
+          forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, text) =>
+            when(mockReferenceDataService.getIncidentCode(any())(any(), any()))
+              .thenReturn(Future.successful(incident))
 
-              val updatedIncident = arbitraryIncidentType02.arbitrary.sample.value.copy(
-                code = code,
-                text = text
-              )
+            val updatedIncident = arbitraryIncidentType02.arbitrary.sample.value.copy(
+              code = code,
+              text = text
+            )
 
-              val updatedConsignment = CC182CType.Consignment.copy(
-                Incident = Seq(updatedIncident)
-              )
+            val updatedConsignment = CC182CType.Consignment.copy(
+              Incident = Seq(updatedIncident)
+            )
 
-              val modifiedCC182CType = CC182CType.copy(
-                Consignment = updatedConsignment
-              )
+            val modifiedCC182CType = CC182CType.copy(
+              Consignment = updatedConsignment
+            )
 
-              val helper = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
-              val result = helper.incidentSection(departureIdP5, incidentIndex, messageId).futureValue
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
+            val result = helper.incidentSection(departureIdP5, incidentIndex, messageId).futureValue
 
-              result mustBe a[AccordionSection]
-              result.sectionTitle mustEqual Some("Incident 1")
-              result.isOpen mustEqual true
-              result.rows.size mustEqual 2
+            result mustBe a[AccordionSection]
+            result.sectionTitle mustEqual Some("Incident 1")
+            result.isOpen mustEqual true
+            result.rows.size mustEqual 2
           }
-        }
       }
 
       "incidentsSection" - {
-        "must return 2 child accordion sections when 2 incidents defined" in {
-          forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-            (code, text) =>
-              when(mockReferenceDataService.getIncidentCode(any())(any(), any()))
-                .thenReturn(Future.successful(incident))
+        "must return 2 child accordion sections when 2 incidents defined" in
+          forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, text) =>
+            when(mockReferenceDataService.getIncidentCode(any())(any(), any()))
+              .thenReturn(Future.successful(incident))
 
-              val updatedIncident = arbitraryIncidentType02.arbitrary.sample.value.copy(
-                code = code,
-                text = text
-              )
+            val updatedIncident = arbitraryIncidentType02.arbitrary.sample.value.copy(
+              code = code,
+              text = text
+            )
 
-              val updatedConsignment = CC182CType.Consignment.copy(
-                Incident = Seq(updatedIncident, updatedIncident)
-              )
+            val updatedConsignment = CC182CType.Consignment.copy(
+              Incident = Seq(updatedIncident, updatedIncident)
+            )
 
-              val modifiedCC182CType = CC182CType.copy(
-                Consignment = updatedConsignment
-              )
+            val modifiedCC182CType = CC182CType.copy(
+              Consignment = updatedConsignment
+            )
 
-              val helper = new IncidentsDuringTransitP5Helper(modifiedCC182CType, isMultipleIncidents = true, mockReferenceDataService)
-              val result = helper.incidentsSection(departureIdP5, messageId).futureValue
+            val helper = new IncidentsDuringTransitP5Helper(
+              modifiedCC182CType,
+              isMultipleIncidents = true,
+              mockReferenceDataService
+            )
+            val result = helper.incidentsSection(departureIdP5, messageId).futureValue
 
-              result mustBe a[AccordionSection]
-              result.sectionTitle mustEqual Some("Incidents")
-              result.children.size mustEqual 2
+            result mustBe a[AccordionSection]
+            result.sectionTitle mustEqual Some("Incidents")
+            result.children.size mustEqual 2
 
-              result.children.head mustBe a[AccordionSection]
-              result.children.head.isOpen mustEqual true
+            result.children.head mustBe a[AccordionSection]
+            result.children.head.isOpen mustEqual true
 
-              result.children(1) mustBe a[AccordionSection]
-              result.children(1).isOpen mustEqual false
+            result.children(1) mustBe a[AccordionSection]
+            result.children(1).isOpen mustEqual false
 
-              result.children.head.viewLinks.head mustEqual Link(
-                id = s"more-details-incident-${1}",
-                text = "More details",
-                href = controllers.departure.routes.IncidentController.onPageLoad(departureIdP5, Index(0), messageId).url,
-                visuallyHidden = Some("more details on incident 1")
-              )
+            result.children.head.viewLinks.head mustEqual Link(
+              id = s"more-details-incident-${1}",
+              text = "More details",
+              href = controllers.departure.routes.IncidentController.onPageLoad(departureIdP5, Index(0), messageId).url,
+              visuallyHidden = Some("more details on incident 1")
+            )
 
-              result.children(1).viewLinks.head mustEqual Link(
-                id = s"more-details-incident-${2}",
-                text = "More details",
-                href = controllers.departure.routes.IncidentController.onPageLoad(departureIdP5, Index(1), messageId).url,
-                visuallyHidden = Some("more details on incident 2")
-              )
+            result.children(1).viewLinks.head mustEqual Link(
+              id = s"more-details-incident-${2}",
+              text = "More details",
+              href = controllers.departure.routes.IncidentController.onPageLoad(departureIdP5, Index(1), messageId).url,
+              visuallyHidden = Some("more details on incident 2")
+            )
           }
-        }
       }
     }
   }
+
 }

@@ -18,24 +18,29 @@ package models.arrival
 
 import cats.Order
 import models.MessageStatus
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 import java.time.LocalDateTime
 
-case class ArrivalMessage(messageId: String, received: LocalDateTime, messageType: ArrivalMessageType, status: MessageStatus)
+case class ArrivalMessage(
+    messageId: String,
+    received: LocalDateTime,
+    messageType: ArrivalMessageType,
+    status: MessageStatus
+)
 
 object ArrivalMessage {
 
   implicit lazy val reads: Reads[ArrivalMessage] = {
     import play.api.libs.functional.syntax.*
-    (
-      (__ \ "id").read[String] and
-        (__ \ "received").read[LocalDateTime] and
-        (__ \ "type").read[ArrivalMessageType] and
-        (__ \ "status").read[MessageStatus]
-    )(ArrivalMessage.apply)
+    (__ \ "id")
+      .read[String]
+      .and((__ \ "received").read[LocalDateTime])
+      .and((__ \ "type").read[ArrivalMessageType])
+      .and((__ \ "status").read[MessageStatus])(ArrivalMessage.apply)
   }
 
   implicit val order: Order[ArrivalMessage] =
     Order.fromOrdering(Ordering.by[ArrivalMessage, LocalDateTime](_.received).reverse)
+
 }

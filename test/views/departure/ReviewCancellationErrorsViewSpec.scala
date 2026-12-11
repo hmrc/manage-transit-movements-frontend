@@ -38,9 +38,9 @@ class ReviewCancellationErrorsViewSpec
   override val tables: Seq[Table] = Seq(viewModel.table)
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): ReviewCancellationErrorsViewModel =
     viewModel.copy(
       functionalErrors = {
@@ -60,39 +60,44 @@ class ReviewCancellationErrorsViewSpec
     applyView(viewModel)
 
   private def applyView(
-    viewModel: ReviewCancellationErrorsViewModel
+      viewModel: ReviewCancellationErrorsViewModel
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[ReviewCancellationErrorsView]
       .apply(viewModel, departureId.toString)(fakeRequest, messages)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithoutFormAction()
+  behave.like(pageWithoutFormAction())
 
-  behave like pageWithoutSubmitButton()
+  behave.like(pageWithoutSubmitButton())
 
-  behave like pageWithCaption(viewModel.caption)
+  behave.like(pageWithCaption(viewModel.caption))
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithSpecificContent("paragraph-1", viewModel.paragraph1)
+  behave.like(pageWithSpecificContent("paragraph-1", viewModel.paragraph1))
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph2,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph2,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
-  behave like pageWithLink(
-    "departure-link",
-    viewModel.hyperlink,
-    routes.ViewAllDeparturesController.onPageLoad(None, None).url
+  behave.like(
+    pageWithLink(
+      "departure-link",
+      viewModel.hyperlink,
+      routes.ViewAllDeparturesController.onPageLoad(None, None).url
+    )
   )
+
 }

@@ -22,8 +22,8 @@ import utils.GoodsNotReleasedP5Helper
 import viewModels.sections.Section
 
 case class GoodsNotReleasedViewModel(
-  sections: Seq[Section],
-  lrn: String
+    sections: Seq[Section],
+    lrn: String
 ) {
 
   def title(implicit messages: Messages): String     = messages("departure.notReleased.title")
@@ -41,8 +41,8 @@ object GoodsNotReleasedViewModel {
   class GoodsNotReleasedViewModelProvider() {
 
     def apply(
-      ie051: CC051CType,
-      lrn: String
+        ie051: CC051CType,
+        lrn: String
     )(implicit messages: Messages): GoodsNotReleasedViewModel = {
       val helper = new GoodsNotReleasedP5Helper(ie051)
 

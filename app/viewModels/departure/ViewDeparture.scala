@@ -24,15 +24,17 @@ import viewModels.{ViewMovement, ViewMovementAction}
 import java.time.*
 
 final case class ViewDeparture(
-  updatedDateTime: LocalDateTime,
-  referenceNumber: String,
-  status: String,
-  actions: Seq[ViewMovementAction]
+    updatedDateTime: LocalDateTime,
+    referenceNumber: String,
+    status: String,
+    actions: Seq[ViewMovementAction]
 ) extends ViewMovement
 
 object ViewDeparture {
 
-  def apply(movement: MovementAndMessages)(implicit frontendAppConfig: FrontendAppConfig, clock: Clock): ViewDeparture = {
+  def apply(
+      movement: MovementAndMessages
+  )(implicit frontendAppConfig: FrontendAppConfig, clock: Clock): ViewDeparture = {
 
     val departureStatus: DepartureStatusViewModel = DepartureStatusViewModel(movement)
 

@@ -19,7 +19,10 @@ package viewModels.departure
 import base.{AppWithDefaultMockFixtures, SpecBase}
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class ViewAllDepartureMovementsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks {
+class ViewAllDepartureMovementsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks {
 
   "Display correct title" - {
 
@@ -51,4 +54,5 @@ class ViewAllDepartureMovementsViewModelSpec extends SpecBase with AppWithDefaul
       viewModel.title mustEqual "Departure declarations"
     }
   }
+
 }

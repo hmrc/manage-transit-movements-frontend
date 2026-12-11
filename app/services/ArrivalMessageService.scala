@@ -32,39 +32,35 @@ import generated.Generated_CC057CTypeFormat
 class ArrivalMessageService @Inject() (arrivalMovementConnector: ArrivalMovementConnector) {
 
   def getLatestMessagesForMovements(
-    arrivalMovements: ArrivalMovements
+      arrivalMovements: ArrivalMovements
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Seq[ArrivalMovementAndMessage]] =
-    arrivalMovements.arrivalMovements.traverse {
-      movement =>
-        arrivalMovementConnector.getLatestMessageForMovement(movement.arrivalId).flatMap {
-          message =>
-            message.latestMessage.messageType match {
-              case GoodsReleasedNotification =>
-                getMessage[CC025CType](movement.arrivalId, message.latestMessage.messageId).map {
-                  ie025Data =>
-                    GoodsReleasedMovementAndMessage(
-                      movement,
-                      message,
-                      ie025Data.TransitOperation.releaseIndicator
-                    )
-                }
-              case RejectionFromOfficeOfDestination =>
-                getMessage[CC057CType](movement.arrivalId, message.latestMessage.messageId).map {
-                  ie057Data =>
-                    val functionalErrorCount  = ie057Data.FunctionalError.length
-                    val businessRejectionType = ie057Data.TransitOperation.businessRejectionType
-
-                    RejectedMovementAndMessage(movement, message, functionalErrorCount, businessRejectionType)
-                }
-              case _ => Future.successful(OtherMovementAndMessage(movement, message))
+    arrivalMovements.arrivalMovements.traverse { movement =>
+      arrivalMovementConnector.getLatestMessageForMovement(movement.arrivalId).flatMap { message =>
+        message.latestMessage.messageType match {
+          case GoodsReleasedNotification =>
+            getMessage[CC025CType](movement.arrivalId, message.latestMessage.messageId).map { ie025Data =>
+              GoodsReleasedMovementAndMessage(
+                movement,
+                message,
+                ie025Data.TransitOperation.releaseIndicator
+              )
             }
+          case RejectionFromOfficeOfDestination =>
+            getMessage[CC057CType](movement.arrivalId, message.latestMessage.messageId).map { ie057Data =>
+              val functionalErrorCount  = ie057Data.FunctionalError.length
+              val businessRejectionType = ie057Data.TransitOperation.businessRejectionType
 
+              RejectedMovementAndMessage(movement, message, functionalErrorCount, businessRejectionType)
+            }
+          case _ => Future.successful(OtherMovementAndMessage(movement, message))
         }
+
+      }
     }
 
   def getMessage[T](
-    arrivalId: String,
-    messageId: String
+      arrivalId: String,
+      messageId: String
   )(implicit hc: HeaderCarrier, ec: ExecutionContext, format: XMLFormat[T]): Future[T] =
     arrivalMovementConnector.getMessage(arrivalId, messageId)
 

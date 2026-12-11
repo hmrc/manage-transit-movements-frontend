@@ -18,13 +18,13 @@ package models
 
 import generated.*
 import play.api.libs.functional.syntax.*
-import play.api.libs.json.{__, Writes}
+import play.api.libs.json.{Writes, __}
 
 case class FunctionalErrorType(
-  errorPointer: Option[String],
-  errorCode: String,
-  errorReason: Option[String],
-  originalAttributeValue: Option[String]
+    errorPointer: Option[String],
+    errorCode: String,
+    errorReason: Option[String],
+    originalAttributeValue: Option[String]
 )
 
 object FunctionalErrorType {
@@ -53,12 +53,18 @@ object FunctionalErrorType {
       originalAttributeValue = value.originalAttributeValue
     )
 
-  implicit val writes: Writes[FunctionalErrorType] = (
-    (__ \ "errorPointer").writeNullable[String] and
-      (__ \ "errorCode").write[String] and
-      (__ \ "errorReason").writeNullable[String] and
-      (__ \ "originalAttributeValue").writeNullable[String]
-  )(
-    functionalError => (functionalError.errorPointer, functionalError.errorCode, functionalError.errorReason, functionalError.originalAttributeValue)
-  )
+  implicit val writes: Writes[FunctionalErrorType] =
+    (__ \ "errorPointer")
+      .writeNullable[String]
+      .and((__ \ "errorCode").write[String])
+      .and((__ \ "errorReason").writeNullable[String])
+      .and((__ \ "originalAttributeValue").writeNullable[String])(functionalError =>
+        (
+          functionalError.errorPointer,
+          functionalError.errorCode,
+          functionalError.errorReason,
+          functionalError.originalAttributeValue
+        )
+      )
+
 }

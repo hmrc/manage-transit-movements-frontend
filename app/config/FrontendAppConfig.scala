@@ -33,7 +33,8 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val userResearchUrl: String         = configuration.get[String]("urls.userResearch")
   val showUserResearchBanner: Boolean = configuration.get[Boolean]("banners.showUserResearch")
 
-  lazy val customsReferenceDataUrl: String = configuration.get[Service]("microservice.services.customs-reference-data").fullServiceUrl
+  lazy val customsReferenceDataUrl: String =
+    configuration.get[Service]("microservice.services.customs-reference-data").fullServiceUrl
 
   val signOutUrl: String = configuration.get[String]("urls.logoutContinue") + configuration.get[String]("urls.feedback")
 
@@ -42,34 +43,48 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val departure: String                   = configuration.get[String]("urls.manageTransitMovementsDepartureFrontend")
   def departureDraft(lrn: String): String = s"$departure/drafts/$lrn"
 
-  val cancellation: String                                        = configuration.get[String]("urls.manageTransitMovementsCancellationFrontend")
+  val cancellation: String = configuration.get[String]("urls.manageTransitMovementsCancellationFrontend")
   def cancellationStart(departureId: String, lrn: String): String = s"$cancellation/$departureId/index/$lrn"
 
-  private val unloading: String                                    = configuration.get[String]("urls.manageTransitMovementsUnloadingFrontend")
-  def unloadingStart(arrivalId: String, messageId: String): String = s"$unloading/$arrivalId/unloading-remarks/$messageId"
+  private val unloading: String = configuration.get[String]("urls.manageTransitMovementsUnloadingFrontend")
 
-  private val guaranteeBalanceUrlBase    = configuration.get[String]("urls.guaranteeBalanceFrontend")
-  def checkGuaranteeBalanceUrl           = s"$guaranteeBalanceUrlBase/start?referral=ncts"
-  val isGuaranteeBalanceEnabled: Boolean = configuration.get[Boolean]("microservice.services.features.isGuaranteeBalanceEnabled")
+  def unloadingStart(arrivalId: String, messageId: String): String =
+    s"$unloading/$arrivalId/unloading-remarks/$messageId"
 
-  lazy val loginUrl: String                          = configuration.get[String]("urls.login")
-  lazy val loginContinueUrl: String                  = configuration.get[String]("urls.loginContinue")
-  lazy val eccEnrolmentSplashPage: String            = configuration.get[String]("urls.eccEnrolmentSplashPage")
-  lazy val enrolmentGuidancePage: String             = configuration.get[String]("urls.enrolmentGuidance")
-  lazy val enrolmentProxyUrl: String                 = configuration.get[Service]("microservice.services.enrolment-store-proxy").fullServiceUrl
-  lazy val enrolments: Seq[Enrolment]                = configuration.get[Seq[Enrolment]]("enrolments")
-  lazy val commonTransitConventionTradersUrl: String = configuration.get[Service]("microservice.services.common-transit-convention-traders").fullServiceUrl
-  lazy val transitMovementsUrl: String               = configuration.get[Service]("microservice.services.transit-movements").fullServiceUrl
+  private val guaranteeBalanceUrlBase = configuration.get[String]("urls.guaranteeBalanceFrontend")
+  def checkGuaranteeBalanceUrl        = s"$guaranteeBalanceUrlBase/start?referral=ncts"
 
-  lazy val departureCacheUrl: String = configuration.get[Service]("microservice.services.manage-transit-movements-departure-cache").fullServiceUrl
+  val isGuaranteeBalanceEnabled: Boolean =
+    configuration.get[Boolean]("microservice.services.features.isGuaranteeBalanceEnabled")
+
+  lazy val loginUrl: String               = configuration.get[String]("urls.login")
+  lazy val loginContinueUrl: String       = configuration.get[String]("urls.loginContinue")
+  lazy val eccEnrolmentSplashPage: String = configuration.get[String]("urls.eccEnrolmentSplashPage")
+  lazy val enrolmentGuidancePage: String  = configuration.get[String]("urls.enrolmentGuidance")
+
+  lazy val enrolmentProxyUrl: String =
+    configuration.get[Service]("microservice.services.enrolment-store-proxy").fullServiceUrl
+
+  lazy val enrolments: Seq[Enrolment] = configuration.get[Seq[Enrolment]]("enrolments")
+
+  lazy val commonTransitConventionTradersUrl: String =
+    configuration.get[Service]("microservice.services.common-transit-convention-traders").fullServiceUrl
+
+  lazy val transitMovementsUrl: String =
+    configuration.get[Service]("microservice.services.transit-movements").fullServiceUrl
+
+  lazy val departureCacheUrl: String =
+    configuration.get[Service]("microservice.services.manage-transit-movements-departure-cache").fullServiceUrl
 
   lazy val nctsEnquiriesUrl: String = configuration.get[String]("urls.nctsEnquiries")
   lazy val timeoutSeconds: Int      = configuration.get[Int]("session.timeoutSeconds")
   lazy val countdownSeconds: Int    = configuration.get[Int]("session.countdownSeconds")
 
-  private val presentationNotificationFrontend: String = configuration.get[String]("urls.presentationNotificationFrontend")
+  private val presentationNotificationFrontend: String =
+    configuration.get[String]("urls.presentationNotificationFrontend")
 
-  lazy val manageDocumentsUrl: String = configuration.get[Service]("microservice.services.transit-movements-trader-manage-documents").fullServiceUrl
+  lazy val manageDocumentsUrl: String =
+    configuration.get[Service]("microservice.services.transit-movements-trader-manage-documents").fullServiceUrl
 
   def departureFrontendTaskListUrl(lrn: String)                = s"$departure/$lrn/declaration-summary"
   def departureNewLocalReferenceNumberUrl(lrn: String)         = s"$departure/$lrn/new-local-reference-number"

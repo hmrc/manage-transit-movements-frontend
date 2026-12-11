@@ -23,14 +23,11 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 import views.html.UnauthorisedView
 
 class UnauthorisedController @Inject() (
-  cc: MessagesControllerComponents,
-  view: UnauthorisedView
+    cc: MessagesControllerComponents,
+    view: UnauthorisedView
 ) extends FrontendController(cc)
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = Action {
-    implicit request =>
-      Ok(view())
-  }
+  def onPageLoad(): Action[AnyContent] = Action(implicit request => Ok(view()))
 
 }

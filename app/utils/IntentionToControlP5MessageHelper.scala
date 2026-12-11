@@ -25,9 +25,8 @@ import viewModels.sections.Section.StaticSection
 
 import javax.xml.datatype.XMLGregorianCalendar
 
-class IntentionToControlP5MessageHelper(ie060: CC060CType, customsOffice: CustomsOffice)(implicit
-  messages: Messages
-) extends DeparturesP5MessageHelper {
+class IntentionToControlP5MessageHelper(ie060: CC060CType, customsOffice: CustomsOffice)(implicit messages: Messages)
+    extends DeparturesP5MessageHelper {
 
   def buildLRNRow: Option[SummaryListRow] = buildRowFromAnswer[String](
     answer = ie060.TransitOperation.LRN,
@@ -68,4 +67,5 @@ class IntentionToControlP5MessageHelper(ie060: CC060CType, customsOffice: Custom
     val officeOfDepartureRow = extractOptionalRow(buildOfficeOfDepartureRow)
     val rows                 = lrnRow ++ mrnRow ++ dateTimeControlRow ++ officeOfDepartureRow
     StaticSection(None, rows)
+
 }

@@ -30,18 +30,18 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC051CTypeFormat
 
 class GoodsNotReleasedController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  viewModelProvider: GoodsNotReleasedViewModelProvider,
-  view: GoodsNotReleasedView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    viewModelProvider: GoodsNotReleasedViewModelProvider,
+    view: GoodsNotReleasedView
 )(implicit val executionContext: ExecutionContext, frontendAppConfig: FrontendAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def goodsNotReleased(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC051CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC051CType](departureId, messageId)) {
       implicit request =>
         Ok(
           view(viewModelProvider.apply(request.messageData, request.referenceNumbers.localReferenceNumber))

@@ -23,7 +23,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewModels.sections.Section.AccordionSection
 
 class IncidentP5TransportEquipmentHelper(
-  data: TransportEquipmentType06
+    data: TransportEquipmentType06
 )(implicit messages: Messages)
     extends DeparturesP5MessageHelper
     with Logging {
@@ -49,10 +49,7 @@ class IncidentP5TransportEquipmentHelper(
   )
 
   def sealSection: AccordionSection = {
-    val rows = data.Seal.map {
-      seal =>
-        sealIdentificationNumber(seal)
-    }
+    val rows = data.Seal.map(seal => sealIdentificationNumber(seal))
 
     AccordionSection(
       sectionTitle = Some(messages("departure.notification.incident.index.transportEquipment.seal.section.title")),
@@ -70,10 +67,7 @@ class IncidentP5TransportEquipmentHelper(
   )
 
   def goodsReferenceSection: AccordionSection = {
-    val rows = data.GoodsReference.map {
-      goodsReference =>
-        goodsReferenceNumber(goodsReference)
-    }
+    val rows = data.GoodsReference.map(goodsReference => goodsReferenceNumber(goodsReference))
 
     AccordionSection(
       sectionTitle = Some(messages("departure.notification.incident.index.goodsReference.section.title")),

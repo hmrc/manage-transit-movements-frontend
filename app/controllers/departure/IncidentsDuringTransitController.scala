@@ -31,37 +31,33 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC182CTypeFormat
 
 class IncidentsDuringTransitController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  viewModelProvider: IncidentsDuringTransitViewModelProvider,
-  referenceDataService: ReferenceDataService,
-  view: IncidentsDuringTransitView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    viewModelProvider: IncidentsDuringTransitViewModelProvider,
+    referenceDataService: ReferenceDataService,
+    view: IncidentsDuringTransitView
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC182CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC182CType](departureId, messageId)).async {
       implicit request =>
         val customsOfficeReference = request.messageData.CustomsOfficeOfDeparture.referenceNumber
 
-        referenceDataService.getCustomsOffice(customsOfficeReference).flatMap {
-          customsOffice =>
-            val viewModel = viewModelProvider.apply(
-              departureId,
-              messageId,
-              request.messageData,
-              request.referenceNumbers,
-              customsOffice,
-              request.messageData.hasMultipleIncidents
-            )
+        referenceDataService.getCustomsOffice(customsOfficeReference).flatMap { customsOffice =>
+          val viewModel = viewModelProvider.apply(
+            departureId,
+            messageId,
+            request.messageData,
+            request.referenceNumbers,
+            customsOffice,
+            request.messageData.hasMultipleIncidents
+          )
 
-            viewModel.map {
-              viewModel =>
-                Ok(view(viewModel))
-            }
+          viewModel.map(viewModel => Ok(view(viewModel)))
         }
     }
 

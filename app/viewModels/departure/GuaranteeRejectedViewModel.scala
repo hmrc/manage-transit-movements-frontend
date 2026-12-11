@@ -25,24 +25,24 @@ import javax.inject.Inject
 import javax.xml.datatype.XMLGregorianCalendar
 
 case class GuaranteeRejectedViewModel(
-  guaranteeReferences: Seq[GuaranteeReference],
-  lrn: String,
-  mrn: String,
-  declarationAcceptanceDate: String,
-  paragraph1: String,
-  paragraph2: String,
-  link: String
+    guaranteeReferences: Seq[GuaranteeReference],
+    lrn: String,
+    mrn: String,
+    declarationAcceptanceDate: String,
+    paragraph1: String,
+    paragraph2: String,
+    link: String
 ) {
 
   def tables(implicit messages: Messages): Seq[GuaranteeReferenceTable] =
-    guaranteeReferences.zipWithIndex.map {
-      case (guaranteeReference, index) =>
-        GuaranteeReferenceTable(
-          title = messages("guarantee.rejected.message.guaranteeReference", index + 1),
-          grn = guaranteeReference.grn,
-          table = guaranteeReference.toTable
-        )
+    guaranteeReferences.zipWithIndex.map { case (guaranteeReference, index) =>
+      GuaranteeReferenceTable(
+        title = messages("guarantee.rejected.message.guaranteeReference", index + 1),
+        grn = guaranteeReference.grn,
+        table = guaranteeReference.toTable
+      )
     }
+
 }
 
 object GuaranteeRejectedViewModel {
@@ -50,10 +50,10 @@ object GuaranteeRejectedViewModel {
   class GuaranteeRejectedViewModelProvider @Inject() {
 
     def apply(
-      guaranteeReferences: Seq[GuaranteeReference],
-      lrn: String,
-      mrn: String,
-      declarationAcceptanceDate: XMLGregorianCalendar
+        guaranteeReferences: Seq[GuaranteeReference],
+        lrn: String,
+        mrn: String,
+        declarationAcceptanceDate: XMLGregorianCalendar
     )(implicit messages: Messages): GuaranteeRejectedViewModel = {
       val paragraph1: String =
         if (guaranteeReferences.length == 1 && guaranteeReferences.head.invalidGuarantees.length == 1) {
@@ -81,5 +81,7 @@ object GuaranteeRejectedViewModel {
         link = messages("guarantee.rejected.message.makeAnotherDeparture")
       )
     }
+
   }
+
 }

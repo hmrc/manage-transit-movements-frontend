@@ -29,9 +29,9 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 case class DepartureCancelledViewModel(
-  sections: Seq[Section],
-  lrn: String,
-  customsOffice: CustomsOffice
+    sections: Seq[Section],
+    lrn: String,
+    customsOffice: CustomsOffice
 ) extends ViewModelWithCustomsOffice {
 
   override val prefix: String = "departure.cancelled.customsOfficeContact"
@@ -52,16 +52,13 @@ object DepartureCancelledViewModel {
   class DepartureCancelledViewModelProvider @Inject() (referenceDataService: ReferenceDataService) {
 
     def apply(
-      ie009: CC009CType,
-      lrn: String,
-      customsOffice: CustomsOffice
+        ie009: CC009CType,
+        lrn: String,
+        customsOffice: CustomsOffice
     )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier): Future[DepartureCancelledViewModel] = {
       val helper = new DepartureCancelledP5Helper(ie009, referenceDataService)
 
-      helper.buildInvalidationSection.map {
-        section =>
-          new DepartureCancelledViewModel(Seq(section), lrn, customsOffice)
-      }
+      helper.buildInvalidationSection.map(section => new DepartureCancelledViewModel(Seq(section), lrn, customsOffice))
     }
 
   }

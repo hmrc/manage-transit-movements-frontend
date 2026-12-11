@@ -37,7 +37,11 @@ import views.html.departure.IntentionToControlView
 
 import scala.concurrent.Future
 
-class IntentionToControlControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IntentionToControlControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockIntentionToControlViewModelProvider = mock[IntentionToControlViewModelProvider]
   private val mockReferenceDataService                = mock[ReferenceDataService]
@@ -63,54 +67,53 @@ class IntentionToControlControllerSpec extends SpecBase with AppWithDefaultMockF
 
   "IntentionToControlController Controller" - {
 
-    "must return OK and the correct view for a GET" in {
-      forAll(arbitrary[CC060CType].map {
-        x =>
-          x.copy(TransitOperation = x.TransitOperation.copy(notificationType = IntentionToControl))
-      }) {
-        message =>
-          val intentionToControlInformationRequestedController: String =
-            controllers.departure.routes.IntentionToControlController.onPageLoad(departureIdP5, messageId).url
+    "must return OK and the correct view for a GET" in
+      forAll(arbitrary[CC060CType].map { x =>
+        x.copy(TransitOperation = x.TransitOperation.copy(notificationType = IntentionToControl))
+      }) { message =>
+        val intentionToControlInformationRequestedController: String =
+          controllers.departure.routes.IntentionToControlController.onPageLoad(departureIdP5, messageId).url
 
-          when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(customsOffice))
-          when(mockIntentionToControlViewModelProvider.apply(any(), any())(any()))
-            .thenReturn(IntentionToControlViewModel(sections, Some(lrn.toString), customsOffice))
+        when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+          .thenReturn(Future.successful(customsOffice))
+        when(mockIntentionToControlViewModelProvider.apply(any(), any())(any()))
+          .thenReturn(IntentionToControlViewModel(sections, Some(lrn.toString), customsOffice))
 
-          val intentionToControlP5ViewModel = new IntentionToControlViewModel(sections, Some(lrn.toString), customsOffice)
+        val intentionToControlP5ViewModel = new IntentionToControlViewModel(sections, Some(lrn.toString), customsOffice)
 
-          val request = FakeRequest(GET, intentionToControlInformationRequestedController)
+        val request = FakeRequest(GET, intentionToControlInformationRequestedController)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          val view = injector.instanceOf[IntentionToControlView]
+        val view = injector.instanceOf[IntentionToControlView]
 
-          contentAsString(result) mustEqual
-            view(intentionToControlP5ViewModel, departureIdP5, messageId)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(intentionToControlP5ViewModel, departureIdP5, messageId)(request, messages).toString
       }
-    }
 
-    "must redirect to Presentation notification frontend" in {
-      forAll(arbitrary[CC060CType]) {
-        message =>
-          val intentionToControlInformationRequestedController: String =
-            controllers.departure.routes.IntentionToControlController.onPageLoad(departureIdP5, messageId).url
+    "must redirect to Presentation notification frontend" in
+      forAll(arbitrary[CC060CType]) { message =>
+        val intentionToControlInformationRequestedController: String =
+          controllers.departure.routes.IntentionToControlController.onPageLoad(departureIdP5, messageId).url
 
-          when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-          val request = FakeRequest(POST, intentionToControlInformationRequestedController)
+        val request = FakeRequest(POST, intentionToControlInformationRequestedController)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual frontendAppConfig.presentationNotificationFrontendUrl(departureIdP5)
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual frontendAppConfig.presentationNotificationFrontendUrl(departureIdP5)
       }
-    }
   }
+
 }

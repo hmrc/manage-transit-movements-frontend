@@ -32,7 +32,11 @@ import viewModels.departure.DepartureNotCancelledViewModel.DepartureNotCancelled
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class DepartureNotCancelledViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class DepartureNotCancelledViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
@@ -60,7 +64,8 @@ class DepartureNotCancelledViewModelSpec extends SpecBase with AppWithDefaultMoc
 
     val viewModelProvider = new DepartureNotCancelledViewModelProvider(mockReferenceDataService)
 
-    when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(fakeCustomsOffice))
+    when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+      .thenReturn(Future.successful(fakeCustomsOffice))
 
     val viewModel: DepartureNotCancelledViewModel = viewModelProvider.apply(message, departureIdP5, lrn).futureValue
 
@@ -97,4 +102,5 @@ class DepartureNotCancelledViewModelSpec extends SpecBase with AppWithDefaultMoc
       }
     }
   }
+
 }

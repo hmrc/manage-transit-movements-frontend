@@ -30,18 +30,18 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC057CTypeFormat
 
 class ArrivalNotificationWithoutFunctionalErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
-  viewModelProvider: ArrivalNotificationWithoutFunctionalErrorViewModelProvider,
-  view: ArrivalNotificationWithoutFunctionalErrorsView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
+    viewModelProvider: ArrivalNotificationWithoutFunctionalErrorViewModelProvider,
+    view: ArrivalNotificationWithoutFunctionalErrorsView
 )(implicit val executionContext: ExecutionContext, config: FrontendAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(arrivalId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC057CType](arrivalId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC057CType](arrivalId, messageId)) {
       implicit request =>
         if (request.messageData.FunctionalError.isEmpty) {
           Ok(view(viewModelProvider.apply(request.messageData.TransitOperation.MRN)))

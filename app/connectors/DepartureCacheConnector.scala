@@ -31,14 +31,17 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class DepartureCacheConnector @Inject() (
-  config: FrontendAppConfig,
-  http: HttpClientV2
+    config: FrontendAppConfig,
+    http: HttpClientV2
 )(implicit ec: ExecutionContext)
     extends Logging {
 
   private val baseUrl = config.departureCacheUrl
 
-  def isRejectionAmendable[T <: Rejection](lrn: String, rejection: T)(implicit hc: HeaderCarrier, writes: Writes[T]): Future[Boolean] = {
+  def isRejectionAmendable[T <: Rejection](
+      lrn: String,
+      rejection: T
+  )(implicit hc: HeaderCarrier, writes: Writes[T]): Future[Boolean] = {
     val url = url"$baseUrl/user-answers/$lrn/amendable"
     http
       .post(url)
@@ -46,7 +49,10 @@ class DepartureCacheConnector @Inject() (
       .execute[Boolean]
   }
 
-  def handleErrors[T <: Rejection](lrn: String, rejection: T)(implicit hc: HeaderCarrier, writes: Writes[T]): Future[HttpResponse] = {
+  def handleErrors[T <: Rejection](
+      lrn: String,
+      rejection: T
+  )(implicit hc: HeaderCarrier, writes: Writes[T]): Future[HttpResponse] = {
     val url = url"$baseUrl/user-answers/$lrn/errors"
     http
       .post(url)
@@ -62,11 +68,14 @@ class DepartureCacheConnector @Inject() (
       .execute[HttpResponse]
   }
 
-  def convertErrors(errors: Seq[FunctionalErrorType])(implicit hc: HeaderCarrier): Future[FunctionalErrorsWithSection] = {
+  def convertErrors(
+      errors: Seq[FunctionalErrorType]
+  )(implicit hc: HeaderCarrier): Future[FunctionalErrorsWithSection] = {
     val url = url"$baseUrl/messages/rejection"
     http
       .post(url)
       .withBody(Json.toJson(errors))
       .execute[FunctionalErrorsWithSection]
   }
+
 }

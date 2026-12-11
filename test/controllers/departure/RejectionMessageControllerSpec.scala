@@ -36,7 +36,11 @@ import views.html.departure.RejectionMessageView
 
 import scala.concurrent.Future
 
-class RejectionMessageControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class RejectionMessageControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService = mock[DepartureMessageService]
   private val mockAmendmentService        = mock[AmendmentService]
@@ -66,111 +70,102 @@ class RejectionMessageControllerSpec extends SpecBase with AppWithDefaultMockFix
 
   "RejectionMessageController" - {
 
-    "must return OK and the correct view" in {
+    "must return OK and the correct view" in
+      forAll(arbitrary[CC056CType], arbitrary[FunctionalErrorsWithSection]) { (message, functionalErrors) =>
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-      forAll(arbitrary[CC056CType], arbitrary[FunctionalErrorsWithSection]) {
-        (message, functionalErrors) =>
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
+        when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
+          .thenReturn(Future.successful(true))
+
+        when(mockFunctionalErrorsService.convertErrorsWithSectionAndSender(any(), any())(any(), any()))
+          .thenReturn(Future.successful(functionalErrors))
+
+        val viewModel = RejectionMessageViewModel(
+          functionalErrors = functionalErrors,
+          lrn = lrn.value,
+          businessRejectionType = DepartureBusinessRejectionType(message),
+          currentPage = None,
+          numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
+          departureId = departureIdP5,
+          messageId = messageId
+        )
+
+        val request = FakeRequest(GET, rejectionMessageOnPageLoadRoute)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual OK
+
+        val view = injector.instanceOf[RejectionMessageView]
+
+        contentAsString(result) mustEqual
+          view(viewModel, departureIdP5, messageId, None)(request, messages).toString
+      }
+
+    "must redirect to tech difficulties when user cannot proceed" in
+      forAll(arbitrary[CC056CType]) { message =>
+        when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+
+        when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
+          .thenReturn(Future.successful(false))
+
+        val request = FakeRequest(GET, rejectionMessageOnPageLoadRoute)
+
+        val result = route(app, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
+      }
+
+    "onSubmit" - {
+
+      "must redirect to declaration summary page on success of handleErrors" in
+        forAll(arbitrary[CC056CType], nonEmptyString) { (message, nextPage) =>
           when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
             .thenReturn(Future.successful(message))
-
+          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
           when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
             .thenReturn(Future.successful(true))
+          when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
+            .thenReturn(Future.successful(httpResponse(OK)))
+          when(mockAmendmentService.nextPage(any(), any(), any()))
+            .thenReturn(nextPage)
 
-          when(mockFunctionalErrorsService.convertErrorsWithSectionAndSender(any(), any())(any(), any()))
-            .thenReturn(Future.successful(functionalErrors))
-
-          val viewModel = RejectionMessageViewModel(
-            functionalErrors = functionalErrors,
-            lrn = lrn.value,
-            businessRejectionType = DepartureBusinessRejectionType(message),
-            currentPage = None,
-            numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
-            departureId = departureIdP5,
-            messageId = messageId
-          )
-
-          val request = FakeRequest(GET, rejectionMessageOnPageLoadRoute)
+          val request = FakeRequest(POST, rejectionMessageOnSubmitRoute)
 
           val result = route(app, request).value
 
-          status(result) mustEqual OK
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual nextPage
+        }
 
-          val view = injector.instanceOf[RejectionMessageView]
-
-          contentAsString(result) mustEqual
-            view(viewModel, departureIdP5, messageId, None)(request, messages).toString
-      }
-    }
-
-    "must redirect to tech difficulties when user cannot proceed" in {
-      forAll(arbitrary[CC056CType]) {
-        message =>
+      "must redirect to technical difficulties on failure of handleErrors" in
+        forAll(arbitrary[CC056CType]) { message =>
           when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
             .thenReturn(Future.successful(message))
-
           when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
             .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-
           when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
-            .thenReturn(Future.successful(false))
+            .thenReturn(Future.successful(true))
+          when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
+            .thenReturn(Future.successful(httpResponse(INTERNAL_SERVER_ERROR)))
 
-          val request = FakeRequest(GET, rejectionMessageOnPageLoadRoute)
+          val request = FakeRequest(POST, rejectionMessageOnSubmitRoute)
 
           val result = route(app, request).value
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
-      }
-    }
-
-    "onSubmit" - {
-
-      "must redirect to declaration summary page on success of handleErrors" in {
-        forAll(arbitrary[CC056CType], nonEmptyString) {
-          (message, nextPage) =>
-            when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
-              .thenReturn(Future.successful(message))
-            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-              .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-            when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
-              .thenReturn(Future.successful(true))
-            when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
-              .thenReturn(Future.successful(httpResponse(OK)))
-            when(mockAmendmentService.nextPage(any(), any(), any()))
-              .thenReturn(nextPage)
-
-            val request = FakeRequest(POST, rejectionMessageOnSubmitRoute)
-
-            val result = route(app, request).value
-
-            status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual nextPage
         }
-      }
-
-      "must redirect to technical difficulties on failure of handleErrors" in {
-        forAll(arbitrary[CC056CType]) {
-          message =>
-            when(mockDepartureMessageService.getMessage[CC056CType](any(), any())(any(), any(), any()))
-              .thenReturn(Future.successful(message))
-            when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-              .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-            when(mockAmendmentService.isRejectionAmendable(any(), any())(any(), any()))
-              .thenReturn(Future.successful(true))
-            when(mockAmendmentService.handleErrors(any(), any())(any(), any()))
-              .thenReturn(Future.successful(httpResponse(INTERNAL_SERVER_ERROR)))
-
-            val request = FakeRequest(POST, rejectionMessageOnSubmitRoute)
-
-            val result = route(app, request).value
-
-            status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
-        }
-      }
     }
   }
 

@@ -37,7 +37,11 @@ import views.html.departure.ViewAllDeparturesView
 import java.time.LocalDateTime
 import scala.concurrent.Future
 
-class ViewAllDeparturesControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ViewAllDeparturesControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val departureMovementConnector = mock[DepartureMovementConnector]
   private val departureMessageService    = mock[DepartureMessageService]
@@ -202,4 +206,5 @@ class ViewAllDeparturesControllerSpec extends SpecBase with AppWithDefaultMockFi
       verify(departureMovementConnector).getAllMovementsForSearchQuery(any(), any(), eqTo(None))(any())
     }
   }
+
 }

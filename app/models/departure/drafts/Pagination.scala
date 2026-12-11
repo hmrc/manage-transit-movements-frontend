@@ -17,4 +17,4 @@
 package models.departure.drafts
 
 case class Limit(value: Int) extends AnyVal
-case class Skip(value: Int) extends AnyVal
+case class Skip(value: Int)  extends AnyVal

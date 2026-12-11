@@ -32,7 +32,10 @@ import uk.gov.hmrc.http.HttpResponse
 
 import scala.concurrent.{Await, Future}
 
-class TransitAccompanyingDocumentControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks {
+class TransitAccompanyingDocumentControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks {
 
   private val mockManageDocumentsConnector: ManageDocumentsConnector = mock[ManageDocumentsConnector]
 

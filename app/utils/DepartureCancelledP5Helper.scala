@@ -27,10 +27,10 @@ import viewModels.sections.Section.StaticSection
 import javax.xml.datatype.XMLGregorianCalendar
 import scala.concurrent.{ExecutionContext, Future}
 
-class DepartureCancelledP5Helper(ie009: CC009CType, referenceDataService: ReferenceDataService)(implicit
-  messages: Messages,
-  ec: ExecutionContext,
-  hc: HeaderCarrier
+class DepartureCancelledP5Helper(ie009: CC009CType, referenceDataService: ReferenceDataService)(
+    implicit messages: Messages,
+    ec: ExecutionContext,
+    hc: HeaderCarrier
 ) extends DeparturesP5MessageHelper {
 
   def buildMRNRow: Option[SummaryListRow] = buildRowFromAnswer[String](
@@ -59,15 +59,14 @@ class DepartureCancelledP5Helper(ie009: CC009CType, referenceDataService: Refere
 
   def buildOfficeOfDepartureRow: Future[Option[SummaryListRow]] = {
     val referenceNumber = ie009.CustomsOfficeOfDeparture.referenceNumber
-    referenceDataService.getCustomsOffice(referenceNumber).map {
-      customsOffice =>
-        buildRowFromAnswer[String](
-          answer = Some(customsOffice.toString),
-          formatAnswer = formatAsText,
-          prefix = messages("row.label.officeOfDeparture"),
-          id = None,
-          call = None
-        )
+    referenceDataService.getCustomsOffice(referenceNumber).map { customsOffice =>
+      buildRowFromAnswer[String](
+        answer = Some(customsOffice.toString),
+        formatAnswer = formatAsText,
+        prefix = messages("row.label.officeOfDeparture"),
+        id = None,
+        call = None
+      )
     }
   }
 
@@ -80,17 +79,16 @@ class DepartureCancelledP5Helper(ie009: CC009CType, referenceDataService: Refere
   )
 
   def buildInvalidationSection: Future[Section] =
-    buildOfficeOfDepartureRow.map {
-      officeOfDeparture =>
-        val mrnRow                = extractOptionalRow(buildMRNRow)
-        val dateTimeRow           = extractOptionalRow(buildDateTimeDecisionRow)
-        val initiatedByCustomsRow = extractOptionalRow(buildInitiatedByCustomsRow)
-        val officeOfDepartureRow  = extractOptionalRow(officeOfDeparture)
-        val commentsRow           = extractOptionalRow(buildCommentsRow)
+    buildOfficeOfDepartureRow.map { officeOfDeparture =>
+      val mrnRow                = extractOptionalRow(buildMRNRow)
+      val dateTimeRow           = extractOptionalRow(buildDateTimeDecisionRow)
+      val initiatedByCustomsRow = extractOptionalRow(buildInitiatedByCustomsRow)
+      val officeOfDepartureRow  = extractOptionalRow(officeOfDeparture)
+      val commentsRow           = extractOptionalRow(buildCommentsRow)
 
-        val rows = mrnRow ++ dateTimeRow ++ initiatedByCustomsRow ++ officeOfDepartureRow ++ commentsRow
+      val rows = mrnRow ++ dateTimeRow ++ initiatedByCustomsRow ++ officeOfDepartureRow ++ commentsRow
 
-        StaticSection(None, rows)
+      StaticSection(None, rows)
     }
 
 }

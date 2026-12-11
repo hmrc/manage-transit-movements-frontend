@@ -127,8 +127,8 @@ trait ViewModelGenerators {
       } yield ViewDeparture(dateTime, lrn, status, actions)
     }
 
-  implicit def arbitraryArrivalNotificationWithFunctionalErrorsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryArrivalNotificationWithFunctionalErrorsViewModel(
+      implicit messages: Messages
   ): Arbitrary[ArrivalNotificationWithFunctionalErrorsViewModel] =
     Arbitrary {
       for {
@@ -148,8 +148,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryUnloadingRemarkWithFunctionalErrorsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryUnloadingRemarkWithFunctionalErrorsViewModel(
+      implicit messages: Messages
   ): Arbitrary[UnloadingRemarkWithFunctionalErrorsViewModel] =
     Arbitrary {
       for {
@@ -169,9 +169,7 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryRejectionMessageViewModel(implicit
-    messages: Messages
-  ): Arbitrary[RejectionMessageViewModel] =
+  implicit def arbitraryRejectionMessageViewModel(implicit messages: Messages): Arbitrary[RejectionMessageViewModel] =
     Arbitrary {
       for {
         functionalErrors      <- arbitrary[FunctionalErrorsWithSection]
@@ -192,8 +190,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryReviewDepartureErrorsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryReviewDepartureErrorsViewModel(
+      implicit messages: Messages
   ): Arbitrary[ReviewDepartureErrorsViewModel] =
     Arbitrary {
       for {
@@ -215,8 +213,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryReviewDepartureAmendmentErrorsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryReviewDepartureAmendmentErrorsViewModel(
+      implicit messages: Messages
   ): Arbitrary[ReviewDepartureAmendmentErrorsViewModel] =
     Arbitrary {
       for {
@@ -236,8 +234,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryReviewCancellationErrorsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryReviewCancellationErrorsViewModel(
+      implicit messages: Messages
   ): Arbitrary[ReviewCancellationErrorsViewModel] =
     Arbitrary {
       for {
@@ -257,8 +255,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryReviewPrelodgedDeclarationErrorsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryReviewPrelodgedDeclarationErrorsViewModel(
+      implicit messages: Messages
   ): Arbitrary[ReviewPrelodgedDeclarationErrorsViewModel] =
     Arbitrary {
       for {
@@ -278,8 +276,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryViewAllDepartureMovementsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryViewAllDepartureMovementsViewModel(
+      implicit messages: Messages
   ): Arbitrary[ViewAllDepartureMovementsViewModel] =
     Arbitrary {
       for {
@@ -297,8 +295,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryViewAllArrivalMovementsViewModel(implicit
-    messages: Messages
+  implicit def arbitraryViewAllArrivalMovementsViewModel(
+      implicit messages: Messages
   ): Arbitrary[ViewAllArrivalMovementsViewModel] =
     Arbitrary {
       for {
@@ -316,7 +314,9 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryAllDraftDeparturesViewModel(implicit messages: Messages): Arbitrary[AllDraftDeparturesViewModel] =
+  implicit def arbitraryAllDraftDeparturesViewModel(
+      implicit messages: Messages
+  ): Arbitrary[AllDraftDeparturesViewModel] =
     Arbitrary {
       for {
         departures           <- arbitrary[DeparturesSummary]
@@ -390,8 +390,8 @@ trait ViewModelGenerators {
       )
     }
 
-  implicit def arbitraryDeclarationAmendmentRejectionMessageViewModel(implicit
-    messages: Messages
+  implicit def arbitraryDeclarationAmendmentRejectionMessageViewModel(
+      implicit messages: Messages
   ): Arbitrary[DeclarationAmendmentRejectionMessageViewModel] =
     Arbitrary {
       for {
@@ -452,10 +452,9 @@ trait ViewModelGenerators {
   }
 
   implicit lazy val arbitrarySections: Arbitrary[List[Section]] = Arbitrary {
-    listWithMaxLength[Section]().retryUntil {
-      sections =>
-        val sectionTitles = sections.map(_.sectionTitle)
-        sectionTitles.distinct.size == sectionTitles.size
+    listWithMaxLength[Section]().retryUntil { sections =>
+      val sectionTitles = sections.map(_.sectionTitle)
+      sectionTitles.distinct.size == sectionTitles.size
     }
   }
 

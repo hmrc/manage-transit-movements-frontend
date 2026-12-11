@@ -34,7 +34,11 @@ import play.api.inject.guice.GuiceApplicationBuilder
 
 import scala.concurrent.Future
 
-class AmendmentServiceSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class AmendmentServiceSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockCacheConnector = mock[DepartureCacheConnector]
 
@@ -55,125 +59,111 @@ class AmendmentServiceSpec extends SpecBase with AppWithDefaultMockFixtures with
       val rejection = IE055Rejection(departureIdP5)
 
       "must return true" - {
-        "when rejection is amendable" in {
-          forAll(arbitrary[LocalReferenceNumber]) {
-            lrn =>
-              beforeEach()
+        "when rejection is amendable" in
+          forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+            beforeEach()
 
-              val service = app.injector.instanceOf[AmendmentService]
+            val service = app.injector.instanceOf[AmendmentService]
 
-              when(mockCacheConnector.isRejectionAmendable(any(), any())(any(), any()))
-                .thenReturn(Future.successful(true))
+            when(mockCacheConnector.isRejectionAmendable(any(), any())(any(), any()))
+              .thenReturn(Future.successful(true))
 
-              val result = service.isRejectionAmendable(lrn.value, rejection).futureValue
-              result mustEqual true
+            val result = service.isRejectionAmendable(lrn.value, rejection).futureValue
+            result mustEqual true
 
-              verify(mockCacheConnector).isRejectionAmendable(eqTo(lrn.value), eqTo(rejection))(any(), any())
+            verify(mockCacheConnector).isRejectionAmendable(eqTo(lrn.value), eqTo(rejection))(any(), any())
           }
-        }
       }
 
       "must return false" - {
-        "when rejection is not amendable" in {
-          forAll(arbitrary[LocalReferenceNumber]) {
-            lrn =>
-              beforeEach()
+        "when rejection is not amendable" in
+          forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+            beforeEach()
 
-              val service = app.injector.instanceOf[AmendmentService]
+            val service = app.injector.instanceOf[AmendmentService]
 
-              when(mockCacheConnector.isRejectionAmendable(any(), any())(any(), any()))
-                .thenReturn(Future.successful(false))
+            when(mockCacheConnector.isRejectionAmendable(any(), any())(any(), any()))
+              .thenReturn(Future.successful(false))
 
-              val result = service.isRejectionAmendable(lrn.value, rejection).futureValue
-              result mustEqual false
+            val result = service.isRejectionAmendable(lrn.value, rejection).futureValue
+            result mustEqual false
 
-              verify(mockCacheConnector).isRejectionAmendable(eqTo(lrn.value), eqTo(rejection))(any(), any())
+            verify(mockCacheConnector).isRejectionAmendable(eqTo(lrn.value), eqTo(rejection))(any(), any())
           }
-        }
       }
     }
 
     "handleErrors" - {
-      "must handle errors" in {
-        forAll(arbitrary[LocalReferenceNumber]) {
-          lrn =>
-            beforeEach()
+      "must handle errors" in
+        forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+          beforeEach()
 
-            val service = app.injector.instanceOf[AmendmentService]
+          val service = app.injector.instanceOf[AmendmentService]
 
-            when(mockCacheConnector.handleErrors(any(), any())(any(), any()))
-              .thenReturn(Future.successful(httpResponse(OK)))
+          when(mockCacheConnector.handleErrors(any(), any())(any(), any()))
+            .thenReturn(Future.successful(httpResponse(OK)))
 
-            val rejection = IE055Rejection(departureIdP5)
+          val rejection = IE055Rejection(departureIdP5)
 
-            val result = service.handleErrors(lrn.value, rejection).futureValue
-            result.status mustEqual OK
+          val result = service.handleErrors(lrn.value, rejection).futureValue
+          result.status mustEqual OK
 
-            verify(mockCacheConnector).handleErrors(eqTo(lrn.value), eqTo(rejection))(any(), any())
+          verify(mockCacheConnector).handleErrors(eqTo(lrn.value), eqTo(rejection))(any(), any())
         }
-      }
     }
 
     "prepareForAmendment" - {
-      "must prepare user answers for amendment" in {
-        forAll(arbitrary[LocalReferenceNumber]) {
-          lrn =>
-            beforeEach()
+      "must prepare user answers for amendment" in
+        forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+          beforeEach()
 
-            val service = app.injector.instanceOf[AmendmentService]
+          val service = app.injector.instanceOf[AmendmentService]
 
-            when(mockCacheConnector.prepareForAmendment(any(), any())(any()))
-              .thenReturn(Future.successful(httpResponse(OK)))
+          when(mockCacheConnector.prepareForAmendment(any(), any())(any()))
+            .thenReturn(Future.successful(httpResponse(OK)))
 
-            val result = service.prepareForAmendment(lrn.value, departureIdP5).futureValue
-            result.status mustEqual OK
+          val result = service.prepareForAmendment(lrn.value, departureIdP5).futureValue
+          result.status mustEqual OK
 
-            verify(mockCacheConnector).prepareForAmendment(eqTo(lrn.value), eqTo(departureIdP5))(any())
+          verify(mockCacheConnector).prepareForAmendment(eqTo(lrn.value), eqTo(departureIdP5))(any())
         }
-      }
     }
 
     "nextPage" - {
       "must return correct URL" - {
-        "when 013 rejection" in {
-          forAll(arbitrary[LocalReferenceNumber], Gen.option(nonEmptyString)) {
-            (lrn, mrn) =>
+        "when 013 rejection" in
+          forAll(arbitrary[LocalReferenceNumber], Gen.option(nonEmptyString)) { (lrn, mrn) =>
+            beforeEach()
+
+            val service = app.injector.instanceOf[AmendmentService]
+
+            val result = service.nextPage(AmendmentRejection, lrn.value, mrn)
+
+            result mustEqual s"http://localhost:10120/manage-transit-movements/departures/$lrn/declaration-summary"
+          }
+
+        "when 015 rejection" - {
+          "and MRN is defined" in
+            forAll(arbitrary[LocalReferenceNumber], nonEmptyString) { (lrn, mrn) =>
               beforeEach()
 
               val service = app.injector.instanceOf[AmendmentService]
 
-              val result = service.nextPage(AmendmentRejection, lrn.value, mrn)
+              val result = service.nextPage(DeclarationRejection, lrn.value, Some(mrn))
+
+              result mustEqual s"http://localhost:10120/manage-transit-movements/departures/$lrn/new-local-reference-number"
+            }
+
+          "and MRN is undefined" in
+            forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+              beforeEach()
+
+              val service = app.injector.instanceOf[AmendmentService]
+
+              val result = service.nextPage(DeclarationRejection, lrn.value, None)
 
               result mustEqual s"http://localhost:10120/manage-transit-movements/departures/$lrn/declaration-summary"
-          }
-        }
-
-        "when 015 rejection" - {
-          "and MRN is defined" in {
-            forAll(arbitrary[LocalReferenceNumber], nonEmptyString) {
-              (lrn, mrn) =>
-                beforeEach()
-
-                val service = app.injector.instanceOf[AmendmentService]
-
-                val result = service.nextPage(DeclarationRejection, lrn.value, Some(mrn))
-
-                result mustEqual s"http://localhost:10120/manage-transit-movements/departures/$lrn/new-local-reference-number"
             }
-          }
-
-          "and MRN is undefined" in {
-            forAll(arbitrary[LocalReferenceNumber]) {
-              lrn =>
-                beforeEach()
-
-                val service = app.injector.instanceOf[AmendmentService]
-
-                val result = service.nextPage(DeclarationRejection, lrn.value, None)
-
-                result mustEqual s"http://localhost:10120/manage-transit-movements/departures/$lrn/declaration-summary"
-            }
-          }
         }
       }
     }

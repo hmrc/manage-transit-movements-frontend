@@ -22,7 +22,11 @@ import org.scalacheck.Gen
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import viewModels.departure.AmendDeclarationErrorsViewModel.AmendDeclarationErrorsViewModelProvider
 
-class AmendDeclarationErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class AmendDeclarationErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val lrnString = nonEmptyString.sample.value
   private val mrnString = Gen.option(nonEmptyString).sample.value

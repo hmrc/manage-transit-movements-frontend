@@ -21,8 +21,8 @@ import play.api.i18n.Messages
 import viewModels.ViewModelWithCustomsOffice
 
 case class CancellationNotificationErrorsViewModel(
-  lrn: String,
-  customsOffice: CustomsOffice
+    lrn: String,
+    customsOffice: CustomsOffice
 ) extends ViewModelWithCustomsOffice {
 
   override val prefix: String = "cancellation.notification.customsOfficeContact"
@@ -34,7 +34,9 @@ case class CancellationNotificationErrorsViewModel(
   def paragraph1(implicit messages: Messages): String =
     messages("cancellation.notification.errors.message")
 
-  def hyperlink(implicit messages: Messages): String = messages("cancellation.notification.errors.message.viewDepartureDeclarations")
+  def hyperlink(implicit messages: Messages): String = messages(
+    "cancellation.notification.errors.message.viewDepartureDeclarations"
+  )
 
 }
 
@@ -43,9 +45,11 @@ object CancellationNotificationErrorsViewModel {
   class CancellationNotificationErrorsViewModelProvider {
 
     def apply(
-      lrn: String,
-      customsOffice: CustomsOffice
+        lrn: String,
+        customsOffice: CustomsOffice
     ): CancellationNotificationErrorsViewModel =
       CancellationNotificationErrorsViewModel(lrn, customsOffice)
+
   }
+
 }

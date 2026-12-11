@@ -24,7 +24,11 @@ import models.InvalidDataItem
 import models.departure.BusinessRejectionType
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class RejectionMessageViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class RejectionMessageViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val lrnString = "LRNAB123"
 
@@ -45,7 +49,15 @@ class RejectionMessageViewModelSpec extends SpecBase with AppWithDefaultMockFixt
 
       "when 015 rejection type" - {
 
-        val result = RejectionMessageViewModel(errors, lrnString, BusinessRejectionType.DeclarationRejection, None, 20, departureIdP5, messageId)
+        val result = RejectionMessageViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.DeclarationRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct title" in {
           result.title mustEqual "Amend declaration errors"
@@ -67,7 +79,15 @@ class RejectionMessageViewModelSpec extends SpecBase with AppWithDefaultMockFixt
 
       "when 013 rejection type" - {
 
-        val result = RejectionMessageViewModel(errors, lrnString, BusinessRejectionType.AmendmentRejection, None, 20, departureIdP5, messageId)
+        val result = RejectionMessageViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.AmendmentRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct title" in {
           result.title mustEqual "Amend declaration errors"
@@ -113,7 +133,15 @@ class RejectionMessageViewModelSpec extends SpecBase with AppWithDefaultMockFixt
 
       "when 015 rejection type" - {
 
-        val result = RejectionMessageViewModel(errors, lrnString, BusinessRejectionType.DeclarationRejection, None, 20, departureIdP5, messageId)
+        val result = RejectionMessageViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.DeclarationRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct title" in {
           result.title mustEqual "Amend declaration errors"
@@ -137,7 +165,15 @@ class RejectionMessageViewModelSpec extends SpecBase with AppWithDefaultMockFixt
 
       "when 013 rejection type" - {
 
-        val result = RejectionMessageViewModel(errors, lrnString, BusinessRejectionType.AmendmentRejection, None, 20, departureIdP5, messageId)
+        val result = RejectionMessageViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.AmendmentRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct title" in {
           result.title mustEqual "Amend declaration errors"
@@ -160,4 +196,5 @@ class RejectionMessageViewModelSpec extends SpecBase with AppWithDefaultMockFixt
       }
     }
   }
+
 }

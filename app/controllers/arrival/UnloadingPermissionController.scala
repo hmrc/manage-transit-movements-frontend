@@ -27,17 +27,17 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class UnloadingPermissionController @Inject() (
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  connector: ManageDocumentsConnector
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    connector: ManageDocumentsConnector
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with DocumentController
     with I18nSupport {
 
-  def getUnloadingPermissionDocument(arrivalId: String, messageId: String): Action[AnyContent] = (Action andThen actions.identify()).async {
-    implicit request =>
+  def getUnloadingPermissionDocument(arrivalId: String, messageId: String): Action[AnyContent] =
+    Action.andThen(actions.identify()).async { implicit request =>
       connector.getUnloadingPermission(arrivalId, messageId).map(stream)
-  }
+    }
 
 }

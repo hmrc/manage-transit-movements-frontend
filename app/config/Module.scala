@@ -29,4 +29,5 @@ class Module extends AbstractModule {
     bind(classOf[PaginationAppConfig]).asEagerSingleton()
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone())
   }
+
 }

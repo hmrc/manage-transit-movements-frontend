@@ -32,21 +32,25 @@ class GoodsNotReleasedViewSpec extends CheckYourAnswersViewBehaviours with Gener
       .instanceOf[GoodsNotReleasedView]
       .apply(GoodsNotReleasedViewModel(sections, "AB123"))(fakeRequest, messages, frontendAppConfig)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    "Customs have reviewed this declaration and decided not to release the goods for transit. This means the movement has now ended."
+  behave.like(
+    pageWithContent(
+      "p",
+      "Customs have reviewed this declaration and decided not to release the goods for transit. This means the movement has now ended."
+    )
   )
 
-  behave like pageWithLink(
-    id = "helpdesk-link",
-    expectedText = "Contact the New Computerised Transit System helpdesk for further help (opens in a new tab)",
-    expectedHref = frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      id = "helpdesk-link",
+      expectedText = "Contact the New Computerised Transit System helpdesk for further help (opens in a new tab)",
+      expectedHref = frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
 }

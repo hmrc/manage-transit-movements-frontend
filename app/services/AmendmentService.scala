@@ -27,26 +27,29 @@ import javax.inject.Inject
 import scala.concurrent.Future
 
 class AmendmentService @Inject() (
-  cacheConnector: DepartureCacheConnector,
-  config: FrontendAppConfig
+    cacheConnector: DepartureCacheConnector,
+    config: FrontendAppConfig
 ) {
 
   def isRejectionAmendable[T <: Rejection](
-    lrn: String,
-    rejection: T
+      lrn: String,
+      rejection: T
   )(implicit hc: HeaderCarrier, writes: Writes[T]): Future[Boolean] =
     cacheConnector.isRejectionAmendable(lrn, rejection)
 
-  def handleErrors[T <: Rejection](lrn: String, rejection: T)(implicit hc: HeaderCarrier, writes: Writes[T]): Future[HttpResponse] =
+  def handleErrors[T <: Rejection](lrn: String, rejection: T)(
+      implicit hc: HeaderCarrier,
+      writes: Writes[T]
+  ): Future[HttpResponse] =
     cacheConnector.handleErrors(lrn, rejection)
 
   def prepareForAmendment(lrn: String, departureId: String)(implicit hc: HeaderCarrier): Future[HttpResponse] =
     cacheConnector.prepareForAmendment(lrn, departureId)
 
   def nextPage(
-    businessRejectionType: DepartureBusinessRejectionType,
-    lrn: String,
-    mrn: Option[String]
+      businessRejectionType: DepartureBusinessRejectionType,
+      lrn: String,
+      mrn: Option[String]
   ): String =
     businessRejectionType match {
       case DeclarationRejection if mrn.isDefined =>

@@ -28,16 +28,16 @@ import scala.concurrent.ExecutionContext
 import generated.Generated_CC009CTypeFormat
 
 class IsDepartureCancelledController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def isDeclarationCancelled(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC009CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC009CType](departureId, messageId)) {
       implicit request =>
         val isCancelled: Boolean = request.messageData.Invalidation.decision.exists(_.toBoolean)
         if (isCancelled) {

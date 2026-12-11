@@ -31,34 +31,30 @@ import scala.concurrent.{ExecutionContext, Future}
 import generated.Generated_CC009CTypeFormat
 
 class DepartureCancelledController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  viewModelProvider: DepartureCancelledViewModelProvider,
-  view: DepartureCancelledView,
-  referenceDataService: ReferenceDataService
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    viewModelProvider: DepartureCancelledViewModelProvider,
+    view: DepartureCancelledView,
+    referenceDataService: ReferenceDataService
 )(implicit val executionContext: ExecutionContext, frontendAppConfig: FrontendAppConfig)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC009CType](departureId, messageId)).async {
-      implicit request =>
-        buildView(request.messageData, request.referenceNumbers.localReferenceNumber)
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC009CType](departureId, messageId)).async {
+      implicit request => buildView(request.messageData, request.referenceNumbers.localReferenceNumber)
     }
 
   private def buildView(
-    ie009: CC009CType,
-    lrn: String
+      ie009: CC009CType,
+      lrn: String
   )(implicit request: Request[?]): Future[Result] = {
     val customsOfficeReferenceNumber = ie009.CustomsOfficeOfDeparture.referenceNumber
 
-    referenceDataService.getCustomsOffice(customsOfficeReferenceNumber).flatMap {
-      customsOffice =>
-        viewModelProvider.apply(ie009, lrn, customsOffice).map {
-          viewModel => Ok(view(viewModel))
-        }
+    referenceDataService.getCustomsOffice(customsOfficeReferenceNumber).flatMap { customsOffice =>
+      viewModelProvider.apply(ie009, lrn, customsOffice).map(viewModel => Ok(view(viewModel)))
     }
   }
 

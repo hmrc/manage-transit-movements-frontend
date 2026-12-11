@@ -23,7 +23,11 @@ import models.FunctionalErrors.FunctionalErrorsWithoutSection
 import models.InvalidDataItem
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class ReviewCancellationErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ReviewCancellationErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val lrnString = "LRNAB123"
 
@@ -60,7 +64,9 @@ class ReviewCancellationErrorsViewModelSpec extends SpecBase with AppWithDefault
       }
 
       "must return correct url" in {
-        result.viewDeparturesLink mustEqual controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url
+        result.viewDeparturesLink mustEqual controllers.departure.routes.ViewAllDeparturesController
+          .onPageLoad(None, None)
+          .url
       }
     }
 
@@ -100,7 +106,9 @@ class ReviewCancellationErrorsViewModelSpec extends SpecBase with AppWithDefault
         result.hyperlink mustEqual "View departure declarations"
       }
       "must return correct url" in {
-        result.viewDeparturesLink mustEqual controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url
+        result.viewDeparturesLink mustEqual controllers.departure.routes.ViewAllDeparturesController
+          .onPageLoad(None, None)
+          .url
       }
     }
   }

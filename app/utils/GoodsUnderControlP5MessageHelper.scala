@@ -28,10 +28,10 @@ import viewModels.sections.Section.StaticSection
 import javax.xml.datatype.XMLGregorianCalendar
 import scala.concurrent.{ExecutionContext, Future}
 
-class GoodsUnderControlP5MessageHelper(ie060: CC060CType, referenceDataService: ReferenceDataService)(implicit
-  messages: Messages,
-  hc: HeaderCarrier,
-  ec: ExecutionContext
+class GoodsUnderControlP5MessageHelper(ie060: CC060CType, referenceDataService: ReferenceDataService)(
+    implicit messages: Messages,
+    hc: HeaderCarrier,
+    ec: ExecutionContext
 ) extends DeparturesP5MessageHelper {
 
   def buildLRNRow: Option[SummaryListRow] = buildRowFromAnswer[String](
@@ -62,8 +62,8 @@ class GoodsUnderControlP5MessageHelper(ie060: CC060CType, referenceDataService: 
     .getCustomsOffice(referenceNumber)
     .map(_.toString)
 
-  def buildOfficeOfDepartureRow: Future[Option[SummaryListRow]] = getCustomsOfficeForDisplay(ie060.CustomsOfficeOfDeparture.referenceNumber).map {
-    nameAndCode =>
+  def buildOfficeOfDepartureRow: Future[Option[SummaryListRow]] =
+    getCustomsOfficeForDisplay(ie060.CustomsOfficeOfDeparture.referenceNumber).map { nameAndCode =>
       buildRowFromAnswer[String](
         answer = Some(nameAndCode),
         formatAnswer = formatAsText,
@@ -71,18 +71,17 @@ class GoodsUnderControlP5MessageHelper(ie060: CC060CType, referenceDataService: 
         id = None,
         call = None
       )
-  }
+    }
 
   private def buildControlTypeRow(typeOfControl: String): Future[Option[SummaryListRow]] =
-    getControlTypeDescription(typeOfControl).map(
-      desc =>
-        buildRowFromAnswer[String](
-          answer = desc,
-          formatAnswer = formatAsText,
-          prefix = messages("row.label.type"),
-          id = None,
-          call = None
-        )
+    getControlTypeDescription(typeOfControl).map(desc =>
+      buildRowFromAnswer[String](
+        answer = desc,
+        formatAnswer = formatAsText,
+        prefix = messages("row.label.type"),
+        id = None,
+        call = None
+      )
     )
 
   private def getControlTypeDescription(typeOfControl: String): Future[Option[String]] =
@@ -91,13 +90,14 @@ class GoodsUnderControlP5MessageHelper(ie060: CC060CType, referenceDataService: 
       x = y.toString
     } yield x).value
 
-  private def buildControlDescriptionRow(description: Option[String]): Option[SummaryListRow] = buildRowFromAnswer[String](
-    answer = description,
-    formatAnswer = formatAsText,
-    prefix = messages("row.label.description"),
-    id = None,
-    call = None
-  )
+  private def buildControlDescriptionRow(description: Option[String]): Option[SummaryListRow] =
+    buildRowFromAnswer[String](
+      answer = description,
+      formatAnswer = formatAsText,
+      prefix = messages("row.label.description"),
+      id = None,
+      call = None
+    )
 
   private def getRequestedDocumentTypeDescription(requestedDocumentTypeCode: String): Future[Option[String]] =
     (for {
@@ -106,57 +106,56 @@ class GoodsUnderControlP5MessageHelper(ie060: CC060CType, referenceDataService: 
     } yield x).value
 
   private def buildDocumentTypeRow(requestedDocumentTypeCode: String): Future[Option[SummaryListRow]] =
-    getRequestedDocumentTypeDescription(requestedDocumentTypeCode).map(
-      codeAndDescription =>
-        buildRowFromAnswer[String](
-          answer = codeAndDescription,
-          formatAnswer = formatAsText,
-          prefix = messages("row.label.type"),
-          id = None,
-          call = None
-        )
+    getRequestedDocumentTypeDescription(requestedDocumentTypeCode).map(codeAndDescription =>
+      buildRowFromAnswer[String](
+        answer = codeAndDescription,
+        formatAnswer = formatAsText,
+        prefix = messages("row.label.type"),
+        id = None,
+        call = None
+      )
     )
 
-  private def buildDocumentDescriptionRow(description: Option[String]): Option[SummaryListRow] = buildRowFromAnswer[String](
-    answer = description,
-    formatAnswer = formatAsText,
-    prefix = messages("row.label.description"),
-    id = None,
-    call = None
-  )
+  private def buildDocumentDescriptionRow(description: Option[String]): Option[SummaryListRow] =
+    buildRowFromAnswer[String](
+      answer = description,
+      formatAnswer = formatAsText,
+      prefix = messages("row.label.description"),
+      id = None,
+      call = None
+    )
 
   private def buildTypeOfControlSection(typeOfControl: TypeOfControlsType): Future[Section] =
-    buildControlTypeRow(typeOfControl.typeValue).map {
-      x =>
-        val controlType: Seq[SummaryListRow]        = extractOptionalRow(x)
-        val controlDescription: Seq[SummaryListRow] = extractOptionalRow(buildControlDescriptionRow(typeOfControl.text))
-        val rows                                    = controlType ++ controlDescription
-        StaticSection(messages("heading.label.controlInformation", typeOfControl.sequenceNumber), rows)
+    buildControlTypeRow(typeOfControl.typeValue).map { x =>
+      val controlType: Seq[SummaryListRow]        = extractOptionalRow(x)
+      val controlDescription: Seq[SummaryListRow] = extractOptionalRow(buildControlDescriptionRow(typeOfControl.text))
+      val rows                                    = controlType ++ controlDescription
+      StaticSection(messages("heading.label.controlInformation", typeOfControl.sequenceNumber), rows)
     }
 
   private def buildDocumentSection(document: RequestedDocumentType): Future[Section] =
-    buildDocumentTypeRow(document.documentType).map {
-      x =>
-        val documentType: Seq[SummaryListRow]        = extractOptionalRow(x)
-        val documentDescription: Seq[SummaryListRow] = extractOptionalRow(buildDocumentDescriptionRow(document.description))
-        val rows                                     = documentType ++ documentDescription
-        StaticSection(messages("heading.label.documentInformation", document.sequenceNumber), rows)
+    buildDocumentTypeRow(document.documentType).map { x =>
+      val documentType: Seq[SummaryListRow] = extractOptionalRow(x)
+      val documentDescription: Seq[SummaryListRow] =
+        extractOptionalRow(buildDocumentDescriptionRow(document.description))
+      val rows = documentType ++ documentDescription
+      StaticSection(messages("heading.label.documentInformation", document.sequenceNumber), rows)
     }
 
   def documentSection(): Future[Seq[Section]] = Future.sequence(ie060.RequestedDocument.map(buildDocumentSection))
 
   def buildGoodsUnderControlSection(): Future[Section] =
-    buildOfficeOfDepartureRow.map {
-      officeOfDeparture =>
-        val lrnRow               = extractOptionalRow(buildLRNRow)
-        val mrnRow               = extractOptionalRow(buildMRNRow)
-        val dateTimeControlRow   = extractOptionalRow(buildDateTimeControlRow)
-        val officeOfDepartureRow = extractOptionalRow(officeOfDeparture)
-        val rows                 = lrnRow ++ mrnRow ++ dateTimeControlRow ++ officeOfDepartureRow
+    buildOfficeOfDepartureRow.map { officeOfDeparture =>
+      val lrnRow               = extractOptionalRow(buildLRNRow)
+      val mrnRow               = extractOptionalRow(buildMRNRow)
+      val dateTimeControlRow   = extractOptionalRow(buildDateTimeControlRow)
+      val officeOfDepartureRow = extractOptionalRow(officeOfDeparture)
+      val rows                 = lrnRow ++ mrnRow ++ dateTimeControlRow ++ officeOfDepartureRow
 
-        StaticSection(None, rows)
+      StaticSection(None, rows)
     }
 
-  def controlInformationSection(): Future[Seq[Section]] = Future.sequence(ie060.TypeOfControls.map(buildTypeOfControlSection))
+  def controlInformationSection(): Future[Seq[Section]] =
+    Future.sequence(ie060.TypeOfControls.map(buildTypeOfControlSection))
 
 }

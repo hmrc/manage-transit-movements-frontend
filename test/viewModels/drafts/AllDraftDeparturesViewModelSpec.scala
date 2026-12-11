@@ -23,14 +23,19 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.Gen
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class AllDraftDeparturesViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with Generators with ScalaCheckPropertyChecks {
+class AllDraftDeparturesViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with Generators
+    with ScalaCheckPropertyChecks {
 
   "AllDraftDeparturesViewModel" - {
 
     "isSearch" - {
 
-      val userAnswerSummary: List[DepartureUserAnswerSummary] = Gen.listOfN(2, arbitrary[DepartureUserAnswerSummary]).sample.value
-      val departuresSummary: DeparturesSummary                = DeparturesSummary(0, 0, userAnswerSummary)
+      val userAnswerSummary: List[DepartureUserAnswerSummary] =
+        Gen.listOfN(2, arbitrary[DepartureUserAnswerSummary]).sample.value
+      val departuresSummary: DeparturesSummary = DeparturesSummary(0, 0, userAnswerSummary)
 
       "must return true when LRN is defined" in {
 
@@ -58,4 +63,5 @@ class AllDraftDeparturesViewModelSpec extends SpecBase with AppWithDefaultMockFi
 
     }
   }
+
 }

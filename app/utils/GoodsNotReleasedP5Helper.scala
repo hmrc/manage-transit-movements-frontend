@@ -25,7 +25,7 @@ import viewModels.sections.Section.StaticSection
 import javax.xml.datatype.XMLGregorianCalendar
 
 class GoodsNotReleasedP5Helper(
-  ie051: CC051CType
+    ie051: CC051CType
 )(implicit messages: Messages)
     extends DeparturesP5MessageHelper {
 

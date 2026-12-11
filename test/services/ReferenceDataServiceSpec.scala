@@ -64,7 +64,8 @@ class ReferenceDataServiceSpec extends SpecBase {
       val identification     = QualifierOfIdentification("U", "UN/LOCODE")
 
       "should return the qualifier of identification" in new SetUp {
-        when(mockConnector.getQualifierOfIdentification(any())(any(), any())).thenReturn(Future.successful(Right(identification)))
+        when(mockConnector.getQualifierOfIdentification(any())(any(), any()))
+          .thenReturn(Future.successful(Right(identification)))
 
         service.getQualifierOfIdentification(identificationCode).futureValue mustEqual identification
 
@@ -78,7 +79,8 @@ class ReferenceDataServiceSpec extends SpecBase {
       val identificationType     = IdentificationType(identificationTypeCode, "IMO Ship Identification Number")
 
       "should return identification type" in new SetUp {
-        when(mockConnector.getIdentificationType(any())(any(), any())).thenReturn(Future.successful(Right(identificationType)))
+        when(mockConnector.getIdentificationType(any())(any(), any()))
+          .thenReturn(Future.successful(Right(identificationType)))
 
         service.getIdentificationType(identificationTypeCode).futureValue mustEqual identificationType
 
@@ -157,7 +159,8 @@ class ReferenceDataServiceSpec extends SpecBase {
       val functionalError     = FunctionalErrorWithDesc(functionalErrorCode, "FE1")
 
       "should return a functional error" in new SetUp {
-        when(mockConnector.getFunctionalErrorCodesIeCA(any())(any(), any())).thenReturn(Future.successful(Right(functionalError)))
+        when(mockConnector.getFunctionalErrorCodesIeCA(any())(any(), any()))
+          .thenReturn(Future.successful(Right(functionalError)))
 
         service.getFunctionalError(functionalErrorCode).futureValue mustEqual functionalError
 
@@ -182,7 +185,8 @@ class ReferenceDataServiceSpec extends SpecBase {
         when(mockConnector.getFunctionalErrorCodesIeCA(eqTo(functionalErrorCode))(any(), any()))
           .thenReturn(Future.successful(Right(functionalError)))
 
-        val result: FunctionalErrorWithDesc = service.getFunctionalErrorForSender(functionalErrorCode, messageSender).futureValue
+        val result: FunctionalErrorWithDesc =
+          service.getFunctionalErrorForSender(functionalErrorCode, messageSender).futureValue
 
         result mustBe functionalError
 
@@ -202,7 +206,8 @@ class ReferenceDataServiceSpec extends SpecBase {
         when(mockConnector.getFunctionErrorCodesTED(eqTo(functionalErrorCode))(any(), any()))
           .thenReturn(Future.successful(Right(functionalError)))
 
-        val result: FunctionalErrorWithDesc = service.getFunctionalErrorForSender(functionalErrorCode, messageSender).futureValue
+        val result: FunctionalErrorWithDesc =
+          service.getFunctionalErrorForSender(functionalErrorCode, messageSender).futureValue
 
         result mustBe functionalError
 
@@ -216,10 +221,11 @@ class ReferenceDataServiceSpec extends SpecBase {
     "getInvalidGuaranteeReason" - {
 
       val invalidGuaranteeReasonCode = "G02"
-      val invalidGuaranteeReason     = InvalidGuaranteeReason(invalidGuaranteeReasonCode, "Guarantee exists, but not valid")
+      val invalidGuaranteeReason = InvalidGuaranteeReason(invalidGuaranteeReasonCode, "Guarantee exists, but not valid")
 
       "should return a invalid guarantee reason" in new SetUp {
-        when(mockConnector.getInvalidGuaranteeReason(any())(any(), any())).thenReturn(Future.successful(Right(invalidGuaranteeReason)))
+        when(mockConnector.getInvalidGuaranteeReason(any())(any(), any()))
+          .thenReturn(Future.successful(Right(invalidGuaranteeReason)))
 
         service.getInvalidGuaranteeReason(invalidGuaranteeReasonCode).futureValue mustEqual invalidGuaranteeReason
 

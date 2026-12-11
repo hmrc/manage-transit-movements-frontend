@@ -36,13 +36,14 @@ class DraftDepartureService @Inject() (connector: DeparturesDraftsConnector) {
     connector.checkLock(lrn)
 
   def getDrafts(
-    lrn: Option[String],
-    limit: Limit,
-    skip: Skip
+      lrn: Option[String],
+      limit: Limit,
+      skip: Skip
   )(implicit hc: HeaderCarrier): Future[Option[DeparturesSummary]] = lrn match {
     case Some(lrn) =>
       connector.getLRNs(lrn, skip, limit)
     case None =>
       connector.getAllDeparturesSummary(limit, skip)
   }
+
 }

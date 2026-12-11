@@ -23,5 +23,8 @@ import play.api.Configuration
 class SearchResultsAppConfig @Inject() (configuration: Configuration) {
 
   private val defaultMaxSearchResults = 100
-  lazy val maxSearchResults: Int      = configuration.getOptional[Int]("search.maxSearchResults").getOrElse(defaultMaxSearchResults)
+
+  lazy val maxSearchResults: Int =
+    configuration.getOptional[Int]("search.maxSearchResults").getOrElse(defaultMaxSearchResults)
+
 }

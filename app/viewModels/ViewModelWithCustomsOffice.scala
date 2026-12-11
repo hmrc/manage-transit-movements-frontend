@@ -35,4 +35,5 @@ trait ViewModelWithCustomsOffice {
       case CustomsOffice(id, _, _, _) =>
         messages(s"$prefix.teleNotAvailAndOfficeNameNotAvail", id)
     }
+
 }

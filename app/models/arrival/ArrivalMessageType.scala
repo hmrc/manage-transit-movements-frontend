@@ -23,12 +23,12 @@ sealed trait ArrivalMessageType
 
 object ArrivalMessageType {
 
-  case object ArrivalNotification extends WithName("IE007") with ArrivalMessageType
-  case object UnloadingRemarks extends WithName("IE044") with ArrivalMessageType
-  case object GoodsReleasedNotification extends WithName("IE025") with ArrivalMessageType
-  case object UnloadingPermission extends WithName("IE043") with ArrivalMessageType
+  case object ArrivalNotification              extends WithName("IE007") with ArrivalMessageType
+  case object UnloadingRemarks                 extends WithName("IE044") with ArrivalMessageType
+  case object GoodsReleasedNotification        extends WithName("IE025") with ArrivalMessageType
+  case object UnloadingPermission              extends WithName("IE043") with ArrivalMessageType
   case object RejectionFromOfficeOfDestination extends WithName("IE057") with ArrivalMessageType
-  case object MovementEnded extends WithName("IE045") with ArrivalMessageType
+  case object MovementEnded                    extends WithName("IE045") with ArrivalMessageType
 
   case class UnknownMessageType(status: String) extends WithName(status) with ArrivalMessageType
 
@@ -44,9 +44,7 @@ object ArrivalMessageType {
   implicit val enumerable: Enumerable[ArrivalMessageType] =
     Enumerable(
       values
-        .map(
-          v => v.toString -> v
-        )*
+        .map(v => v.toString -> v)*
     )
 
   implicit val reads: Reads[ArrivalMessageType] =

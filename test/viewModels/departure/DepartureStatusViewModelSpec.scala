@@ -31,11 +31,18 @@ import viewModels.ViewMovementAction
 
 import java.time.LocalDateTime
 
-class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with Generators with ScalaCheckPropertyChecks {
+class DepartureStatusViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with Generators
+    with ScalaCheckPropertyChecks {
 
   "DepartureStatusViewModel" - {
 
-    def otherMovementAndMessage(messageType: DepartureMessageType, status: MessageStatus = MessageStatus.Success): OtherMovementAndMessages =
+    def otherMovementAndMessage(
+        messageType: DepartureMessageType,
+        status: MessageStatus = MessageStatus.Success
+    ): OtherMovementAndMessages =
       OtherMovementAndMessages(
         departureIdP5,
         lrn.value,
@@ -305,7 +312,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
         "movement.status.cancellationDecision",
         Seq(
           ViewMovementAction(
-            controllers.departure.routes.IsDepartureCancelledController.isDeclarationCancelled(departureIdP5, messageId).url,
+            controllers.departure.routes.IsDepartureCancelledController
+              .isDeclarationCancelled(departureIdP5, messageId)
+              .url,
             "movement.status.action.cancellationDecision.viewCancellation"
           )
         )
@@ -549,7 +558,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.DepartureDeclarationErrorsController.onPageLoad(departureIdP5, messageId).url,
+                controllers.departure.routes.DepartureDeclarationErrorsController
+                  .onPageLoad(departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewErrors"
               )
             )
@@ -665,7 +676,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.ReviewDepartureErrorsController.onPageLoad(None, departureIdP5, messageId).url,
+                controllers.departure.routes.ReviewDepartureErrorsController
+                  .onPageLoad(None, departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewErrors"
               )
             )
@@ -701,7 +714,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.ReviewDepartureErrorsController.onPageLoad(None, departureIdP5, messageId).url,
+                controllers.departure.routes.ReviewDepartureErrorsController
+                  .onPageLoad(None, departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewError"
               )
             )
@@ -737,7 +752,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.DepartureDeclarationErrorsController.onPageLoad(departureIdP5, messageId).url,
+                controllers.departure.routes.DepartureDeclarationErrorsController
+                  .onPageLoad(departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewErrors"
               )
             )
@@ -778,7 +795,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.ReviewCancellationErrorsController.onPageLoad(None, departureIdP5, messageId).url,
+                controllers.departure.routes.ReviewCancellationErrorsController
+                  .onPageLoad(None, departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewErrors"
               )
             )
@@ -814,7 +833,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.ReviewCancellationErrorsController.onPageLoad(None, departureIdP5, messageId).url,
+                controllers.departure.routes.ReviewCancellationErrorsController
+                  .onPageLoad(None, departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewError"
               )
             )
@@ -850,7 +871,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.CancellationNotificationErrorsController.onPageLoad(departureIdP5, messageId).url,
+                controllers.departure.routes.CancellationNotificationErrorsController
+                  .onPageLoad(departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewErrors"
               )
             )
@@ -888,7 +911,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController.onPageLoad(None, departureIdP5, messageId).url,
+                controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController
+                  .onPageLoad(None, departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewErrors"
               )
             )
@@ -922,7 +947,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController.onPageLoad(None, departureIdP5, messageId).url,
+                controllers.departure.routes.ReviewPrelodgedDeclarationErrorsController
+                  .onPageLoad(None, departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewError"
               )
             )
@@ -956,7 +983,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
             "movement.status.rejectedByOfficeOfDeparture",
             Seq(
               ViewMovementAction(
-                controllers.departure.routes.PreLodgedDeclarationErrorsController.onPageLoad(departureIdP5, messageId).url,
+                controllers.departure.routes.PreLodgedDeclarationErrorsController
+                  .onPageLoad(departureIdP5, messageId)
+                  .url,
                 "movement.status.action.rejectedByOfficeOfDeparture.viewErrors"
               )
             )
@@ -973,7 +1002,7 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
           .configure("microservice.services.features.isIE022Enabled" -> true)
           .build()
 
-        "and declaration is amendable" in {
+        "and declaration is amendable" in
           running(app) {
             val movementAndMessage = DeclarationAmendmentRejectedMovementAndMessages(
               departureIdP5,
@@ -999,7 +1028,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
               "movement.status.invalidMRN",
               Seq(
                 ViewMovementAction(
-                  controllers.departure.routes.DeclarationAmendmentRejectionMessageController.onPageLoad(None, departureIdP5, messageId).url,
+                  controllers.departure.routes.DeclarationAmendmentRejectionMessageController
+                    .onPageLoad(None, departureIdP5, messageId)
+                    .url,
                   "movement.status.action.invalidMRN.amendDeclaration"
                 )
               )
@@ -1007,7 +1038,6 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
 
             result mustEqual expectedResult
           }
-        }
       }
 
       "and IE022 is disabled" in {
@@ -1186,7 +1216,7 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
           .configure("microservice.services.features.isIE182Enabled" -> true)
           .build()
 
-        "and containing multiple incidents" in {
+        "and containing multiple incidents" in
           running(app) {
             val movementAndMessage = IncidentMovementAndMessages(
               departureIdP5,
@@ -1212,7 +1242,9 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
               "movement.status.incidentDuringTransit",
               Seq(
                 ViewMovementAction(
-                  controllers.departure.routes.IncidentsDuringTransitController.onPageLoad(departureIdP5, messageId).url,
+                  controllers.departure.routes.IncidentsDuringTransitController
+                    .onPageLoad(departureIdP5, messageId)
+                    .url,
                   "movement.status.action.incidentDuringTransit.viewIncidents"
                 )
               )
@@ -1220,7 +1252,6 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
 
             result mustEqual expectedResult
           }
-        }
 
         "and containing one incident" in {
 
@@ -1265,34 +1296,33 @@ class DepartureStatusViewModelSpec extends SpecBase with AppWithDefaultMockFixtu
           .build()
 
         running(app) {
-          forAll(arbitrary[Boolean]) {
-            hasMultipleIncidents =>
-              val movementAndMessage = IncidentMovementAndMessages(
-                departureIdP5,
-                lrn.value,
-                LocalDateTime.now(),
-                DepartureMovementMessages(
-                  NonEmptyList.one(
-                    DepartureMessage(
-                      messageId,
-                      LocalDateTime.now(),
-                      IncidentDuringTransit,
-                      MessageStatus.Success
-                    )
-                  ),
-                  "messageId"
+          forAll(arbitrary[Boolean]) { hasMultipleIncidents =>
+            val movementAndMessage = IncidentMovementAndMessages(
+              departureIdP5,
+              lrn.value,
+              LocalDateTime.now(),
+              DepartureMovementMessages(
+                NonEmptyList.one(
+                  DepartureMessage(
+                    messageId,
+                    LocalDateTime.now(),
+                    IncidentDuringTransit,
+                    MessageStatus.Success
+                  )
                 ),
-                hasMultipleIncidents
-              )
+                "messageId"
+              ),
+              hasMultipleIncidents
+            )
 
-              val result = DepartureStatusViewModel(movementAndMessage)(app.injector.instanceOf[FrontendAppConfig])
+            val result = DepartureStatusViewModel(movementAndMessage)(app.injector.instanceOf[FrontendAppConfig])
 
-              val expectedResult = DepartureStatusViewModel(
-                "movement.status.incidentDuringTransit",
-                Seq.empty
-              )
+            val expectedResult = DepartureStatusViewModel(
+              "movement.status.incidentDuringTransit",
+              Seq.empty
+            )
 
-              result mustEqual expectedResult
+            result mustEqual expectedResult
           }
         }
       }

@@ -29,33 +29,32 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class GoodsUnderControlController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  viewModelProvider: GoodsUnderControlViewModelProvider,
-  view: GoodsUnderControlView,
-  referenceDataService: ReferenceDataService
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    viewModelProvider: GoodsUnderControlViewModelProvider,
+    view: GoodsUnderControlView,
+    referenceDataService: ReferenceDataService
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   private def goodsUnderControlOnPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC060CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC060CType](departureId, messageId)).async {
       implicit request =>
         val customsOfficeId = request.messageData.CustomsOfficeOfDeparture.referenceNumber
 
-        referenceDataService.getCustomsOffice(customsOfficeId).flatMap {
-          customsOffice =>
-            val goodsUnderControlP5ViewModel = viewModelProvider.apply(request.messageData, customsOffice)
-            goodsUnderControlP5ViewModel.map {
-              viewModel =>
-                Ok(view(viewModel, departureId))
-            }
+        referenceDataService.getCustomsOffice(customsOfficeId).flatMap { customsOffice =>
+          val goodsUnderControlP5ViewModel = viewModelProvider.apply(request.messageData, customsOffice)
+          goodsUnderControlP5ViewModel.map(viewModel => Ok(view(viewModel, departureId)))
         }
     }
 
-  def noRequestedDocuments(departureId: String, messageId: String): Action[AnyContent] = goodsUnderControlOnPageLoad(departureId, messageId)
+  def noRequestedDocuments(departureId: String, messageId: String): Action[AnyContent] =
+    goodsUnderControlOnPageLoad(departureId, messageId)
 
-  def requestedDocuments(departureId: String, messageId: String): Action[AnyContent] = goodsUnderControlOnPageLoad(departureId, messageId)
+  def requestedDocuments(departureId: String, messageId: String): Action[AnyContent] =
+    goodsUnderControlOnPageLoad(departureId, messageId)
+
 }

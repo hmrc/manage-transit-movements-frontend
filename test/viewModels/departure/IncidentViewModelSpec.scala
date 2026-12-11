@@ -34,7 +34,11 @@ import viewModels.departure.IncidentViewModel.IncidentViewModelProvider
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IncidentViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class IncidentViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
@@ -76,12 +80,19 @@ class IncidentViewModelSpec extends SpecBase with AppWithDefaultMockFixtures wit
     val cc182Data = Arbitrary.arbitrary[CC182CType].sample.value
 
     def viewModel(
-      cc182Data: CC182CType = cc182Data,
-      customsOffice: CustomsOffice = fakeCustomsOffice,
-      isMultipleIncidents: Boolean = true
+        cc182Data: CC182CType = cc182Data,
+        customsOffice: CustomsOffice = fakeCustomsOffice,
+        isMultipleIncidents: Boolean = true
     ): IncidentViewModel =
       viewModelProvider
-        .apply(cc182Data, mockReferenceDataService, departureReferenceNumbers, customsOffice, isMultipleIncidents, incidentIndex)
+        .apply(
+          cc182Data,
+          mockReferenceDataService,
+          departureReferenceNumbers,
+          customsOffice,
+          isMultipleIncidents,
+          incidentIndex
+        )
         .futureValue
 
     "viewModel must have all sections when all defined in incident" in {

@@ -27,23 +27,22 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class WhatDoYouWantToDoController @Inject() (
-  identify: IdentifierAction,
-  cc: MessagesControllerComponents,
-  view: WhatDoYouWantToDoView,
-  whatDoYouWantToDoService: WhatDoYouWantToDoService
+    identify: IdentifierAction,
+    cc: MessagesControllerComponents,
+    view: WhatDoYouWantToDoView,
+    whatDoYouWantToDoService: WhatDoYouWantToDoService
 )(implicit ec: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = (Action andThen identify).async {
-    implicit request =>
-      for {
-        arrivalsAvailability        <- whatDoYouWantToDoService.fetchArrivalsFeature()
-        departuresAvailability      <- whatDoYouWantToDoService.fetchDeparturesFeature()
-        draftDeparturesAvailability <- whatDoYouWantToDoService.fetchDraftDepartureFeature()
-      } yield Ok(
-        view(arrivalsAvailability, departuresAvailability, draftDeparturesAvailability)
-      )
+  def onPageLoad(): Action[AnyContent] = Action.andThen(identify).async { implicit request =>
+    for {
+      arrivalsAvailability        <- whatDoYouWantToDoService.fetchArrivalsFeature()
+      departuresAvailability      <- whatDoYouWantToDoService.fetchDeparturesFeature()
+      draftDeparturesAvailability <- whatDoYouWantToDoService.fetchDraftDepartureFeature()
+    } yield Ok(
+      view(arrivalsAvailability, departuresAvailability, draftDeparturesAvailability)
+    )
   }
 
 }

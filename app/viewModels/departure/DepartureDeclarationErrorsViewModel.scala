@@ -19,7 +19,11 @@ package viewModels.departure
 import models.departure.BusinessRejectionType.*
 import play.api.i18n.Messages
 
-case class DepartureDeclarationErrorsViewModel(lrn: String, mrn: Option[String], businessRejectionType: DepartureBusinessRejectionType) {
+case class DepartureDeclarationErrorsViewModel(
+    lrn: String,
+    mrn: Option[String],
+    businessRejectionType: DepartureBusinessRejectionType
+) {
   def title(implicit messages: Messages): String = messages("departure.declaration.errors.message.title")
 
   def heading(implicit messages: Messages): String = messages("departure.declaration.errors.message.heading")
@@ -44,7 +48,11 @@ object DepartureDeclarationErrorsViewModel {
 
   class DepartureDeclarationErrorsViewModelProvider {
 
-    def apply(lrn: String, mrn: Option[String], businessRejectionType: DepartureBusinessRejectionType): DepartureDeclarationErrorsViewModel =
+    def apply(
+        lrn: String,
+        mrn: Option[String],
+        businessRejectionType: DepartureBusinessRejectionType
+    ): DepartureDeclarationErrorsViewModel =
       DepartureDeclarationErrorsViewModel(lrn, mrn, businessRejectionType)
 
   }

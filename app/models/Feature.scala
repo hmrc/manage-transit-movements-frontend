@@ -17,6 +17,6 @@
 package models
 
 case class Feature(
-  availability: Availability,
-  href: String
+    availability: Availability,
+    href: String
 )

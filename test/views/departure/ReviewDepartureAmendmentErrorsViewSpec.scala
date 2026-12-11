@@ -38,9 +38,9 @@ class ReviewDepartureAmendmentErrorsViewSpec
   override val tables: Seq[Table] = Seq(viewModel.table)
 
   override def buildViewModel(
-    totalNumberOfItems: Int,
-    currentPage: Int,
-    numberOfItemsPerPage: Int
+      totalNumberOfItems: Int,
+      currentPage: Int,
+      numberOfItemsPerPage: Int
   ): ReviewDepartureAmendmentErrorsViewModel =
     viewModel.copy(
       functionalErrors = {
@@ -60,35 +60,37 @@ class ReviewDepartureAmendmentErrorsViewSpec
     applyView(viewModel, None)
 
   private def applyView(
-    viewModel: ReviewDepartureAmendmentErrorsViewModel,
-    mrn: Option[String]
+      viewModel: ReviewDepartureAmendmentErrorsViewModel,
+      mrn: Option[String]
   ): HtmlFormat.Appendable =
     injector
       .instanceOf[ReviewDepartureAmendmentErrorsView]
       .apply(viewModel, departureId.toString, mrn)(fakeRequest, messages)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithoutFormAction()
+  behave.like(pageWithoutFormAction())
 
-  behave like pageWithoutSubmitButton()
+  behave.like(pageWithoutSubmitButton())
 
-  behave like pageWithCaption(viewModel.caption)
+  behave.like(pageWithCaption(viewModel.caption))
 
-  behave like pageWithPagination()
+  behave.like(pageWithPagination())
 
-  behave like pageWithTables()
+  behave.like(pageWithTables())
 
-  behave like pageWithSpecificContent("paragraph-1", viewModel.paragraph1)
+  behave.like(pageWithSpecificContent("paragraph-1", viewModel.paragraph1))
 
-  behave like pageWithLink(
-    "helpdesk-link",
-    viewModel.paragraph2,
-    frontendAppConfig.nctsEnquiriesUrl
+  behave.like(
+    pageWithLink(
+      "helpdesk-link",
+      viewModel.paragraph2,
+      frontendAppConfig.nctsEnquiriesUrl
+    )
   )
 
   "when hyperlink is not defined" - {
@@ -101,11 +103,13 @@ class ReviewDepartureAmendmentErrorsViewSpec
   "when hyperlink is defined" - {
     val hyperlink     = nonEmptyString.sample.value
     val doc: Document = parseView(applyView(viewModel.copy(hyperlink = Some(hyperlink)), None))
-    behave like pageWithLink(
-      doc,
-      "departure-link",
-      hyperlink,
-      frontendAppConfig.departure
+    behave.like(
+      pageWithLink(
+        doc,
+        "departure-link",
+        hyperlink,
+        frontendAppConfig.departure
+      )
     )
   }
 
@@ -123,4 +127,5 @@ class ReviewDepartureAmendmentErrorsViewSpec
       assertRenderedById(doc, "mrn")
     }
   }
+
 }

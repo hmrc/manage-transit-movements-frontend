@@ -26,50 +26,50 @@ sealed trait MovementAndMessages {
 }
 
 case class RejectedMovementAndMessages(
-  departureId: String,
-  localReferenceNumber: String,
-  updated: LocalDateTime,
-  messages: DepartureMovementMessages,
-  rejectionType: BusinessRejectionType,
-  isRejectionAmendable: Boolean,
-  xPaths: Seq[String]
+    departureId: String,
+    localReferenceNumber: String,
+    updated: LocalDateTime,
+    messages: DepartureMovementMessages,
+    rejectionType: BusinessRejectionType,
+    isRejectionAmendable: Boolean,
+    xPaths: Seq[String]
 ) extends MovementAndMessages
 
 case class PrelodgeRejectedMovementAndMessages(
-  departureId: String,
-  localReferenceNumber: String,
-  updated: LocalDateTime,
-  messages: DepartureMovementMessages,
-  xPaths: Seq[String]
+    departureId: String,
+    localReferenceNumber: String,
+    updated: LocalDateTime,
+    messages: DepartureMovementMessages,
+    xPaths: Seq[String]
 ) extends MovementAndMessages
 
 case class DeclarationAmendmentRejectedMovementAndMessages(
-  departureId: String,
-  localReferenceNumber: String,
-  updated: LocalDateTime,
-  messages: DepartureMovementMessages,
-  xPaths: Seq[Option[String]]
+    departureId: String,
+    localReferenceNumber: String,
+    updated: LocalDateTime,
+    messages: DepartureMovementMessages,
+    xPaths: Seq[Option[String]]
 ) extends MovementAndMessages
 
 case class OtherMovementAndMessages(
-  departureId: String,
-  localReferenceNumber: String,
-  updated: LocalDateTime,
-  messages: DepartureMovementMessages
+    departureId: String,
+    localReferenceNumber: String,
+    updated: LocalDateTime,
+    messages: DepartureMovementMessages
 ) extends MovementAndMessages
 
 case class DepartureMovementAndMessages(
-  departureId: String,
-  localReferenceNumber: String,
-  updated: LocalDateTime,
-  messages: DepartureMovementMessages,
-  isPrelodged: Boolean
+    departureId: String,
+    localReferenceNumber: String,
+    updated: LocalDateTime,
+    messages: DepartureMovementMessages,
+    isPrelodged: Boolean
 ) extends MovementAndMessages
 
 case class IncidentMovementAndMessages(
-  departureId: String,
-  localReferenceNumber: String,
-  updated: LocalDateTime,
-  messages: DepartureMovementMessages,
-  hasMultipleIncidents: Boolean
+    departureId: String,
+    localReferenceNumber: String,
+    updated: LocalDateTime,
+    messages: DepartureMovementMessages,
+    hasMultipleIncidents: Boolean
 ) extends MovementAndMessages

@@ -25,19 +25,17 @@ import views.html.departure.drafts.DraftLockedView
 import javax.inject.Inject
 
 class DraftLockedController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  val controllerComponents: MessagesControllerComponents,
-  view: DraftLockedView
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    val controllerComponents: MessagesControllerComponents,
+    view: DraftLockedView
 ) extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = (Action andThen actions.identify()) {
-    implicit request =>
-      Ok(view())
-  }
+  def onPageLoad(): Action[AnyContent] = Action.andThen(actions.identify())(implicit request => Ok(view()))
 
-  def onSubmit(): Action[AnyContent] = (Action andThen actions.identify()) {
+  def onSubmit(): Action[AnyContent] = Action.andThen(actions.identify()) {
     Redirect(controllers.departure.drafts.routes.DashboardController.onPageLoad(None, None))
   }
+
 }

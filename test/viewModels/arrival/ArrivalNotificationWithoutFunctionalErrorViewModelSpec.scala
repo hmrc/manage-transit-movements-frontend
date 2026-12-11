@@ -29,7 +29,11 @@ import viewModels.arrival.ArrivalNotificationWithoutFunctionalErrorViewModel.Arr
 
 import scala.concurrent.Future
 
-class ArrivalNotificationWithoutFunctionalErrorViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ArrivalNotificationWithoutFunctionalErrorViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
   val mockReferenceDataService: ReferenceDataService = mock[ReferenceDataService]
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
@@ -48,7 +52,8 @@ class ArrivalNotificationWithoutFunctionalErrorViewModelSpec extends SpecBase wi
 
     "when there is no error" - {
 
-      when(mockReferenceDataService.getFunctionalError(any())(any(), any())).thenReturn(Future.successful(functionalErrorReferenceData))
+      when(mockReferenceDataService.getFunctionalError(any())(any(), any()))
+        .thenReturn(Future.successful(functionalErrorReferenceData))
 
       val viewModelProvider = new ArrivalNotificationWithoutFunctionalErrorViewModelProvider()
       val result            = viewModelProvider.apply(mrnString)

@@ -38,4 +38,5 @@ object Format {
     val formatter = new SimpleDateFormat("dd/MM/yyyy")
     formatter.format(date)
   }
+
 }

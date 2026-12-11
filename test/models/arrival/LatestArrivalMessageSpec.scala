@@ -31,44 +31,44 @@ class LatestArrivalMessageSpec extends SpecBase {
 
       val json =
         Json.parse(s"""
-            |{
-            |   "messages":[
-            |     {
-            |         "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/arrivals/1/message/messageId1.1"
-            |             }
-            |         },
-            |         "id":"messageId1.1",
-            |         "received":"2022-11-10T09:32:51.459Z",
-            |         "type":"IE007",
-            |         "status" : "Failed"
-            |      },
-            |      {
-            |         "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/arrivals/1/message/messageId1.2"
-            |             }
-            |         },
-            |         "id":"messageId1.2",
-            |         "received":"2022-11-10T10:32:51.459Z",
-            |         "type":"IE007",
-            |         "status" : "Success"
-            |      },
-            |      {
-            |       "_links":{
-            |             "self":{
-            |                "href":"/customs/transits/movements/arrivals/1/message/messageId2"
-            |             }
-            |         },
-            |         "id":"messageId2",
-            |         "received":"2022-11-10T11:32:51.459Z",
-            |         "type":"IE043",
-            |         "status" : "Success"
-            |      }
-            |   ]
-            |}
-            |""".stripMargin)
+                      |{
+                      |   "messages":[
+                      |     {
+                      |         "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/arrivals/1/message/messageId1.1"
+                      |             }
+                      |         },
+                      |         "id":"messageId1.1",
+                      |         "received":"2022-11-10T09:32:51.459Z",
+                      |         "type":"IE007",
+                      |         "status" : "Failed"
+                      |      },
+                      |      {
+                      |         "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/arrivals/1/message/messageId1.2"
+                      |             }
+                      |         },
+                      |         "id":"messageId1.2",
+                      |         "received":"2022-11-10T10:32:51.459Z",
+                      |         "type":"IE007",
+                      |         "status" : "Success"
+                      |      },
+                      |      {
+                      |       "_links":{
+                      |             "self":{
+                      |                "href":"/customs/transits/movements/arrivals/1/message/messageId2"
+                      |             }
+                      |         },
+                      |         "id":"messageId2",
+                      |         "received":"2022-11-10T11:32:51.459Z",
+                      |         "type":"IE043",
+                      |         "status" : "Success"
+                      |      }
+                      |   ]
+                      |}
+                      |""".stripMargin)
 
       val expectedResult = LatestArrivalMessage(
         ArrivalMessage(

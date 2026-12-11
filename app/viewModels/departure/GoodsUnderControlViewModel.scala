@@ -29,8 +29,12 @@ import viewModels.sections.Section
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-case class GoodsUnderControlViewModel(sections: Seq[Section], requestedDocuments: Boolean, lrn: Option[String], customsOffice: CustomsOffice)
-    extends CustomsOfficeContactViewModel {
+case class GoodsUnderControlViewModel(
+    sections: Seq[Section],
+    requestedDocuments: Boolean,
+    lrn: Option[String],
+    customsOffice: CustomsOffice
+) extends CustomsOfficeContactViewModel {
 
   def title(implicit messages: Messages): String = if (requestedDocuments) {
     messages("departure.ie060.message.requestedDocuments.title")
@@ -64,7 +68,7 @@ case class GoodsUnderControlViewModel(sections: Seq[Section], requestedDocuments
 
   def type0LinkPrefix(implicit messages: Messages): String = messages("departure.ie060.message.paragraph4.prefix")
 
-  val type0ParagraphLink: Call                                 = controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None)
+  val type0ParagraphLink: Call = controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None)
   def type0LinkText(implicit messages: Messages): String       = messages("departure.ie060.message.paragraph4.linkText")
   def type0LinkTextSuffix(implicit messages: Messages): String = messages("departure.ie060.message.paragraph4.suffix")
 
@@ -75,8 +79,8 @@ object GoodsUnderControlViewModel {
   class GoodsUnderControlViewModelProvider @Inject() (referenceDataService: ReferenceDataService) {
 
     def apply(
-      ie060: CC060CType,
-      customsOffice: CustomsOffice
+        ie060: CC060CType,
+        customsOffice: CustomsOffice
     )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier): Future[GoodsUnderControlViewModel] = {
       val helper = new GoodsUnderControlP5MessageHelper(ie060, referenceDataService)
 

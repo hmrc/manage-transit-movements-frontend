@@ -30,35 +30,35 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class IntentionToControlController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  messageRetrievalAction: DepartureMessageRetrievalActionProvider,
-  cc: MessagesControllerComponents,
-  viewModelProvider: IntentionToControlViewModelProvider,
-  view: IntentionToControlView,
-  referenceDataService: ReferenceDataService,
-  config: FrontendAppConfig
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    messageRetrievalAction: DepartureMessageRetrievalActionProvider,
+    cc: MessagesControllerComponents,
+    viewModelProvider: IntentionToControlViewModelProvider,
+    view: IntentionToControlView,
+    referenceDataService: ReferenceDataService,
+    config: FrontendAppConfig
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC060CType](departureId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC060CType](departureId, messageId)).async {
       implicit request =>
         val customsOfficeId = request.messageData.CustomsOfficeOfDeparture.referenceNumber
 
-        referenceDataService.getCustomsOffice(customsOfficeId).map {
-          customsOffice =>
-            val intentionToControlViewModel = viewModelProvider.apply(request.messageData, customsOffice)
+        referenceDataService.getCustomsOffice(customsOfficeId).map { customsOffice =>
+          val intentionToControlViewModel = viewModelProvider.apply(request.messageData, customsOffice)
 
-            Ok(view(intentionToControlViewModel, departureId, messageId))
+          Ok(view(intentionToControlViewModel, departureId, messageId))
         }
     }
 
   def onSubmit(departureId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC060CType](departureId, messageId)) {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC060CType](departureId, messageId)) {
       Redirect {
         config.presentationNotificationFrontendUrl(departureId)
       }
     }
+
 }

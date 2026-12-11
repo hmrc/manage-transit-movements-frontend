@@ -30,10 +30,10 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 case class IncidentsDuringTransitViewModel(
-  lrn: String,
-  customsOffice: CustomsOffice,
-  isMultipleIncidents: Boolean,
-  sections: Seq[Section]
+    lrn: String,
+    customsOffice: CustomsOffice,
+    isMultipleIncidents: Boolean,
+    sections: Seq[Section]
 ) extends ViewModelWithCustomsOffice {
 
   override val prefix: String = "departure.notification.incidents.customsOfficeContact"
@@ -68,11 +68,15 @@ case class IncidentsDuringTransitViewModel(
     messages("departure.notification.incident.paragraph2")
   }
 
-  def paragraph3HyperLink(implicit messages: Messages): String = messages("departure.notification.incidents.paragraph3.hyperlink")
+  def paragraph3HyperLink(implicit messages: Messages): String = messages(
+    "departure.notification.incidents.paragraph3.hyperlink"
+  )
 
   def paragraph3End(implicit messages: Messages): String = messages("departure.notification.incidents.paragraph3.end")
 
-  def whatHappensNextHeader(implicit messages: Messages): String = messages("departure.notification.incidents.whatHappensNextHeader")
+  def whatHappensNextHeader(implicit messages: Messages): String = messages(
+    "departure.notification.incidents.whatHappensNextHeader"
+  )
 
 }
 
@@ -81,12 +85,12 @@ object IncidentsDuringTransitViewModel {
   class IncidentsDuringTransitViewModelProvider @Inject() (referenceDataService: ReferenceDataService) {
 
     def apply(
-      departureId: String,
-      messageId: String,
-      data: CC182CType,
-      referenceNumbers: DepartureReferenceNumbers,
-      customsOffice: CustomsOffice,
-      isMultipleIncidents: Boolean
+        departureId: String,
+        messageId: String,
+        data: CC182CType,
+        referenceNumbers: DepartureReferenceNumbers,
+        customsOffice: CustomsOffice,
+        isMultipleIncidents: Boolean
     )(implicit messages: Messages, ec: ExecutionContext, hc: HeaderCarrier): Future[IncidentsDuringTransitViewModel] = {
 
       val helper = new IncidentsDuringTransitP5Helper(data, isMultipleIncidents, referenceDataService)

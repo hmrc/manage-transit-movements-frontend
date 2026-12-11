@@ -31,8 +31,8 @@ import scala.util.control.NonFatal
 import scala.xml.{Node, XML}
 
 class DepartureMovementConnector @Inject() (
-  override val config: FrontendAppConfig,
-  http: HttpClientV2
+    override val config: FrontendAppConfig,
+    http: HttpClientV2
 )(implicit ec: ExecutionContext)
     extends ConnectorHelper {
 
@@ -45,9 +45,9 @@ class DepartureMovementConnector @Inject() (
   }
 
   def getAllMovementsForSearchQuery(
-    page: Int,
-    resultsPerPage: Int,
-    searchParam: Option[String]
+      page: Int,
+      resultsPerPage: Int,
+      searchParam: Option[String]
   )(implicit hc: HeaderCarrier): Future[Option[DepartureMovements]] = {
     val queryParams = Seq(
       "page"                 -> Some(page),
@@ -60,41 +60,41 @@ class DepartureMovementConnector @Inject() (
     getMovements(queryParams*)
   }
 
-  private def getMovements(queryParams: (String, String)*)(implicit hc: HeaderCarrier): Future[Option[DepartureMovements]] = {
+  private def getMovements(
+      queryParams: (String, String)*
+  )(implicit hc: HeaderCarrier): Future[Option[DepartureMovements]] = {
     val url = url"${config.commonTransitConventionTradersUrl}movements/departures?$queryParams"
 
     http
       .get(url)
       .setHeader(jsonAcceptHeader)
       .execute[HttpResponse]
-      .map {
-        response =>
-          response.status match {
-            case OK =>
-              response.json.validateOpt[DepartureMovements] match {
-                case JsSuccess(value, _) =>
-                  value
-                case JsError(errors) =>
-                  logger.warn(s"[DepartureMovementConnector][getMovements]: $errors")
-                  Some(DepartureMovements(Seq.empty, 0))
-              }
-            case NOT_FOUND =>
-              Some(DepartureMovements(Seq.empty, 0))
-            case e =>
-              logger.warn(s"[DepartureMovementConnector][getMovements]: $e")
-              None
-          }
+      .map { response =>
+        response.status match {
+          case OK =>
+            response.json.validateOpt[DepartureMovements] match {
+              case JsSuccess(value, _) =>
+                value
+              case JsError(errors) =>
+                logger.warn(s"[DepartureMovementConnector][getMovements]: $errors")
+                Some(DepartureMovements(Seq.empty, 0))
+            }
+          case NOT_FOUND =>
+            Some(DepartureMovements(Seq.empty, 0))
+          case e =>
+            logger.warn(s"[DepartureMovementConnector][getMovements]: $e")
+            None
+        }
       }
-      .recover {
-        case NonFatal(e) =>
-          logger.error(s"[DepartureMovementConnector][getMovements]: $e")
-          None
+      .recover { case NonFatal(e) =>
+        logger.error(s"[DepartureMovementConnector][getMovements]: $e")
+        None
       }
   }
 
   def getMessages(departureId: String)(implicit hc: HeaderCarrier): Future[DepartureMovementMessages] = {
     val queryParams = Seq("count" -> config.apiResults.toString)
-    val url         = url"${config.commonTransitConventionTradersUrl}movements/departures/$departureId/messages?$queryParams"
+    val url = url"${config.commonTransitConventionTradersUrl}movements/departures/$departureId/messages?$queryParams"
 
     http
       .get(url)
@@ -103,8 +103,8 @@ class DepartureMovementConnector @Inject() (
   }
 
   def getMessage[T](
-    departureId: String,
-    messageId: String
+      departureId: String,
+      messageId: String
   )(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: Node => T): Future[T] = {
     val url = url"${config.commonTransitConventionTradersUrl}movements/departures/$departureId/messages/$messageId/body"
 
@@ -117,10 +117,9 @@ class DepartureMovementConnector @Inject() (
       .map(reads(_))
   }
 
-  def getDepartureReferenceNumbers(departureId: String)(implicit
-    ec: ExecutionContext,
-    hc: HeaderCarrier
-  ): Future[DepartureReferenceNumbers] = {
+  def getDepartureReferenceNumbers(
+      departureId: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[DepartureReferenceNumbers] = {
     val url = url"${config.commonTransitConventionTradersUrl}movements/departures/$departureId"
 
     http

@@ -36,7 +36,11 @@ import views.html.departure.RecoveryNotificationView
 
 import scala.concurrent.Future
 
-class RecoveryNotificationControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class RecoveryNotificationControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockRecoveryNotificationViewModelProvider = mock[RecoveryNotificationViewModelProvider]
   private val mockDepartureMessageService               = mock[DepartureMessageService]
@@ -56,30 +60,30 @@ class RecoveryNotificationControllerSpec extends SpecBase with AppWithDefaultMoc
   private val sections                      = arbitrary[Seq[Section]].sample.value
   private val recoveryNotificationViewModel = new RecoveryNotificationViewModel(sections)
 
-  private val routes = controllers.departure.routes.RecoveryNotificationController.onPageLoad(departureIdP5, messageId).url
+  private val routes =
+    controllers.departure.routes.RecoveryNotificationController.onPageLoad(departureIdP5, messageId).url
 
   "RecoveryNotificationController Controller" - {
 
-    "must return OK and the correct view for a GET" in {
-      forAll(arbitrary[CC035CType]) {
-        message =>
-          when(mockDepartureMessageService.getMessage[CC035CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-          when(mockRecoveryNotificationViewModelProvider.apply(any())(any())).thenReturn(recoveryNotificationViewModel)
+    "must return OK and the correct view for a GET" in
+      forAll(arbitrary[CC035CType]) { message =>
+        when(mockDepartureMessageService.getMessage[CC035CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockRecoveryNotificationViewModelProvider.apply(any())(any())).thenReturn(recoveryNotificationViewModel)
 
-          val request = FakeRequest(GET, routes)
+        val request = FakeRequest(GET, routes)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          val view = injector.instanceOf[RecoveryNotificationView]
+        val view = injector.instanceOf[RecoveryNotificationView]
 
-          contentAsString(result) mustEqual
-            view(recoveryNotificationViewModel, lrn.value)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(recoveryNotificationViewModel, lrn.value)(request, messages).toString
       }
-    }
   }
 
 }

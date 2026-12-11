@@ -31,37 +31,36 @@ import scala.concurrent.{ExecutionContext, Future}
 import generated.Generated_CC057CTypeFormat
 
 class UnloadingRemarkWithoutFunctionalErrorsController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
-  viewModelProvider: UnloadingRemarkWithoutFunctionalErrorsViewModelProvider,
-  view: UnloadingRemarkWithoutFunctionalErrorsView,
-  referenceDataService: ReferenceDataService,
-  config: FrontendAppConfig
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    messageRetrievalAction: ArrivalMessageRetrievalActionProvider,
+    viewModelProvider: UnloadingRemarkWithoutFunctionalErrorsViewModelProvider,
+    view: UnloadingRemarkWithoutFunctionalErrorsView,
+    referenceDataService: ReferenceDataService,
+    config: FrontendAppConfig
 )(implicit val executionContext: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport {
 
   def onPageLoad(arrivalId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC057CType](arrivalId, messageId)).async {
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC057CType](arrivalId, messageId)).async {
       implicit request =>
         val functionalErrors       = request.messageData.FunctionalError
         val customsOfficeReference = request.messageData.CustomsOfficeOfDestinationActual.referenceNumber
 
         if (functionalErrors.isEmpty) {
-          referenceDataService.getCustomsOffice(customsOfficeReference).map {
-            customsOffice =>
-              Ok(
-                view(
-                  viewModelProvider.apply(
-                    request.messageData.TransitOperation.MRN,
-                    customsOffice
-                  ),
-                  arrivalId,
-                  messageId
-                )
+          referenceDataService.getCustomsOffice(customsOfficeReference).map { customsOffice =>
+            Ok(
+              view(
+                viewModelProvider.apply(
+                  request.messageData.TransitOperation.MRN,
+                  customsOffice
+                ),
+                arrivalId,
+                messageId
               )
+            )
           }
         } else {
           Future.successful(Redirect(controllers.routes.ErrorController.technicalDifficulties()))
@@ -69,8 +68,8 @@ class UnloadingRemarkWithoutFunctionalErrorsController @Inject() (
     }
 
   def onSubmit(arrivalId: String, messageId: String): Action[AnyContent] =
-    (Action andThen actions.identify() andThen messageRetrievalAction[CC057CType](arrivalId, messageId)) {
-      _ => Redirect(config.unloadingStart(arrivalId, messageId))
+    Action.andThen(actions.identify()).andThen(messageRetrievalAction[CC057CType](arrivalId, messageId)) { _ =>
+      Redirect(config.unloadingStart(arrivalId, messageId))
     }
 
 }

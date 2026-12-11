@@ -24,7 +24,11 @@ import models.InvalidDataItem
 import models.departure.BusinessRejectionType
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class ReviewDepartureErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ReviewDepartureErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val lrnString = "LRNAB123"
 
@@ -45,7 +49,15 @@ class ReviewDepartureErrorsViewModelSpec extends SpecBase with AppWithDefaultMoc
           )
         )
 
-        val result = ReviewDepartureErrorsViewModel(errors, lrnString, BusinessRejectionType.DeclarationRejection, None, 20, departureIdP5, messageId)
+        val result = ReviewDepartureErrorsViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.DeclarationRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct title" in {
           result.title mustEqual "Review declaration errors"
@@ -81,7 +93,15 @@ class ReviewDepartureErrorsViewModelSpec extends SpecBase with AppWithDefaultMoc
           )
         )
 
-        val result = ReviewDepartureErrorsViewModel(errors, lrnString, BusinessRejectionType.DeclarationRejection, None, 20, departureIdP5, messageId)
+        val result = ReviewDepartureErrorsViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.DeclarationRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct title" in {
           result.title mustEqual "Review declaration errors"
@@ -113,7 +133,15 @@ class ReviewDepartureErrorsViewModelSpec extends SpecBase with AppWithDefaultMoc
           )
         )
 
-        val result = ReviewDepartureErrorsViewModel(errors, lrnString, BusinessRejectionType.AmendmentRejection, None, 20, departureIdP5, messageId)
+        val result = ReviewDepartureErrorsViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.AmendmentRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct paragraph 1" in {
           result.paragraph1 mustEqual "There is a problem with this declaration. Review the error and contact the helpdesk to discuss further."
@@ -143,7 +171,15 @@ class ReviewDepartureErrorsViewModelSpec extends SpecBase with AppWithDefaultMoc
           )
         )
 
-        val result = ReviewDepartureErrorsViewModel(errors, lrnString, BusinessRejectionType.AmendmentRejection, None, 20, departureIdP5, messageId)
+        val result = ReviewDepartureErrorsViewModel(
+          errors,
+          lrnString,
+          BusinessRejectionType.AmendmentRejection,
+          None,
+          20,
+          departureIdP5,
+          messageId
+        )
 
         "must return correct paragraph 1" in {
           result.paragraph1 mustEqual "There is a problem with this declaration. Review the errors and contact the helpdesk to discuss further."
@@ -154,4 +190,5 @@ class ReviewDepartureErrorsViewModelSpec extends SpecBase with AppWithDefaultMoc
       }
     }
   }
+
 }

@@ -36,7 +36,11 @@ import views.html.departure.GoodsNotReleasedView
 
 import scala.concurrent.Future
 
-class GoodsNotReleasedControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GoodsNotReleasedControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockGoodsNotReleasedViewModelProvider = mock[GoodsNotReleasedViewModelProvider]
   private val mockDepartureMessageService           = mock[DepartureMessageService]
@@ -56,30 +60,30 @@ class GoodsNotReleasedControllerSpec extends SpecBase with AppWithDefaultMockFix
   private val sections                  = arbitrary[Seq[Section]].sample.value
   private val goodsNotReleasedViewModel = new GoodsNotReleasedViewModel(sections, lrn.toString)
 
-  private val routes = controllers.departure.routes.GoodsNotReleasedController.goodsNotReleased(departureIdP5, messageId).url
+  private val routes =
+    controllers.departure.routes.GoodsNotReleasedController.goodsNotReleased(departureIdP5, messageId).url
 
   "GoodsNotReleasedController Controller" - {
 
-    "must return OK and the correct view for a GET" in {
-      forAll(arbitrary[CC051CType]) {
-        message =>
-          when(mockDepartureMessageService.getMessage[CC051CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-          when(mockGoodsNotReleasedViewModelProvider.apply(any(), any())(any())).thenReturn(goodsNotReleasedViewModel)
+    "must return OK and the correct view for a GET" in
+      forAll(arbitrary[CC051CType]) { message =>
+        when(mockDepartureMessageService.getMessage[CC051CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockGoodsNotReleasedViewModelProvider.apply(any(), any())(any())).thenReturn(goodsNotReleasedViewModel)
 
-          val request = FakeRequest(GET, routes)
+        val request = FakeRequest(GET, routes)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          val view = injector.instanceOf[GoodsNotReleasedView]
+        val view = injector.instanceOf[GoodsNotReleasedView]
 
-          contentAsString(result) mustEqual
-            view(goodsNotReleasedViewModel)(request, messages, frontendAppConfig).toString
+        contentAsString(result) mustEqual
+          view(goodsNotReleasedViewModel)(request, messages, frontendAppConfig).toString
       }
-    }
   }
 
 }

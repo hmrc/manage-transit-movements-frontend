@@ -18,7 +18,7 @@ package models.referenceData
 
 import cats.Order
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 case class InvalidGuaranteeReason(code: String, description: String) {
 
@@ -33,12 +33,10 @@ case class InvalidGuaranteeReason(code: String, description: String) {
 object InvalidGuaranteeReason {
 
   val reads: Reads[InvalidGuaranteeReason] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(InvalidGuaranteeReason.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(InvalidGuaranteeReason.apply)
 
-  implicit val order: Order[InvalidGuaranteeReason] = (x: InvalidGuaranteeReason, y: InvalidGuaranteeReason) => (x, y).compareBy(_.code)
+  implicit val order: Order[InvalidGuaranteeReason] = (x: InvalidGuaranteeReason, y: InvalidGuaranteeReason) =>
+    (x, y).compareBy(_.code)
 
   def queryParams(code: String): Seq[(String, String)] =
     Seq("keys" -> code)

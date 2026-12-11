@@ -35,7 +35,11 @@ import views.html.departure.ReviewDepartureAmendmentErrorsView
 
 import scala.concurrent.Future
 
-class ReviewDepartureAmendmentErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ReviewDepartureAmendmentErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureMessageService = mock[DepartureMessageService]
   private val mockFunctionalErrorsService = mock[FunctionalErrorsService]
@@ -59,39 +63,37 @@ class ReviewDepartureAmendmentErrorsControllerSpec extends SpecBase with AppWith
 
   "ReviewDepartureErrorsController" - {
 
-    "must return OK and the correct view " in {
+    "must return OK and the correct view " in
+      forAll(arbitrary[CC022CType], arbitrary[FunctionalErrorsWithSection]) { (message, functionalErrors) =>
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-      forAll(arbitrary[CC022CType], arbitrary[FunctionalErrorsWithSection]) {
-        (message, functionalErrors) =>
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockDepartureMessageService.getMessage[CC022CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
-          when(mockDepartureMessageService.getMessage[CC022CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
+        when(mockFunctionalErrorsService.convertErrorsWithSectionAndSender(any(), any())(any(), any()))
+          .thenReturn(Future.successful(functionalErrors))
 
-          when(mockFunctionalErrorsService.convertErrorsWithSectionAndSender(any(), any())(any(), any()))
-            .thenReturn(Future.successful(functionalErrors))
+        val viewModel = ReviewDepartureAmendmentErrorsViewModel(
+          functionalErrors = functionalErrors,
+          lrn = lrn.value,
+          currentPage = None,
+          numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
+          departureId = departureIdP5,
+          messageId = messageId
+        )
 
-          val viewModel = ReviewDepartureAmendmentErrorsViewModel(
-            functionalErrors = functionalErrors,
-            lrn = lrn.value,
-            currentPage = None,
-            numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
-            departureId = departureIdP5,
-            messageId = messageId
-          )
+        val request = FakeRequest(GET, rejectionMessageController)
 
-          val request = FakeRequest(GET, rejectionMessageController)
+        val result = route(app, request).value
 
-          val result = route(app, request).value
+        status(result) mustEqual OK
 
-          status(result) mustEqual OK
+        val view = injector.instanceOf[ReviewDepartureAmendmentErrorsView]
 
-          val view = injector.instanceOf[ReviewDepartureAmendmentErrorsView]
-
-          contentAsString(result) mustEqual
-            view(viewModel, departureIdP5, None)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(viewModel, departureIdP5, None)(request, messages).toString
       }
-    }
   }
+
 }

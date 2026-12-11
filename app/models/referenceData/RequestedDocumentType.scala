@@ -18,7 +18,7 @@ package models.referenceData
 
 import cats.Order
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json.{__, Json, OWrites, Reads}
+import play.api.libs.json.{Json, OWrites, Reads, __}
 
 case class RequestedDocumentType(code: String, description: String) {
 
@@ -33,16 +33,14 @@ case class RequestedDocumentType(code: String, description: String) {
 object RequestedDocumentType {
 
   val reads: Reads[RequestedDocumentType] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(RequestedDocumentType.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(RequestedDocumentType.apply)
 
   implicit val writes: OWrites[RequestedDocumentType] = Json.writes[RequestedDocumentType]
 
   implicit val readFromFile: Reads[RequestedDocumentType] = Json.reads[RequestedDocumentType]
 
-  implicit val order: Order[RequestedDocumentType] = (x: RequestedDocumentType, y: RequestedDocumentType) => (x, y).compareBy(_.code)
+  implicit val order: Order[RequestedDocumentType] = (x: RequestedDocumentType, y: RequestedDocumentType) =>
+    (x, y).compareBy(_.code)
 
   def queryParams(code: String): Seq[(String, String)] =
     Seq("keys" -> code)

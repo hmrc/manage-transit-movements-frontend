@@ -29,11 +29,11 @@ class InvalidGuaranteeReasonSpec extends SpecBase with ScalaCheckPropertyChecks 
 
     "must deserialise" in {
       val json = Json.parse("""
-                |    {
-                |        "key": "G02",
-                |        "value": "Guarantee exists, but not valid"
-                |    }
-                |""".stripMargin)
+                              |    {
+                              |        "key": "G02",
+                              |        "value": "Guarantee exists, but not valid"
+                              |    }
+                              |""".stripMargin)
 
       implicit val reads: Reads[InvalidGuaranteeReason] = InvalidGuaranteeReason.reads
 

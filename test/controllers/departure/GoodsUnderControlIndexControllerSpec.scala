@@ -33,7 +33,11 @@ import services.{DepartureMessageService, ReferenceDataService}
 
 import scala.concurrent.Future
 
-class GoodsUnderControlIndexControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GoodsUnderControlIndexControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockReferenceDataService    = mock[ReferenceDataService]
   private val mockDepartureMessageService = mock[DepartureMessageService]
@@ -54,74 +58,77 @@ class GoodsUnderControlIndexControllerSpec extends SpecBase with AppWithDefaultM
 
   "GoodsUnderControlIndexController" - {
 
-    "when notification type 0 and requested documents not present must redirect to correct controller" in {
-      forAll(arbitrary[CC060CType].map {
-        x =>
-          x.copy(TransitOperation = x.TransitOperation.copy(notificationType = "0"))
-      }) {
-        message =>
-          when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
+    "when notification type 0 and requested documents not present must redirect to correct controller" in
+      forAll(
+        arbitrary[CC060CType].map(x => x.copy(TransitOperation = x.TransitOperation.copy(notificationType = "0")))
+      ) { message =>
+        when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+
+        val request = FakeRequest(
+          GET,
+          controllers.departure.routes.GoodsUnderControlIndexController.onPageLoad(departureIdP5, messageId).url
+        )
+
+        val result = route(app, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.departure.routes.GoodsUnderControlController.noRequestedDocuments(departureIdP5, messageId).url
+      }
+
+    "when notification type 1 must redirect to correct controller" in
+      forAll(
+        arbitrary[CC060CType].map(x => x.copy(TransitOperation = x.TransitOperation.copy(notificationType = "1")))
+      ) { message =>
+        when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockReferenceDataService.getCustomsOffice(any())(any(), any()))
+          .thenReturn(Future.successful(Right(customsOffice)))
+
+        val request = FakeRequest(
+          GET,
+          controllers.departure.routes.GoodsUnderControlIndexController.onPageLoad(departureIdP5, messageId).url
+        )
+
+        val result = route(app, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.departure.routes.GoodsUnderControlController.requestedDocuments(departureIdP5, messageId).url
+      }
+
+    "when notification type 2 - must redirect to informationRequested controller" in
+      forAll(listWithMaxLength[RequestedDocumentType]()) { requestedDocuments =>
+        forAll(
+          arbitrary[CC060CType]
+            .map { x =>
+              x
+                .copy(TransitOperation = x.TransitOperation.copy(notificationType = "2"))
+                .copy(RequestedDocument = requestedDocuments)
+            }
+        ) { message =>
+          when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any()))
+            .thenReturn(Future.successful(message))
           when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
             .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
 
-          val request = FakeRequest(GET, controllers.departure.routes.GoodsUnderControlIndexController.onPageLoad(departureIdP5, messageId).url)
+          val request = FakeRequest(
+            GET,
+            controllers.departure.routes.GoodsUnderControlIndexController.onPageLoad(departureIdP5, messageId).url
+          )
 
           val result = route(app, request).value
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual
-            controllers.departure.routes.GoodsUnderControlController.noRequestedDocuments(departureIdP5, messageId).url
+            controllers.departure.routes.IntentionToControlController.onPageLoad(departureIdP5, messageId).url
+        }
       }
-    }
-
-    "when notification type 1 must redirect to correct controller" in {
-      forAll(arbitrary[CC060CType].map {
-        x =>
-          x.copy(TransitOperation = x.TransitOperation.copy(notificationType = "1"))
-      }) {
-        message =>
-          when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-          when(mockReferenceDataService.getCustomsOffice(any())(any(), any())).thenReturn(Future.successful(Right(customsOffice)))
-
-          val request = FakeRequest(GET, controllers.departure.routes.GoodsUnderControlIndexController.onPageLoad(departureIdP5, messageId).url)
-
-          val result = route(app, request).value
-
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual
-            controllers.departure.routes.GoodsUnderControlController.requestedDocuments(departureIdP5, messageId).url
-      }
-    }
-
-    "when notification type 2 - must redirect to informationRequested controller" in {
-      forAll(listWithMaxLength[RequestedDocumentType]()) {
-        requestedDocuments =>
-          forAll(
-            arbitrary[CC060CType]
-              .map {
-                x =>
-                  x
-                    .copy(TransitOperation = x.TransitOperation.copy(notificationType = "2"))
-                    .copy(RequestedDocument = requestedDocuments)
-              }
-          ) {
-            message =>
-              when(mockDepartureMessageService.getMessage[CC060CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-              when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-                .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-
-              val request = FakeRequest(GET, controllers.departure.routes.GoodsUnderControlIndexController.onPageLoad(departureIdP5, messageId).url)
-
-              val result = route(app, request).value
-
-              status(result) mustEqual SEE_OTHER
-              redirectLocation(result).value mustEqual
-                controllers.departure.routes.IntentionToControlController.onPageLoad(departureIdP5, messageId).url
-          }
-      }
-    }
   }
 
 }

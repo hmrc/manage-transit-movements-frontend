@@ -36,16 +36,14 @@ case class RecoveryNotificationViewModel(sections: Seq[Section]) {
 object RecoveryNotificationViewModel {
 
   def apply(
-    ie035: CC035CType
-  )(implicit
-    messages: Messages
-  ): RecoveryNotificationViewModel =
+      ie035: CC035CType
+  )(implicit messages: Messages): RecoveryNotificationViewModel =
     new RecoveryNotificationViewModelProvider().apply(ie035)
 
   class RecoveryNotificationViewModelProvider @Inject() () {
 
     def apply(
-      ie035: CC035CType
+        ie035: CC035CType
     )(implicit messages: Messages): RecoveryNotificationViewModel = {
       val helper = new RecoveryNotificationHelper(ie035)
 

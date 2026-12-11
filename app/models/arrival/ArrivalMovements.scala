@@ -18,7 +18,7 @@ package models.arrival
 
 import models.{Movement, Movements}
 import play.api.libs.functional.syntax._
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 case class ArrivalMovements(arrivalMovements: Seq[ArrivalMovement], totalCount: Int) extends Movements {
   override val movements: Seq[Movement]  = arrivalMovements
@@ -28,9 +28,7 @@ case class ArrivalMovements(arrivalMovements: Seq[ArrivalMovement], totalCount: 
 
 object ArrivalMovements {
 
-  implicit lazy val reads: Reads[ArrivalMovements] = (
-    (__ \ "arrivals").read[Seq[ArrivalMovement]] and
-      (__ \ "totalCount").read[Int]
-  )(ArrivalMovements.apply)
+  implicit lazy val reads: Reads[ArrivalMovements] =
+    (__ \ "arrivals").read[Seq[ArrivalMovement]].and((__ \ "totalCount").read[Int])(ArrivalMovements.apply)
 
 }

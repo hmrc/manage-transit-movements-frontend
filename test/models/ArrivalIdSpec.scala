@@ -44,4 +44,5 @@ class ArrivalIdSpec extends SpecBase {
     }
 
   }
+
 }

@@ -26,11 +26,11 @@ class IdentificationTypeSpec extends SpecBase {
     "deserialize from JSON correctly " in {
       val json: JsValue = Json.parse(
         """
-                |{
-                |  "key": "ID001",
-                |  "value": "Id"
-                |}
-                |""".stripMargin
+          |{
+          |  "key": "ID001",
+          |  "value": "Id"
+          |}
+          |""".stripMargin
       )
 
       val expectedIdentificationType = IdentificationType(
@@ -75,4 +75,5 @@ class IdentificationTypeSpec extends SpecBase {
       result.mustEqual(orderedIdentifications)
     }
   }
+
 }

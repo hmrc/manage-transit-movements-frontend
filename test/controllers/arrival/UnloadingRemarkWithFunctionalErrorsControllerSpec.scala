@@ -34,7 +34,11 @@ import views.html.arrival.UnloadingRemarkWithFunctionalErrorsView
 
 import scala.concurrent.Future
 
-class UnloadingRemarkWithFunctionalErrorsControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class UnloadingRemarkWithFunctionalErrorsControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockArrivalMessageService   = mock[ArrivalMessageService]
   private val mockFunctionalErrorsService = mock[FunctionalErrorsService]
@@ -58,70 +62,64 @@ class UnloadingRemarkWithFunctionalErrorsControllerSpec extends SpecBase with Ap
 
   "UnloadingRemarkWithFunctionalErrorsController" - {
 
-    "must return OK and the correct view for a GET when functional errors are defined" in {
-      forAll(arbitrary[CC057CType], arbitrary[FunctionalErrorsWithoutSection]) {
-        (message, functionalErrors) =>
-          val mrn = message.TransitOperation.MRN
+    "must return OK and the correct view for a GET when functional errors are defined" in
+      forAll(arbitrary[CC057CType], arbitrary[FunctionalErrorsWithoutSection]) { (message, functionalErrors) =>
+        val mrn = message.TransitOperation.MRN
 
-          when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
+        when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
-          when(mockFunctionalErrorsService.convertErrorsWithoutSection(any())(any(), any()))
-            .thenReturn(Future.successful(functionalErrors))
+        when(mockFunctionalErrorsService.convertErrorsWithoutSection(any())(any(), any()))
+          .thenReturn(Future.successful(functionalErrors))
 
-          val viewModel = UnloadingRemarkWithFunctionalErrorsViewModel(
-            functionalErrors = functionalErrors,
-            mrn = mrn,
-            currentPage = None,
-            numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
-            arrivalId = arrivalIdP5,
-            messageId = messageId
-          )
+        val viewModel = UnloadingRemarkWithFunctionalErrorsViewModel(
+          functionalErrors = functionalErrors,
+          mrn = mrn,
+          currentPage = None,
+          numberOfErrorsPerPage = paginationAppConfig.numberOfErrorsPerPage,
+          arrivalId = arrivalIdP5,
+          messageId = messageId
+        )
 
-          val request = FakeRequest(GET, controller)
+        val request = FakeRequest(GET, controller)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          val view = injector.instanceOf[UnloadingRemarkWithFunctionalErrorsView]
+        val view = injector.instanceOf[UnloadingRemarkWithFunctionalErrorsView]
 
-          contentAsString(result) mustEqual
-            view(viewModel, arrivalIdP5, messageId)(request, messages).toString
+        contentAsString(result) mustEqual
+          view(viewModel, arrivalIdP5, messageId)(request, messages).toString
       }
-    }
 
-    "must redirect to technical difficulties page when functionalErrors is 0" in {
-      forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = Nil))) {
-        message =>
-          when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
+    "must redirect to technical difficulties page when functionalErrors is 0" in
+      forAll(arbitrary[CC057CType].map(_.copy(FunctionalError = Nil))) { message =>
+        when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
-          val request = FakeRequest(GET, controller)
+        val request = FakeRequest(GET, controller)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.ErrorController.technicalDifficulties().url
 
-          verifyNoInteractions(mockFunctionalErrorsService)
+        verifyNoInteractions(mockFunctionalErrorsService)
       }
-    }
 
-    "must redirect to unloading remarks for a POST" in {
-      forAll(arbitrary[CC057CType]) {
-        message =>
-          when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(message))
+    "must redirect to unloading remarks for a POST" in
+      forAll(arbitrary[CC057CType]) { message =>
+        when(mockArrivalMessageService.getMessage[CC057CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
 
-          val request = FakeRequest(POST, controller)
+        val request = FakeRequest(POST, controller)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual frontendAppConfig.unloadingStart(arrivalIdP5, messageId)
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual frontendAppConfig.unloadingStart(arrivalIdP5, messageId)
       }
-    }
   }
 
 }

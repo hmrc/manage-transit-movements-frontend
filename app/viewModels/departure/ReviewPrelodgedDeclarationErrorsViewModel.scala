@@ -24,32 +24,33 @@ import play.api.mvc.Call
 import viewModels.pagination.ErrorPaginationViewModel
 
 case class ReviewPrelodgedDeclarationErrorsViewModel(
-  title: String,
-  heading: String,
-  caption: String,
-  paragraph1: String,
-  paragraph2: String,
-  hyperlink: String,
-  functionalErrors: FunctionalErrorsWithoutSection,
-  currentPage: Int,
-  numberOfItemsPerPage: Int,
-  departureId: String,
-  messageId: String
+    title: String,
+    heading: String,
+    caption: String,
+    paragraph1: String,
+    paragraph2: String,
+    hyperlink: String,
+    functionalErrors: FunctionalErrorsWithoutSection,
+    currentPage: Int,
+    numberOfItemsPerPage: Int,
+    departureId: String,
+    messageId: String
 ) extends ErrorPaginationViewModel[FunctionalErrorWithoutSection, FunctionalErrorsWithoutSection] {
 
   override def href(page: Int): Call =
     routes.ReviewPrelodgedDeclarationErrorsController.onPageLoad(Some(page), departureId, messageId)
+
 }
 
 object ReviewPrelodgedDeclarationErrorsViewModel {
 
   def apply(
-    functionalErrors: FunctionalErrorsWithoutSection,
-    lrn: String,
-    currentPage: Option[Int],
-    numberOfErrorsPerPage: Int,
-    departureId: String,
-    messageId: String
+      functionalErrors: FunctionalErrorsWithoutSection,
+      lrn: String,
+      currentPage: Option[Int],
+      numberOfErrorsPerPage: Int,
+      departureId: String,
+      messageId: String
   )(implicit messages: Messages): ReviewPrelodgedDeclarationErrorsViewModel = {
 
     val multipleErrors: Boolean = functionalErrors.multipleErrors
@@ -80,4 +81,5 @@ object ReviewPrelodgedDeclarationErrorsViewModel {
       messageId = messageId
     )
   }
+
 }

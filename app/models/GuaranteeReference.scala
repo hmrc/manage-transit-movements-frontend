@@ -33,4 +33,5 @@ case class GuaranteeReference(grn: String, invalidGuarantees: Seq[InvalidGuarant
       rows = invalidGuarantees.map(_.toTableRow),
       head = Some(head)
     )
+
 }

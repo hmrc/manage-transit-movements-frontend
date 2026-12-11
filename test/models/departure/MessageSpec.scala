@@ -27,42 +27,39 @@ class MessageSpec extends SpecBase {
 
   "Message" - {
 
-    "must deserialize" in {
+    "must deserialize" in
+      DepartureMessageType.values.map { messageType =>
+        val json = Json.parse(
+          s"""
+             |{
+             |   "_links":{
+             |       "self":{
+             |          "href":"/customs/transits/movements/departures/63498209a2d89ad8/messages/634982098f02f00a"
+             |       },
+             |       "arrival":{
+             |          "href":"/customs/transits/movements/departures/63498209a2d89ad8"
+             |       }
+             |   },
+             |   "id":"634982098f02f00a",
+             |   "departureId":"$departureIdP5",
+             |   "received":"2022-11-10T15:32:51.459Z",
+             |   "type": "${messageType.toString}",
+             |   "status" : "Success"
+             |}
+             |""".stripMargin
+        )
 
-      DepartureMessageType.values.map {
-        messageType =>
-          val json = Json.parse(
-            s"""
-              |{
-              |   "_links":{
-              |       "self":{
-              |          "href":"/customs/transits/movements/departures/63498209a2d89ad8/messages/634982098f02f00a"
-              |       },
-              |       "arrival":{
-              |          "href":"/customs/transits/movements/departures/63498209a2d89ad8"
-              |       }
-              |   },
-              |   "id":"634982098f02f00a",
-              |   "departureId":"$departureIdP5",
-              |   "received":"2022-11-10T15:32:51.459Z",
-              |   "type": "${messageType.toString}",
-              |   "status" : "Success"
-              |}
-              |""".stripMargin
-          )
+        val expectedResult = DepartureMessage(
+          "634982098f02f00a",
+          LocalDateTime.parse("2022-11-10T15:32:51.459Z", DateTimeFormatter.ISO_DATE_TIME),
+          messageType,
+          MessageStatus.Success
+        )
 
-          val expectedResult = DepartureMessage(
-            "634982098f02f00a",
-            LocalDateTime.parse("2022-11-10T15:32:51.459Z", DateTimeFormatter.ISO_DATE_TIME),
-            messageType,
-            MessageStatus.Success
-          )
+        val result: DepartureMessage = json.validate[DepartureMessage].asOpt.value
 
-          val result: DepartureMessage = json.validate[DepartureMessage].asOpt.value
-
-          result mustEqual expectedResult
+        result mustEqual expectedResult
       }
-    }
   }
 
 }

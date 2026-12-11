@@ -18,7 +18,14 @@ package services
 
 import cats.implicits.*
 import connectors.{DepartureCacheConnector, DepartureMovementConnector}
-import generated.{CC022CType, CC056CType, CC182CType, Generated_CC022CTypeFormat, Generated_CC056CTypeFormat, Generated_CC182CTypeFormat}
+import generated.{
+  CC022CType,
+  CC056CType,
+  CC182CType,
+  Generated_CC022CTypeFormat,
+  Generated_CC056CTypeFormat,
+  Generated_CC182CTypeFormat
+}
 import models.departure.*
 import models.departure.BusinessRejectionType.*
 import models.departure.DepartureMessageType.*
@@ -33,114 +40,109 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.xml.Node
 
 class DepartureMessageService @Inject() (
-  departureMovementConnector: DepartureMovementConnector,
-  cacheConnector: DepartureCacheConnector
+    departureMovementConnector: DepartureMovementConnector,
+    cacheConnector: DepartureCacheConnector
 ) {
 
   private def handleDepartureMovementAndMessage(
-    movement: DepartureMovement,
-    message: DepartureMovementMessages
+      movement: DepartureMovement,
+      message: DepartureMovementMessages
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[MovementAndMessages] = {
     val departureId = movement.departureId
-    departureMovementConnector.getMessage[IE015](departureId, message.ie015MessageId).map {
-      ie015 =>
-        DepartureMovementAndMessages(
-          departureId,
-          movement.localReferenceNumber,
-          movement.updated,
-          message,
-          ie015.isPreLodged
-        )
+    departureMovementConnector.getMessage[IE015](departureId, message.ie015MessageId).map { ie015 =>
+      DepartureMovementAndMessages(
+        departureId,
+        movement.localReferenceNumber,
+        movement.updated,
+        message,
+        ie015.isPreLodged
+      )
     }
   }
 
   private def handleRejectedMovementAndMessage(
-    movement: DepartureMovement,
-    message: DepartureMovementMessages
+      movement: DepartureMovement,
+      message: DepartureMovementMessages
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[MovementAndMessages] = {
     val departureId = movement.departureId
-    getMessage[CC056CType](departureId, message.latestMessage.messageId).flatMap {
-      ie056 =>
-        val xPaths = ie056.FunctionalError.map(_.errorPointer)
-        BusinessRejectionType(ie056) match {
-          case PresentationNotificationRejection =>
-            Future.successful(
-              PrelodgeRejectedMovementAndMessages(
-                departureId,
-                movement.localReferenceNumber,
-                movement.updated,
-                message,
-                xPaths
-              )
+    getMessage[CC056CType](departureId, message.latestMessage.messageId).flatMap { ie056 =>
+      val xPaths = ie056.FunctionalError.map(_.errorPointer)
+      BusinessRejectionType(ie056) match {
+        case PresentationNotificationRejection =>
+          Future.successful(
+            PrelodgeRejectedMovementAndMessages(
+              departureId,
+              movement.localReferenceNumber,
+              movement.updated,
+              message,
+              xPaths
             )
-          case InvalidationRejection =>
-            Future.successful(
-              RejectedMovementAndMessages(
-                departureId,
-                movement.localReferenceNumber,
-                movement.updated,
-                message,
-                InvalidationRejection,
-                false,
-                xPaths
-              )
+          )
+        case InvalidationRejection =>
+          Future.successful(
+            RejectedMovementAndMessages(
+              departureId,
+              movement.localReferenceNumber,
+              movement.updated,
+              message,
+              InvalidationRejection,
+              false,
+              xPaths
             )
-          case rejectionType =>
-            val rejection = IE056Rejection(departureId, ie056)
-            cacheConnector.isRejectionAmendable(movement.localReferenceNumber, rejection).map {
-              isRejectionAmendable =>
-                RejectedMovementAndMessages(
-                  departureId,
-                  movement.localReferenceNumber,
-                  movement.updated,
-                  message,
-                  rejectionType,
-                  isRejectionAmendable,
-                  xPaths
-                )
-            }
-        }
+          )
+        case rejectionType =>
+          val rejection = IE056Rejection(departureId, ie056)
+          cacheConnector.isRejectionAmendable(movement.localReferenceNumber, rejection).map { isRejectionAmendable =>
+            RejectedMovementAndMessages(
+              departureId,
+              movement.localReferenceNumber,
+              movement.updated,
+              message,
+              rejectionType,
+              isRejectionAmendable,
+              xPaths
+            )
+          }
+      }
     }
   }
 
   private def handleIncidentMovementAndMessage(
-    movement: DepartureMovement,
-    message: DepartureMovementMessages
+      movement: DepartureMovement,
+      message: DepartureMovementMessages
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[MovementAndMessages] = {
     val departureId = movement.departureId
-    getMessage[CC182CType](departureId, message.latestMessage.messageId).map {
-      ie182 =>
-        IncidentMovementAndMessages(
-          departureId,
-          movement.localReferenceNumber,
-          movement.updated,
-          message,
-          ie182.hasMultipleIncidents
-        )
+    getMessage[CC182CType](departureId, message.latestMessage.messageId).map { ie182 =>
+      IncidentMovementAndMessages(
+        departureId,
+        movement.localReferenceNumber,
+        movement.updated,
+        message,
+        ie182.hasMultipleIncidents
+      )
     }
   }
 
   private def handleDeclarationAmendmentRejectedMovementAndMessage(
-    movement: DepartureMovement,
-    message: DepartureMovementMessages
+      movement: DepartureMovement,
+      message: DepartureMovementMessages
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[MovementAndMessages] = {
     val departureId = movement.departureId
-    getMessage[CC022CType](departureId, message.latestMessage.messageId).map {
-      ie022 =>
-        val xPaths = ie022.FunctionalError.map(_.errorPointer)
-        DeclarationAmendmentRejectedMovementAndMessages(
-          departureId,
-          movement.localReferenceNumber,
-          movement.updated,
-          message,
-          xPaths
-        )
+    getMessage[CC022CType](departureId, message.latestMessage.messageId).map { ie022 =>
+      val xPaths = ie022.FunctionalError.map(_.errorPointer)
+      DeclarationAmendmentRejectedMovementAndMessages(
+        departureId,
+        movement.localReferenceNumber,
+        movement.updated,
+        message,
+        xPaths
+      )
     }
   }
 
   private def handleOtherMovementAndMessage(
-    movement: DepartureMovement,
-    message: DepartureMovementMessages
+      movement: DepartureMovement,
+      message: DepartureMovementMessages
   ): Future[MovementAndMessages] =
     Future.successful(
       OtherMovementAndMessages(
@@ -152,36 +154,36 @@ class DepartureMessageService @Inject() (
     )
 
   def getLatestMessagesForMovements(
-    departureMovements: DepartureMovements
+      departureMovements: DepartureMovements
   )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Seq[MovementAndMessages]] =
-    departureMovements.departureMovements.traverse {
-      movement =>
-        departureMovementConnector.getMessages(movement.departureId).flatMap {
-          message =>
-            message.latestMessage.messageType match {
-              case RejectedByOfficeOfDeparture =>
-                handleRejectedMovementAndMessage(movement, message)
-              case DeclarationAmendmentAccepted | GoodsUnderControl | DeclarationSent =>
-                handleDepartureMovementAndMessage(movement, message)
-              case IncidentDuringTransit =>
-                handleIncidentMovementAndMessage(movement, message)
-              case InvalidMRN =>
-                handleDeclarationAmendmentRejectedMovementAndMessage(movement, message)
-              case _ =>
-                handleOtherMovementAndMessage(movement, message)
-            }
+    departureMovements.departureMovements.traverse { movement =>
+      departureMovementConnector.getMessages(movement.departureId).flatMap { message =>
+        message.latestMessage.messageType match {
+          case RejectedByOfficeOfDeparture =>
+            handleRejectedMovementAndMessage(movement, message)
+          case DeclarationAmendmentAccepted | GoodsUnderControl | DeclarationSent =>
+            handleDepartureMovementAndMessage(movement, message)
+          case IncidentDuringTransit =>
+            handleIncidentMovementAndMessage(movement, message)
+          case InvalidMRN =>
+            handleDeclarationAmendmentRejectedMovementAndMessage(movement, message)
+          case _ =>
+            handleOtherMovementAndMessage(movement, message)
         }
+      }
     }
 
   def getMessage[T](
-    departureId: String,
-    messageId: String
+      departureId: String,
+      messageId: String
   )(implicit hc: HeaderCarrier, ec: ExecutionContext, format: XMLFormat[T]): Future[T] = {
     implicit val reads: Node => T = fromXML[T](_)
     departureMovementConnector.getMessage(departureId, messageId)
   }
 
-  def getDepartureReferenceNumbers(departureId: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[DepartureReferenceNumbers] =
+  def getDepartureReferenceNumbers(
+      departureId: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[DepartureReferenceNumbers] =
     departureMovementConnector.getDepartureReferenceNumbers(departureId)
 
 }

@@ -26,33 +26,36 @@ import uk.gov.hmrc.play.http.HeaderCarrierConverter
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class ArrivalMessageRetrievalActionProvider @Inject() (arrivalMessageService: ArrivalMessageService)(implicit
-  ec: ExecutionContext
+class ArrivalMessageRetrievalActionProvider @Inject() (arrivalMessageService: ArrivalMessageService)(
+    implicit ec: ExecutionContext
 ) {
 
-  def apply[B](arrivalId: String, messageId: String)(implicit
-    format: XMLFormat[B]
+  def apply[B](arrivalId: String, messageId: String)(
+      implicit format: XMLFormat[B]
   ): ActionTransformer[IdentifierRequest, MessageRetrievalRequestProvider[B]#ArrivalMessageRetrievalRequest] =
     new ArrivalMessageRetrievalAction(arrivalId, messageId, arrivalMessageService)
 
 }
 
-class ArrivalMessageRetrievalAction[B](arrivalId: String, messageId: String, arrivalMessageService: ArrivalMessageService)(implicit
-  protected val executionContext: ExecutionContext,
-  protected val format: XMLFormat[B]
-) extends ActionTransformer[IdentifierRequest, MessageRetrievalRequestProvider[B]#ArrivalMessageRetrievalRequest] {
+class ArrivalMessageRetrievalAction[B](
+    arrivalId: String,
+    messageId: String,
+    arrivalMessageService: ArrivalMessageService
+)(implicit protected val executionContext: ExecutionContext, protected val format: XMLFormat[B])
+    extends ActionTransformer[IdentifierRequest, MessageRetrievalRequestProvider[B]#ArrivalMessageRetrievalRequest] {
 
-  override protected def transform[A](request: IdentifierRequest[A]): Future[MessageRetrievalRequestProvider[B]#ArrivalMessageRetrievalRequest[A]] = {
+  override protected def transform[A](
+      request: IdentifierRequest[A]
+  ): Future[MessageRetrievalRequestProvider[B]#ArrivalMessageRetrievalRequest[A]] = {
 
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
-    arrivalMessageService.getMessage[B](arrivalId, messageId).map {
-      data =>
-        new MessageRetrievalRequestProvider[B].ArrivalMessageRetrievalRequest(
-          request,
-          request.eoriNumber,
-          data
-        )
+    arrivalMessageService.getMessage[B](arrivalId, messageId).map { data =>
+      new MessageRetrievalRequestProvider[B].ArrivalMessageRetrievalRequest(
+        request,
+        request.eoriNumber,
+        data
+      )
     }
   }
 

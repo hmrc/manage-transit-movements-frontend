@@ -19,7 +19,7 @@ package models.departure
 import cats.data.NonEmptyList
 import DepartureMessageType.DepartureNotification
 import models.nonEmptyListReads
-import play.api.libs.json.{__, JsonValidationError, Reads}
+import play.api.libs.json.{JsonValidationError, Reads, __}
 
 case class DepartureMovementMessages(messages: NonEmptyList[DepartureMessage], ie015MessageId: String) {
 
@@ -27,6 +27,7 @@ case class DepartureMovementMessages(messages: NonEmptyList[DepartureMessage], i
 
   def contains(messageType: DepartureMessageType): Boolean =
     messages.toList.map(_.messageType).contains(messageType)
+
 }
 
 object DepartureMovementMessages {
@@ -35,24 +36,22 @@ object DepartureMovementMessages {
     (__ \ "messages")
       .read[NonEmptyList[DepartureMessage]]
       .map(_.sorted)
-      .map {
-        messages =>
-          (
-            messages,
-            messages.find {
-              case DepartureMessage(_, _, DepartureNotification, _) => true
-              case _                                                => false
-            }
-          )
+      .map { messages =>
+        (
+          messages,
+          messages.find {
+            case DepartureMessage(_, _, DepartureNotification, _) => true
+            case _                                                => false
+          }
+        )
       }
       .collect {
         JsonValidationError("could not find IE015 message")
-      } {
-        case (messages, Some(message)) =>
-          DepartureMovementMessages(
-            messages = messages,
-            ie015MessageId = message.messageId
-          )
+      } { case (messages, Some(message)) =>
+        DepartureMovementMessages(
+          messages = messages,
+          ie015MessageId = message.messageId
+        )
       }
 
 }

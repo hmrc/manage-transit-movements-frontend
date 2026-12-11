@@ -23,7 +23,11 @@ import models.FunctionalErrors.FunctionalErrorsWithSection
 import models.InvalidDataItem
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
-class ReviewDepartureAmendmentErrorsViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class ReviewDepartureAmendmentErrorsViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val lrnString = "LRNAB123"
 
@@ -82,4 +86,5 @@ class ReviewDepartureAmendmentErrorsViewModelSpec extends SpecBase with AppWithD
       }
     }
   }
+
 }

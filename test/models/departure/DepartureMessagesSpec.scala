@@ -68,4 +68,5 @@ class DepartureMessagesSpec extends SpecBase {
       json.validate[DepartureMessages] mustEqual JsSuccess(expectedMessages)
     }
   }
+
 }

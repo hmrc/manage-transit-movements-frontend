@@ -27,11 +27,11 @@ class ControlTypeSpec extends SpecBase {
     "deserialize from JSON correctly" in {
       val json: JsValue = Json.parse(
         """
-                |{
-                |  "key": "CT001",
-                |  "value": "Customs Check"
-                |}
-                |""".stripMargin
+          |{
+          |  "key": "CT001",
+          |  "value": "Customs Check"
+          |}
+          |""".stripMargin
       )
 
       val expectedControlType = ControlType(
@@ -84,4 +84,5 @@ class ControlTypeSpec extends SpecBase {
       result mustEqual orderedControls
     }
   }
+
 }

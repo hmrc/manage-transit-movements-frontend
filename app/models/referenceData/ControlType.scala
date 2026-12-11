@@ -18,7 +18,7 @@ package models.referenceData
 
 import cats.Order
 import play.api.libs.functional.syntax.*
-import play.api.libs.json.{__, Reads}
+import play.api.libs.json.{Reads, __}
 
 case class ControlType(code: String, description: String) {
 
@@ -33,10 +33,7 @@ case class ControlType(code: String, description: String) {
 object ControlType {
 
   val reads: Reads[ControlType] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(ControlType.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(ControlType.apply)
 
   implicit val order: Order[ControlType] = (x: ControlType, y: ControlType) => (x, y).compareBy(_.code)
 

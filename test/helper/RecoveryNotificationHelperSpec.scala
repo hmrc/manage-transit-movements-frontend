@@ -27,7 +27,11 @@ import uk.gov.hmrc.govukfrontend.views.html.components.implicits.*
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.RecoveryNotificationHelper
 
-class RecoveryNotificationHelperSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class RecoveryNotificationHelperSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val amountClaimed: BigDecimal = 1000
 
@@ -35,23 +39,18 @@ class RecoveryNotificationHelperSpec extends SpecBase with AppWithDefaultMockFix
 
     "buildMRNRow" - {
 
-      "must return SummaryListRow" in {
-        forAll(Gen.alphaNumStr) {
-          mrn =>
-            forAll(arbitrary[CC035CType].map {
-              x =>
-                x.copy(TransitOperation = x.TransitOperation.copy(MRN = mrn))
-            }) {
-              message =>
-                val helper = new RecoveryNotificationHelper(message)
+      "must return SummaryListRow" in
+        forAll(Gen.alphaNumStr) { mrn =>
+          forAll(arbitrary[CC035CType].map(x => x.copy(TransitOperation = x.TransitOperation.copy(MRN = mrn)))) {
+            message =>
+              val helper = new RecoveryNotificationHelper(message)
 
-                val result = helper.buildMRNRow
+              val result = helper.buildMRNRow
 
-                result mustEqual
-                  Some(SummaryListRow(key = Key("Movement Reference Number (MRN)".toText), value = Value(mrn.toText)))
-            }
+              result mustEqual
+                Some(SummaryListRow(key = Key("Movement Reference Number (MRN)".toText), value = Value(mrn.toText)))
+          }
         }
-      }
     }
 
     "buildDeclarationAcceptanceDateRow" - {
@@ -59,17 +58,15 @@ class RecoveryNotificationHelperSpec extends SpecBase with AppWithDefaultMockFix
       "must return SummaryListRow" in {
         val declarationAcceptanceDate = XMLCalendar("2014-06-09T16:15:04")
 
-        forAll(arbitrary[CC035CType].map {
-          x =>
-            x.copy(TransitOperation = x.TransitOperation.copy(declarationAcceptanceDate = declarationAcceptanceDate))
-        }) {
-          message =>
-            val helper = new RecoveryNotificationHelper(message)
+        forAll(arbitrary[CC035CType].map { x =>
+          x.copy(TransitOperation = x.TransitOperation.copy(declarationAcceptanceDate = declarationAcceptanceDate))
+        }) { message =>
+          val helper = new RecoveryNotificationHelper(message)
 
-            val result = helper.buildDeclarationAcceptanceDateRow
+          val result = helper.buildDeclarationAcceptanceDateRow
 
-            result mustEqual
-              Some(SummaryListRow(key = Key("Declaration acceptance date".toText), value = Value("09 June 2014".toText)))
+          result mustEqual
+            Some(SummaryListRow(key = Key("Declaration acceptance date".toText), value = Value("09 June 2014".toText)))
         }
       }
     }
@@ -79,123 +76,123 @@ class RecoveryNotificationHelperSpec extends SpecBase with AppWithDefaultMockFix
       "must return SummaryListRow" in {
         val recoveryNotificationDate = XMLCalendar("2014-06-09T16:15:04")
 
-        forAll(arbitrary[CC035CType].map {
-          x =>
-            x.copy(RecoveryNotification = x.RecoveryNotification.copy(recoveryNotificationDate = Some(recoveryNotificationDate)))
-        }) {
-          message =>
-            val helper = new RecoveryNotificationHelper(message)
+        forAll(arbitrary[CC035CType].map { x =>
+          x.copy(RecoveryNotification =
+            x.RecoveryNotification.copy(recoveryNotificationDate = Some(recoveryNotificationDate))
+          )
+        }) { message =>
+          val helper = new RecoveryNotificationHelper(message)
 
-            val result = helper.buildRecoveryDateRow
+          val result = helper.buildRecoveryDateRow
 
-            result mustEqual
-              Some(SummaryListRow(key = Key("Recovery date".toText), value = Value("09 June 2014".toText)))
+          result mustEqual
+            Some(SummaryListRow(key = Key("Recovery date".toText), value = Value("09 June 2014".toText)))
         }
       }
     }
 
     "buildFurtherInformationRow" - {
 
-      "must return SummaryListRow" in {
-        forAll(Gen.alphaNumStr) {
-          recoveryNotificationText =>
-            forAll(arbitrary[CC035CType].map {
-              x =>
-                x.copy(RecoveryNotification = x.RecoveryNotification.copy(recoveryNotificationText = Some(recoveryNotificationText)))
-            }) {
-              message =>
-                val helper = new RecoveryNotificationHelper(message)
+      "must return SummaryListRow" in
+        forAll(Gen.alphaNumStr) { recoveryNotificationText =>
+          forAll(arbitrary[CC035CType].map { x =>
+            x.copy(RecoveryNotification =
+              x.RecoveryNotification.copy(recoveryNotificationText = Some(recoveryNotificationText))
+            )
+          }) { message =>
+            val helper = new RecoveryNotificationHelper(message)
 
-                val result = helper.buildFurtherInformationRow
+            val result = helper.buildFurtherInformationRow
 
-                result mustEqual
-                  Some(SummaryListRow(key = Key("Further information".toText), value = Value(recoveryNotificationText.toText)))
-            }
+            result mustEqual
+              Some(
+                SummaryListRow(key = Key("Further information".toText), value = Value(recoveryNotificationText.toText))
+              )
+          }
         }
-      }
     }
 
     "buildAmountRow" - {
       "when symbol can be found" - {
-        "must return SummaryListRow" in {
-          forAll(arbitrary[CC035CType].map {
-            x =>
-              x.copy(RecoveryNotification =
-                x.RecoveryNotification.copy(
-                  amountClaimed = amountClaimed,
-                  currency = "EUR"
-                )
+        "must return SummaryListRow" in
+          forAll(arbitrary[CC035CType].map { x =>
+            x.copy(RecoveryNotification =
+              x.RecoveryNotification.copy(
+                amountClaimed = amountClaimed,
+                currency = "EUR"
               )
-          }) {
-            message =>
-              val helper = new RecoveryNotificationHelper(message)
+            )
+          }) { message =>
+            val helper = new RecoveryNotificationHelper(message)
 
-              val result = helper.buildAmountRow
+            val result = helper.buildAmountRow
 
-              result mustEqual
-                Some(SummaryListRow(key = Key("Amount claimed".toText), value = Value("€1000".toText)))
+            result mustEqual
+              Some(SummaryListRow(key = Key("Amount claimed".toText), value = Value("€1000".toText)))
           }
-        }
       }
 
       "when symbol cannot be found" - {
-        "must return SummaryListRow" in {
-          forAll(arbitrary[CC035CType].map {
-            x =>
-              x.copy(RecoveryNotification =
-                x.RecoveryNotification.copy(
-                  amountClaimed = amountClaimed,
-                  currency = "FOO"
-                )
+        "must return SummaryListRow" in
+          forAll(arbitrary[CC035CType].map { x =>
+            x.copy(RecoveryNotification =
+              x.RecoveryNotification.copy(
+                amountClaimed = amountClaimed,
+                currency = "FOO"
               )
-          }) {
-            message =>
-              val helper = new RecoveryNotificationHelper(message)
+            )
+          }) { message =>
+            val helper = new RecoveryNotificationHelper(message)
 
-              val result = helper.buildAmountRow
+            val result = helper.buildAmountRow
 
-              result mustEqual
-                Some(SummaryListRow(key = Key("Amount claimed".toText), value = Value("1000 FOO".toText)))
+            result mustEqual
+              Some(SummaryListRow(key = Key("Amount claimed".toText), value = Value("1000 FOO".toText)))
           }
-        }
       }
     }
 
     "buildRecoveryNotificationSection" - {
 
-      "must return a Section" in {
-        forAll(arbitrary[CC035CType].map {
-          x =>
-            x
-              .copy(TransitOperation =
-                x.TransitOperation.copy(
-                  MRN = mrn,
-                  declarationAcceptanceDate = XMLCalendar("2014-06-09T16:15:04")
-                )
+      "must return a Section" in
+        forAll(arbitrary[CC035CType].map { x =>
+          x
+            .copy(TransitOperation =
+              x.TransitOperation.copy(
+                MRN = mrn,
+                declarationAcceptanceDate = XMLCalendar("2014-06-09T16:15:04")
               )
-              .copy(RecoveryNotification =
-                x.RecoveryNotification.copy(
-                  recoveryNotificationDate = Some(XMLCalendar("2014-06-09T16:15:04")),
-                  recoveryNotificationText = Some("text"),
-                  amountClaimed = amountClaimed,
-                  currency = "EUR"
-                )
+            )
+            .copy(RecoveryNotification =
+              x.RecoveryNotification.copy(
+                recoveryNotificationDate = Some(XMLCalendar("2014-06-09T16:15:04")),
+                recoveryNotificationText = Some("text"),
+                amountClaimed = amountClaimed,
+                currency = "EUR"
               )
-        }) {
-          message =>
-            val helper = new RecoveryNotificationHelper(message)
+            )
+        }) { message =>
+          val helper = new RecoveryNotificationHelper(message)
 
-            val result = helper.buildRecoveryNotificationSection
+          val result = helper.buildRecoveryNotificationSection
 
-            result.sectionTitle must not be defined
+          result.sectionTitle must not be defined
 
-            result.rows.head mustEqual SummaryListRow(key = Key("Movement Reference Number (MRN)".toText), value = Value(mrn.toText))
-            result.rows(1) mustEqual SummaryListRow(key = Key("Declaration acceptance date".toText), value = Value("09 June 2014".toText))
-            result.rows(2) mustEqual SummaryListRow(key = Key("Recovery date".toText), value = Value("09 June 2014".toText))
-            result.rows(3) mustEqual SummaryListRow(key = Key("Further information".toText), value = Value("text".toText))
-            result.rows(4) mustEqual SummaryListRow(key = Key("Amount claimed".toText), value = Value("€1000".toText))
+          result.rows.head mustEqual SummaryListRow(
+            key = Key("Movement Reference Number (MRN)".toText),
+            value = Value(mrn.toText)
+          )
+          result.rows(1) mustEqual SummaryListRow(
+            key = Key("Declaration acceptance date".toText),
+            value = Value("09 June 2014".toText)
+          )
+          result.rows(2) mustEqual SummaryListRow(
+            key = Key("Recovery date".toText),
+            value = Value("09 June 2014".toText)
+          )
+          result.rows(3) mustEqual SummaryListRow(key = Key("Further information".toText), value = Value("text".toText))
+          result.rows(4) mustEqual SummaryListRow(key = Key("Amount claimed".toText), value = Value("€1000".toText))
         }
-      }
     }
   }
 

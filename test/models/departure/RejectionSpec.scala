@@ -31,11 +31,11 @@ class RejectionSpec extends SpecBase {
         )
 
         val expectedResult = Json.parse(s"""
-            |{
-            |  "type" : "IE055",
-            |  "departureId" : "$departureIdP5"
-            |}
-            |""".stripMargin)
+                                           |{
+                                           |  "type" : "IE055",
+                                           |  "departureId" : "$departureIdP5"
+                                           |}
+                                           |""".stripMargin)
 
         val result = Json.toJson(rejection)
 
@@ -55,16 +55,16 @@ class RejectionSpec extends SpecBase {
         )
 
         val expectedResult = Json.parse(s"""
-             |{
-             |  "type" : "IE056",
-             |  "departureId" : "$departureIdP5",
-             |  "businessRejectionType" : "015",
-             |  "errorPointers" : [
-             |    "foo",
-             |    "bar"
-             |  ]
-             |}
-             |""".stripMargin)
+                                           |{
+                                           |  "type" : "IE056",
+                                           |  "departureId" : "$departureIdP5",
+                                           |  "businessRejectionType" : "015",
+                                           |  "errorPointers" : [
+                                           |    "foo",
+                                           |    "bar"
+                                           |  ]
+                                           |}
+                                           |""".stripMargin)
 
         val result = Json.toJson(rejection)
 
@@ -83,15 +83,15 @@ class RejectionSpec extends SpecBase {
         )
 
         val expectedResult = Json.parse(s"""
-             |{
-             |  "type" : "IE022",
-             |  "departureId" : "$departureIdP5",
-             |  "errorPointers" : [
-             |    "foo",
-             |    "bar"
-             |  ]
-             |}
-             |""".stripMargin)
+                                           |{
+                                           |  "type" : "IE022",
+                                           |  "departureId" : "$departureIdP5",
+                                           |  "errorPointers" : [
+                                           |    "foo",
+                                           |    "bar"
+                                           |  ]
+                                           |}
+                                           |""".stripMargin)
 
         val result = Json.toJson(rejection)
 
@@ -99,4 +99,5 @@ class RejectionSpec extends SpecBase {
       }
     }
   }
+
 }

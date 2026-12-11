@@ -57,17 +57,13 @@ trait Generators extends ModelGenerators with ViewModelGenerators with MessagesM
   }
 
   def intsLargerThanMaxValue: Gen[BigInt] =
-    arbitrary[BigInt] suchThat (
-      x => x > Int.MaxValue
-    )
+    arbitrary[BigInt].suchThat(x => x > Int.MaxValue)
 
   def intsSmallerThanMinValue: Gen[BigInt] =
-    arbitrary[BigInt] suchThat (
-      x => x < Int.MinValue
-    )
+    arbitrary[BigInt].suchThat(x => x < Int.MinValue)
 
   def nonNumerics: Gen[String] =
-    alphaStr suchThat (_.nonEmpty)
+    alphaStr.suchThat(_.nonEmpty)
 
   def decimals: Gen[String] =
     arbitrary[BigDecimal]
@@ -76,15 +72,13 @@ trait Generators extends ModelGenerators with ViewModelGenerators with MessagesM
       .map("%f".format(_))
 
   def intsBelowValue(value: Int): Gen[Int] =
-    arbitrary[Int] suchThat (_ < value)
+    arbitrary[Int].suchThat(_ < value)
 
   def intsAboveValue(value: Int): Gen[Int] =
-    arbitrary[Int] suchThat (_ > value)
+    arbitrary[Int].suchThat(_ > value)
 
   def intsOutsideRange(min: Int, max: Int): Gen[Int] =
-    arbitrary[Int] suchThat (
-      x => x < min || x > max
-    )
+    arbitrary[Int].suchThat(x => x < min || x > max)
 
   def nonBooleans: Gen[String] =
     arbitrary[String]
@@ -109,7 +103,7 @@ trait Generators extends ModelGenerators with ViewModelGenerators with MessagesM
     } yield chars.mkString
 
   def stringsExceptSpecificValues(excluded: Seq[String]): Gen[String] =
-    nonEmptyString suchThat (!excluded.contains(_))
+    nonEmptyString.suchThat(!excluded.contains(_))
 
   def oneOf[T](xs: Seq[Gen[T]]): Gen[T] =
     if (xs.isEmpty) {
@@ -124,9 +118,8 @@ trait Generators extends ModelGenerators with ViewModelGenerators with MessagesM
     def toMillis(date: LocalDate): Long =
       date.atStartOfDay.atZone(ZoneOffset.UTC).toInstant.toEpochMilli
 
-    Gen.choose(toMillis(min), toMillis(max)).map {
-      millis =>
-        Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDate
+    Gen.choose(toMillis(min), toMillis(max)).map { millis =>
+      Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDate
     }
   }
 
@@ -142,7 +135,9 @@ trait Generators extends ModelGenerators with ViewModelGenerators with MessagesM
       seq    <- listOfN(length, arbitrary[A])
     } yield seq
 
-  def distinctListWithMaxLength[A, B](maxLength: Int = maxListLength)(f: A => B)(implicit a: Arbitrary[A]): Gen[List[A]] =
+  def distinctListWithMaxLength[A, B](
+      maxLength: Int = maxListLength
+  )(f: A => B)(implicit a: Arbitrary[A]): Gen[List[A]] =
     for {
       values <- listWithMaxLength[A](maxLength)
     } yield values.distinctBy(f)

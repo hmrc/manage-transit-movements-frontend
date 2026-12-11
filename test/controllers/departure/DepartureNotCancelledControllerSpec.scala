@@ -35,7 +35,11 @@ import views.html.departure.DepartureNotCancelledView
 
 import scala.concurrent.Future
 
-class DepartureNotCancelledControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class DepartureNotCancelledControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockDepartureNotCancelledViewModelProvider = mock[DepartureNotCancelledViewModelProvider]
   private val mockDepartureMessageService                = mock[DepartureMessageService]
@@ -57,30 +61,32 @@ class DepartureNotCancelledControllerSpec extends SpecBase with AppWithDefaultMo
 
   "DepartureCancelledController" - {
 
-    "must return OK and the correct view for a GET" in {
-      forAll(arbitrary[CC009CType]) {
-        message =>
-          val departureNotCancelledP5ViewModel =
-            new DepartureNotCancelledViewModel(sections, departureIdP5, lrn.toString)
+    "must return OK and the correct view for a GET" in
+      forAll(arbitrary[CC009CType]) { message =>
+        val departureNotCancelledP5ViewModel =
+          new DepartureNotCancelledViewModel(sections, departureIdP5, lrn.toString)
 
-          when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
-            .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
-          when(mockDepartureMessageService.getMessage[CC009CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(message))
-          when(mockDepartureNotCancelledViewModelProvider.apply(any(), any(), any())(any(), any(), any()))
-            .thenReturn(Future.successful(departureNotCancelledP5ViewModel))
+        when(mockDepartureMessageService.getDepartureReferenceNumbers(any())(any(), any()))
+          .thenReturn(Future.successful(DepartureReferenceNumbers(lrn.value, None)))
+        when(mockDepartureMessageService.getMessage[CC009CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(message))
+        when(mockDepartureNotCancelledViewModelProvider.apply(any(), any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(departureNotCancelledP5ViewModel))
 
-          val request = FakeRequest(GET, controllers.departure.routes.DepartureNotCancelledController.onPageLoad(departureIdP5, messageId).url)
+        val request = FakeRequest(
+          GET,
+          controllers.departure.routes.DepartureNotCancelledController.onPageLoad(departureIdP5, messageId).url
+        )
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          val view = injector.instanceOf[DepartureNotCancelledView]
+        val view = injector.instanceOf[DepartureNotCancelledView]
 
-          contentAsString(result) mustEqual
-            view(departureNotCancelledP5ViewModel)(request, messages, frontendAppConfig).toString
+        contentAsString(result) mustEqual
+          view(departureNotCancelledP5ViewModel)(request, messages, frontendAppConfig).toString
       }
-    }
   }
 
 }

@@ -29,26 +29,35 @@ class SearchFormProviderSpec extends StringFieldBehaviours {
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      Gen.alphaNumStr
+    behave.like(
+      fieldThatBindsValidData(
+        form,
+        fieldName,
+        Gen.alphaNumStr
+      )
     )
 
-    behave like allowsHyphensAndUnderscores(
-      form,
-      fieldName
+    behave.like(
+      allowsHyphensAndUnderscores(
+        form,
+        fieldName
+      )
     )
 
-    behave like nonMandatoryField(
-      form,
-      fieldName
+    behave.like(
+      nonMandatoryField(
+        form,
+        fieldName
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form,
-      fieldName,
-      error = FormError(fieldName, "departures.search.form.value.invalid", Seq(alphaNumericRegexHyphensUnderscores.regex))
+    behave.like(
+      fieldWithInvalidCharacters(
+        form,
+        fieldName,
+        error =
+          FormError(fieldName, "departures.search.form.value.invalid", Seq(alphaNumericRegexHyphensUnderscores.regex))
+      )
     )
   }
 
@@ -58,21 +67,27 @@ class SearchFormProviderSpec extends StringFieldBehaviours {
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      Gen.alphaNumStr
+    behave.like(
+      fieldThatBindsValidData(
+        form,
+        fieldName,
+        Gen.alphaNumStr
+      )
     )
 
-    behave like nonMandatoryField(
-      form,
-      fieldName
+    behave.like(
+      nonMandatoryField(
+        form,
+        fieldName
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form,
-      fieldName,
-      error = FormError(fieldName, "arrivals.search.form.value.invalid", Seq(alphaNumericRegex.regex))
+    behave.like(
+      fieldWithInvalidCharacters(
+        form,
+        fieldName,
+        error = FormError(fieldName, "arrivals.search.form.value.invalid", Seq(alphaNumericRegex.regex))
+      )
     )
   }
 

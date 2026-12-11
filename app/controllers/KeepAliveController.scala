@@ -25,15 +25,12 @@ import javax.inject.Inject
 import scala.concurrent.Future
 
 class KeepAliveController @Inject() (
-  identify: IdentifierAction,
-  val controllerComponents: MessagesControllerComponents
+    identify: IdentifierAction,
+    val controllerComponents: MessagesControllerComponents
 ) extends FrontendBaseController
     with I18nSupport {
 
   def keepAlive(): Action[AnyContent] =
-    (Action andThen identify).async {
-      _ =>
-        Future.successful(NoContent)
-    }
+    Action.andThen(identify).async(_ => Future.successful(NoContent))
 
 }

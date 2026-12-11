@@ -53,51 +53,46 @@ class WhatDoYouWantToDoServiceSpec extends SpecBase with BeforeAndAfterEach with
   "WhatDoYouWantToDoService" - {
 
     "fetchArrivalsAvailability" - {
-      "must get availability" in {
-        forAll(arbitrary[Availability]) {
-          availability =>
-            beforeEach()
+      "must get availability" in
+        forAll(arbitrary[Availability]) { availability =>
+          beforeEach()
 
-            when(mockArrivalMovementsConnector.getAvailability()(any())).thenReturn(Future.successful(availability))
+          when(mockArrivalMovementsConnector.getAvailability()(any())).thenReturn(Future.successful(availability))
 
-            whatDoYouWantToDoService.fetchArrivalsFeature().futureValue mustEqual
-              Feature(availability, controllers.arrival.routes.ViewAllArrivalsController.onPageLoad(None, None).url)
+          whatDoYouWantToDoService.fetchArrivalsFeature().futureValue mustEqual
+            Feature(availability, controllers.arrival.routes.ViewAllArrivalsController.onPageLoad(None, None).url)
 
-            verify(mockArrivalMovementsConnector).getAvailability()
+          verify(mockArrivalMovementsConnector).getAvailability()
         }
-      }
     }
 
     "fetchDeparturesAvailability" - {
-      "must get availability" in {
-        forAll(arbitrary[Availability]) {
-          availability =>
-            beforeEach()
+      "must get availability" in
+        forAll(arbitrary[Availability]) { availability =>
+          beforeEach()
 
-            when(mockDepartureMovementsConnector.getAvailability()(any())).thenReturn(Future.successful(availability))
+          when(mockDepartureMovementsConnector.getAvailability()(any())).thenReturn(Future.successful(availability))
 
-            whatDoYouWantToDoService.fetchDeparturesFeature().futureValue mustEqual
-              Feature(availability, controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url)
+          whatDoYouWantToDoService.fetchDeparturesFeature().futureValue mustEqual
+            Feature(availability, controllers.departure.routes.ViewAllDeparturesController.onPageLoad(None, None).url)
 
-            verify(mockDepartureMovementsConnector).getAvailability()
+          verify(mockDepartureMovementsConnector).getAvailability()
         }
-      }
     }
 
     "fetchDraftDeparturesAvailability" - {
-      "must get availability" in {
-        forAll(arbitrary[Availability]) {
-          availability =>
-            beforeEach()
+      "must get availability" in
+        forAll(arbitrary[Availability]) { availability =>
+          beforeEach()
 
-            when(mockDepartureDraftsConnector.getDraftDeparturesAvailability()(any())).thenReturn(Future.successful(availability))
+          when(mockDepartureDraftsConnector.getDraftDeparturesAvailability()(any()))
+            .thenReturn(Future.successful(availability))
 
-            whatDoYouWantToDoService.fetchDraftDepartureFeature().futureValue mustEqual
-              Feature(availability, controllers.departure.drafts.routes.DashboardController.onPageLoad(None, None).url)
+          whatDoYouWantToDoService.fetchDraftDepartureFeature().futureValue mustEqual
+            Feature(availability, controllers.departure.drafts.routes.DashboardController.onPageLoad(None, None).url)
 
-            verify(mockDepartureDraftsConnector).getDraftDeparturesAvailability()(any())
+          verify(mockDepartureDraftsConnector).getDraftDeparturesAvailability()(any())
         }
-      }
     }
   }
 

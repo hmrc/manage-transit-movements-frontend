@@ -74,10 +74,13 @@ class ArrivalMessageServiceSpec extends SpecBase with Generators {
         val ie025 = x
           .copy(TransitOperation = x.TransitOperation.copy(releaseIndicator = goodReleaseIndicator))
 
-        when(mockConnector.getMessage[CC025CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(ie025))
-        when(mockConnector.getLatestMessageForMovement(any())(any())).thenReturn(Future.successful(latestArrivalMessage))
+        when(mockConnector.getMessage[CC025CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(ie025))
+        when(mockConnector.getLatestMessageForMovement(any())(any()))
+          .thenReturn(Future.successful(latestArrivalMessage))
 
-        val result: Seq[ArrivalMovementAndMessage] = arrivalMessageService.getLatestMessagesForMovements(arrivalMovements).futureValue
+        val result: Seq[ArrivalMovementAndMessage] =
+          arrivalMessageService.getLatestMessagesForMovements(arrivalMovements).futureValue
 
         val expectedResult: Seq[GoodsReleasedMovementAndMessage] = Seq(
           GoodsReleasedMovementAndMessage(
@@ -130,10 +133,13 @@ class ArrivalMessageServiceSpec extends SpecBase with Generators {
           .copy(TransitOperation = x.TransitOperation.copy(businessRejectionType = rejectionType))
           .copy(FunctionalError = functionalErrors)
 
-        when(mockConnector.getMessage[CC057CType](any(), any())(any(), any(), any())).thenReturn(Future.successful(ie057))
-        when(mockConnector.getLatestMessageForMovement(any())(any())).thenReturn(Future.successful(latestArrivalMessage))
+        when(mockConnector.getMessage[CC057CType](any(), any())(any(), any(), any()))
+          .thenReturn(Future.successful(ie057))
+        when(mockConnector.getLatestMessageForMovement(any())(any()))
+          .thenReturn(Future.successful(latestArrivalMessage))
 
-        val result: Seq[ArrivalMovementAndMessage] = arrivalMessageService.getLatestMessagesForMovements(arrivalMovements).futureValue
+        val result: Seq[ArrivalMovementAndMessage] =
+          arrivalMessageService.getLatestMessagesForMovements(arrivalMovements).futureValue
 
         val expectedResult: Seq[RejectedMovementAndMessage] = Seq(
           RejectedMovementAndMessage(

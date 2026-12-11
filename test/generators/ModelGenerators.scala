@@ -291,6 +291,7 @@ trait ModelGenerators {
         furtherInformation <- Gen.option(nonEmptyString)
       } yield models.InvalidGuaranteeReason(error, furtherInformation)
     }
+
 }
 
 // scalastyle:on magic.number

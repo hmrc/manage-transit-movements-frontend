@@ -36,7 +36,10 @@ case class ArrivalNotificationWithoutFunctionalErrorViewModel(mrn: String) {
 object ArrivalNotificationWithoutFunctionalErrorViewModel {
 
   class ArrivalNotificationWithoutFunctionalErrorViewModelProvider {
-    def apply(mrn: String): ArrivalNotificationWithoutFunctionalErrorViewModel = ArrivalNotificationWithoutFunctionalErrorViewModel(mrn)
+
+    def apply(mrn: String): ArrivalNotificationWithoutFunctionalErrorViewModel =
+      ArrivalNotificationWithoutFunctionalErrorViewModel(mrn)
+
   }
 
 }
